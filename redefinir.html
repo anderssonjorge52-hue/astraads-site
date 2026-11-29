@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astra Ads · Nova senha</title>
+<meta name="theme-color" content="#07050E">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%238B5CF6'/%3E%3Cpath d='M5 17l4.5-4.5 3 2.5L19 8.5' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#F5F3FF;--muted:#ADA5CB;--line:rgba(255,255,255,.09)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:radial-gradient(900px 700px at 10% -10%,rgba(124,58,237,.45),transparent 60%),radial-gradient(700px 600px at 100% 110%,rgba(217,70,239,.25),transparent 60%),#07050E;color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif}
+.card{width:min(440px,100%);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));border:1px solid rgba(196,181,253,.2);border-radius:24px;padding:30px;box-shadow:0 40px 100px -40px rgba(124,58,237,.7)}
+h1{font:600 24px Sora,Inter,sans-serif;margin:0 0 6px;letter-spacing:-.02em}
+p{color:var(--muted);margin:0 0 20px}
+form{display:grid;gap:14px}
+label{display:grid;gap:7px;font-size:13px;color:var(--muted);font-weight:500}
+input{height:48px;border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:13px;padding:0 14px;font:16px Inter,sans-serif;color:var(--ink)}
+input:focus{outline:0;border-color:rgba(167,139,250,.75);box-shadow:0 0 0 4px rgba(139,92,246,.22)}
+button{height:50px;border:0;border-radius:14px;cursor:pointer;font:600 16px Inter,sans-serif;color:#fff;background:linear-gradient(120deg,#8B5CF6,#A855F7 50%,#D946EF);box-shadow:0 14px 32px -12px rgba(168,85,247,.95)}
+button:disabled{opacity:.6}
+.msg{display:none;padding:12px 14px;border-radius:13px;font-size:14px;border:1px solid}
+.msg.show{display:block}.err{background:rgba(251,113,133,.12);border-color:rgba(251,113,133,.3)}.ok{background:rgba(74,222,128,.11);border-color:rgba(74,222,128,.3)}
+a{color:#C4B5FD}
+</style>
+</head>
+<body>
+<main class="card">
+  <h1>Crie uma senha nova</h1>
+  <p id="sub">Validando seu link…</p>
+  <form id="f" hidden novalidate>
+    <label>Nova senha<input id="p1" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label>Repita a senha<input id="p2" type="password" autocomplete="new-password" required></label>
+    <div class="msg" id="m" role="alert"></div>
+    <button type="submit">Salvar e entrar</button>
+  </form>
+  <div class="msg" id="bad" role="alert"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/config.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var sb = window.supabase.createClient(ASTRA.supabaseUrl, ASTRA.supabaseKey, { auth: { detectSessionInUrl: true, persistSession: true } });
+  var ready = false;
+  function open() { if (ready) return; ready = true; $('sub').textContent = 'Use pelo menos 8 caracteres, com letras e números.'; $('f').hidden = false; $('p1').focus(); }
+  function fail() { if (ready) return; $('sub').textContent = ''; var b = $('bad'); b.className = 'msg show err'; b.innerHTML = 'Esse link expirou ou já foi usado. <a href="/#esqueci">Peça um novo</a>.'; }
+  sb.auth.onAuthStateChange(function (ev, s) { if (ev === 'PASSWORD_RECOVERY' || (s && ev === 'SIGNED_IN')) open(); });
+  sb.auth.getSession().then(function (r) { if (r.data.session) open(); else setTimeout(function () { if (!ready) fail(); }, 2500); });
+  $('f').addEventListener('submit', async function (e) {
+    e.preventDefault(); var m = $('m'), a = $('p1').value, b = $('p2').value;
+    if (a.length < 8 || !/[a-z]/i.test(a) || !/\d/.test(a)) { m.className = 'msg show err'; m.textContent = 'A senha precisa ter pelo menos 8 caracteres, com letras e números.'; return; }
+    if (a !== b) { m.className = 'msg show err'; m.textContent = 'As duas senhas não são iguais.'; return; }
+    var btn = this.querySelector('button'); btn.disabled = true; btn.textContent = 'Salvando…';
+    var r = await sb.auth.updateUser({ password: a });
+    btn.disabled = false; btn.textContent = 'Salvar e entrar';
+    if (r.error) { m.className = 'msg show err'; m.textContent = /same|different/i.test(r.error.message) ? 'A senha nova precisa ser diferente da anterior.' : 'Não foi possível salvar. Peça um novo link e tente de novo.'; return; }
+    m.className = 'msg show ok'; m.textContent = 'Senha alterada. Entrando…'; setTimeout(function () { location.replace('/app'); }, 900);
+  });
+})();
+</script>
+</body>
+</html>
