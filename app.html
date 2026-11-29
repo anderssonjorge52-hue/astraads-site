@@ -1294,7 +1294,7 @@ function countUp(){if(!S.anim||matchMedia('(prefers-reduced-motion: reduce)').ma
 /* ================= views ================= */
 const V={};
 const connectCard=()=>`<div class="card connect"><div>
-  <span class="pill p-v">${RF?'Facebook':'Passo 1 de 4'}</span><h2 class="mt">Conecte seu Facebook para importar campanhas e gasto em tempo real</h2>
+  <span class="pill p-v">${RF?'Facebook':'Passo 1 de 4'}</span><h2 class="mt">Conecte seu Facebook para importar campanhas e gasto${RF?"":" em tempo real"}</h2>
   <ul>${(RF?['Todas as contas de anúncio do seu perfil e dos seus Business Managers','Gasto por campanha dos últimos 30 dias, atualizado sempre que você abre o painel','Encontra os pixels das suas contas para ligar a API de Conversões']:['Todas as contas de anúncio dos seus Business Managers','Gasto atualizado a cada 5 minutos, com pausa e ativação pelo painel','Pixels detectados e token da API de Conversões gerado sozinho']).map(t=>`<li><span class="ck ok">${icon.check}</span>${t}</li>`).join('')}</ul>
   <div class="row">${fbBtn('Continuar com Facebook','fbstart','lg')}<span class="sm mut">Login oficial da Meta · nunca vemos sua senha</span></div></div>
   <div class="orb" aria-hidden="true"><div class="or o1"><i class="sat"></i></div><div class="or o2"><i class="sat"></i></div><div class="or o3"><i class="sat"></i></div><div class="core">f</div></div></div>`;
