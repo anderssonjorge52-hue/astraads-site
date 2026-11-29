@@ -6,7 +6,7 @@
 <title>Astra Ads · Entrar</title>
 <meta name="description" content="Astra Ads: rastreamento de vendas e lucro para quem anuncia no Facebook.">
 <meta name="theme-color" content="#07050E">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%238B5CF6'/%3E%3Cpath d='M5 17l4.5-4.5 3 2.5L19 8.5' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%238B5CF6'/%3E%3Cpath d='M11 4c.7 4.4 2.6 6.3 7 7-4.4.7-6.3 2.6-7 7-.7-4.4-2.6-6.3-7-7 4.4-.7 6.3-2.6 7-7z' fill='white'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -71,7 +71,7 @@ label{display:grid;gap:7px;font-size:13px;color:var(--muted);font-weight:500}
 <div class="bg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><div class="grid"></div></div>
 <main class="wrap">
   <section>
-    <a class="brand" href="/"><span class="mark"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 3c.8 5 3 7.2 8 8-5 .8-7.2 3-8 8-.8-5-3-7.2-8-8 5-.8 7.2-3 8-8z" fill="#fff"/><path d="M19 2.5c.3 1.7 1 2.4 2.7 2.7-1.7.3-2.4 1-2.7 2.7-.3-1.7-1-2.4-2.7-2.7 1.7-.3 2.4-1 2.7-2.7z" fill="#fff" opacity=".75"/></svg></span>Astra Ads</a>
+    <a class="brand" href="./"><span class="mark"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 3c.8 5 3 7.2 8 8-5 .8-7.2 3-8 8-.8-5-3-7.2-8-8 5-.8 7.2-3 8-8z" fill="#fff"/><path d="M19 2.5c.3 1.7 1 2.4 2.7 2.7-1.7.3-2.4 1-2.7 2.7-.3-1.7-1-2.4-2.7-2.7 1.7-.3 2.4-1 2.7-2.7z" fill="#fff" opacity=".75"/></svg></span>Astra Ads</a>
     <h1>Saiba de qual anúncio veio <span class="gt">cada real</span> que você vende.</h1>
     <p class="lead">Rastreamento de vendas, lucro por campanha e API de Conversões da Meta, sem perder venda para bloqueador nem iOS.</p>
     <ul class="feat">
@@ -133,7 +133,7 @@ label{display:grid;gap:7px;font-size:13px;color:var(--muted);font-weight:500}
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/config.js"></script>
+<script src="config.js"></script>
 <script>
 (function () {
   'use strict';
@@ -142,7 +142,8 @@ label{display:grid;gap:7px;font-size:13px;color:var(--muted);font-weight:500}
   var EYE_OFF = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c6.5 0 10 6 10 6a17 17 0 0 1-3.2 3.9M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.4-1"/></svg>';
   if (!window.supabase || !window.ASTRA) { document.body.insertAdjacentHTML('afterbegin', '<p style="position:relative;z-index:2;padding:16px;background:#3b1220">Não foi possível carregar. Verifique sua internet e recarregue a página.</p>'); return; }
   var sb = window.supabase.createClient(ASTRA.supabaseUrl, ASTRA.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
-  var APP = '/app';
+  var APP = 'app'; // caminhos relativos: funciona na raiz do domínio e em subpasta
+  var here = function (p) { return new URL(p, location.href).href.split('#')[0]; };
 
   // já logado? vai direto para o painel
   sb.auth.getSession().then(function (r) { if (r.data && r.data.session) location.replace(APP); });
@@ -217,7 +218,7 @@ label{display:grid;gap:7px;font-size:13px;color:var(--muted);font-weight:500}
     if (!emailOk(email)) return msg('mCriar', 'err', 'Digite um e-mail válido.');
     if (pass.length < 8 || !/[a-z]/i.test(pass) || !/\d/.test(pass)) return msg('mCriar', 'err', 'A senha precisa ter pelo menos 8 caracteres, com letras e números.');
     busy(this, true, 'Criando sua conta');
-    var r = await sb.auth.signUp({ email: email, password: pass, options: { emailRedirectTo: location.origin + APP, data: { app: 'astraads', name: name, company: company || null } } });
+    var r = await sb.auth.signUp({ email: email, password: pass, options: { emailRedirectTo: here(APP), data: { app: 'astraads', name: name, company: company || null } } });
     busy(this, false);
     if (r.error) return msg('mCriar', 'err', human(r.error));
     // Supabase devolve usuário sem identidades quando o e-mail já existe (proteção contra descoberta de e-mails)
@@ -228,7 +229,7 @@ label{display:grid;gap:7px;font-size:13px;color:var(--muted);font-weight:500}
   function confirmScreen(email) { $('authBox').hidden = true; $('vConfirme').hidden = false; $('confEmail').textContent = email; $('resend').dataset.email = email; clear('mConf'); }
   $('resend').addEventListener('click', async function () {
     var b = this; b.disabled = true; b.innerHTML = '<span class="spin"></span>Enviando';
-    var r = await sb.auth.resend({ type: 'signup', email: b.dataset.email, options: { emailRedirectTo: location.origin + APP } });
+    var r = await sb.auth.resend({ type: 'signup', email: b.dataset.email, options: { emailRedirectTo: here(APP) } });
     b.disabled = false; b.textContent = 'Reenviar e-mail';
     if (r.error) msg('mConf', 'err', human(r.error)); else msg('mConf', 'ok', 'Enviamos de novo. Pode levar alguns minutos.');
   });
@@ -239,7 +240,7 @@ label{display:grid;gap:7px;font-size:13px;color:var(--muted);font-weight:500}
     var email = $('rEmail').value.trim().toLowerCase();
     if (!emailOk(email)) return msg('mEsqueci', 'err', 'Digite um e-mail válido.');
     busy(this, true, 'Enviando');
-    var r = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/redefinir' });
+    var r = await sb.auth.resetPasswordForEmail(email, { redirectTo: here('redefinir') });
     busy(this, false);
     if (r.error) return msg('mEsqueci', 'err', human(r.error));
     msg('mEsqueci', 'ok', 'Se esse e-mail tiver conta, o link chega em instantes. Olhe também o spam.');

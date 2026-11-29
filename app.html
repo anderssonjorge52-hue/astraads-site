@@ -366,7 +366,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
 
 <div id="boot" role="status" style="position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#07050E;color:#ADA5CB;font:15px Inter,system-ui,sans-serif"><div style="display:flex;gap:12px;align-items:center"><span style="width:20px;height:20px;border:2px solid #A78BFA;border-right-color:transparent;border-radius:50%;animation:rot .7s linear infinite"></span>Carregando sua conta…</div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/config.js"></script>
+<script src="config.js"></script>
 <script>
 (async function () {
   var box = document.getElementById('boot');
@@ -374,7 +374,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
     if (!window.supabase || !window.ASTRA) throw new Error('lib');
     var sb = window.supabase.createClient(ASTRA.supabaseUrl, ASTRA.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
     var sess = (await sb.auth.getSession()).data.session;
-    if (!sess) { location.replace('/#entrar'); return; }
+    if (!sess) { location.replace('./#entrar'); return; }
     var meta = sess.user.user_metadata || {};
     var b = await sb.rpc('rf_bootstrap', { p_name: meta.company || null });
     if (b.error) throw b.error;
@@ -385,12 +385,12 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
       sb.from('rf_events').select('id', { count: 'exact', head: true }).eq('workspace_key', ws)
     ]);
     window.RF = { sb: sb, user: sess.user, ws: ws, wsName: (res[0].data && res[0].data.name) || 'Minha empresa', ints: res[1].data || [], events: res[2].count || 0 };
-    sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT') location.replace('/#entrar'); });
+    sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT') location.replace('./#entrar'); });
     window.__rfReady = true;
     if (window.__boot) window.__boot();
   } catch (e) {
     console.error(e);
-    box.innerHTML = '<div style="text-align:center;padding:20px">Não foi possível carregar sua conta agora.<br><a href="/app" style="color:#C4B5FD">Tentar de novo</a> · <a href="/#entrar" style="color:#C4B5FD">Entrar novamente</a></div>';
+    box.innerHTML = '<div style="text-align:center;padding:20px">Não foi possível carregar sua conta agora.<br><a href="app" style="color:#C4B5FD">Tentar de novo</a> · <a href="./#entrar" style="color:#C4B5FD">Entrar novamente</a></div>';
   }
 })();
 </script>
@@ -1483,7 +1483,7 @@ function checkUrl(u){const out=[];let url;try{url=new URL(u.trim())}catch(e){ret
     if(/(\.id\}\}|\|\d{6,})$/.test(v))out.push(['ok',`${k} termina com o ID: o relatório não quebra se o nome mudar`]);else out.push(['wn',`${k} sem ID no final. Use …|{{${idm[k]}.id}} para o histórico não se separar ao renomear`])});
   return out}
 V.rastreamento=()=>{const t=S.track,u=UTM[t.src],str=u.s+(t.term?u.t:'');
-  const snippet=`<script src="${RF?location.origin:'https://astraads.com.br'}/r.js" data-ws="${WSK}" async><\/script>`;
+  const snippet=`<script src="${RF?location.origin+location.pathname.replace(/[^/]*$/,''):'https://astraads.online/'}r.js" data-ws="${WSK}" async><\/script>`;
   const tabs=[['script','Script do site'],['utm','Parâmetros UTM'],['check','Verificar link'],['flow','Como funciona']];let body='';
   if(t.tab==='script')body=`<div class="grid gm"><div class="card"><div class="ch"><h2>1. Cole no &lt;head&gt; de todas as páginas</h2><div class="r">${RF?(RF.events>0?`<span class="pill p-pos">${icon.check}Recebendo eventos</span>`:'<span class="pill p-warn">Aguardando o primeiro evento</span>'):`<span class="pill p-pos">${icon.check}Recebendo eventos de 3 páginas</span>`}</div></div>
       <div class="wrapcode"><pre class="pre" id="snip" style="white-space:pre-wrap;word-break:break-all;padding-right:120px">${hlCode(snippet,'js')}</pre><button class="btn sm copy" data-act="copy" data-t="snip">${icon.copy}Copiar</button></div>
@@ -1636,7 +1636,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-act]');if(!t||t.disabled)return;const a=t.dataset.act;
   switch(a){
     case 'close':closeOv();break;
-    case 'logout':if(RF){t.disabled=true;RF.sb.auth.signOut().finally(()=>location.replace('/#entrar'))}break;case 'copy':copy(t.dataset.t,t);break;
+    case 'logout':if(RF){t.disabled=true;RF.sb.auth.signOut().finally(()=>location.replace('./#entrar'))}break;case 'copy':copy(t.dataset.t,t);break;
     case 'sndpop':sndPop($('#sndPop').hidden);break;
     case 'sndon':S.sound.on=!S.sound.on;store.set('sound',S.sound);sndUI();if(S.sound.on)playSound(S.sound.kind,true);break;
     case 'sndkind':S.sound.kind=t.dataset.v;store.set('sound',S.sound);sndUI();playSound(S.sound.kind,true);break;

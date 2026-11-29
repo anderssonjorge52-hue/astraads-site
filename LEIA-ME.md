@@ -27,8 +27,8 @@ O site é estático (HTML + JavaScript), sem build. O banco, o login e as funç�
 No painel do Supabase, abra o projeto **cantinho-seguro › Authentication › URL Configuration** e, em **Redirect URLs**, adicione:
 
 ```
-https://astraads.SEU-FINAL/**
-https://www.astraads.SEU-FINAL/**
+https://astraads.online/**
+https://www.astraads.online/**
 https://*.vercel.app/**
 ```
 
@@ -38,7 +38,7 @@ Troque `SEU-FINAL` pelo final do domínio (`com`, `com.br`…).
 
 ## 3. Ligar o domínio da Hostinger
 
-1. Na Vercel: **Project › Settings › Domains › Add** e digite `astraads.SEU-FINAL`. Aceite também o `www`.
+1. Na Vercel: **Project › Settings › Domains › Add** e digite `astraads.online`. Aceite também o `www`.
 2. A Vercel mostra os registros DNS que você precisa criar. Normalmente são estes:
 
 | Tipo | Nome | Valor |

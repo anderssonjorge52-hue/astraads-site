@@ -6,7 +6,7 @@
 <title>Astra Ads · Nova senha</title>
 <meta name="theme-color" content="#07050E">
 <meta name="robots" content="noindex">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%238B5CF6'/%3E%3Cpath d='M5 17l4.5-4.5 3 2.5L19 8.5' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%238B5CF6'/%3E%3Cpath d='M11 4c.7 4.4 2.6 6.3 7 7-4.4.7-6.3 2.6-7 7-.7-4.4-2.6-6.3-7-7 4.4-.7 6.3-2.6 7-7z' fill='white'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--ink:#F5F3FF;--muted:#ADA5CB;--line:rgba(255,255,255,.09)}
@@ -39,7 +39,7 @@ a{color:#C4B5FD}
   <div class="msg" id="bad" role="alert"></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/config.js"></script>
+<script src="config.js"></script>
 <script>
 (function () {
   'use strict';
@@ -47,7 +47,7 @@ a{color:#C4B5FD}
   var sb = window.supabase.createClient(ASTRA.supabaseUrl, ASTRA.supabaseKey, { auth: { detectSessionInUrl: true, persistSession: true } });
   var ready = false;
   function open() { if (ready) return; ready = true; $('sub').textContent = 'Use pelo menos 8 caracteres, com letras e números.'; $('f').hidden = false; $('p1').focus(); }
-  function fail() { if (ready) return; $('sub').textContent = ''; var b = $('bad'); b.className = 'msg show err'; b.innerHTML = 'Esse link expirou ou já foi usado. <a href="/#esqueci">Peça um novo</a>.'; }
+  function fail() { if (ready) return; $('sub').textContent = ''; var b = $('bad'); b.className = 'msg show err'; b.innerHTML = 'Esse link expirou ou já foi usado. <a href="./#esqueci">Peça um novo</a>.'; }
   sb.auth.onAuthStateChange(function (ev, s) { if (ev === 'PASSWORD_RECOVERY' || (s && ev === 'SIGNED_IN')) open(); });
   sb.auth.getSession().then(function (r) { if (r.data.session) open(); else setTimeout(function () { if (!ready) fail(); }, 2500); });
   $('f').addEventListener('submit', async function (e) {
@@ -58,7 +58,7 @@ a{color:#C4B5FD}
     var r = await sb.auth.updateUser({ password: a });
     btn.disabled = false; btn.textContent = 'Salvar e entrar';
     if (r.error) { m.className = 'msg show err'; m.textContent = /same|different/i.test(r.error.message) ? 'A senha nova precisa ser diferente da anterior.' : 'Não foi possível salvar. Peça um novo link e tente de novo.'; return; }
-    m.className = 'msg show ok'; m.textContent = 'Senha alterada. Entrando…'; setTimeout(function () { location.replace('/app'); }, 900);
+    m.className = 'msg show ok'; m.textContent = 'Senha alterada. Entrando…'; setTimeout(function () { location.replace('app'); }, 900);
   });
 })();
 </script>
