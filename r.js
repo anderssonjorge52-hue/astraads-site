@@ -18,7 +18,7 @@
   var CLICK = ['fbclid', 'gclid', 'gbraid', 'wbraid', 'ttclid', 'msclkid'];
   var UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id'];
   var CHECKOUT = ['pay.kiwify.com.br', 'pay.hotmart.com', 'sun.eduzz.com', 'app.monetizze.com.br',
-    'ev.braip.com', 'checkout.perfectpay.com.br'].concat(list(cfg.checkout));
+    'ev.braip.com', 'checkout.perfectpay.com.br', 'pay.cakto.com.br', 'wiapy.com', 'wiven.com.br'].concat(list(cfg.checkout));
   var DOMAINS = list(cfg.domains);
   var BOT = nav.webdriver || /bot|crawl|spider|slurp|headless|lighthouse|facebookexternalhit|preview|pingdom/i.test(nav.userAgent);
   var now = Date.now();

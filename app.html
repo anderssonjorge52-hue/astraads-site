@@ -403,10 +403,13 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
         all(function () { return sb.from('rf_ad_spend').select('ad_account_id,date,campaign_id,campaign_name,spend,impressions,clicks').eq('workspace_key', ws).gte('date', since.slice(0, 10)).order('date', { ascending: true }); }),
         sb.from('rf_meta_accounts').select('ad_account_id,name,currency,timezone,token_expires,sync,synced_at,profile_name,business_name,status').eq('workspace_key', ws),
         sb.from('rf_pixels').select('id,pixel_id,name,test_code,is_default').eq('workspace_key', ws),
-        sb.from('rf_capi_events').select('event_id,event_name,status,sent_at,created_at,response').eq('workspace_key', ws).order('created_at', { ascending: false }).limit(300)
+        sb.from('rf_capi_events').select('event_id,event_name,status,sent_at,created_at,response').eq('workspace_key', ws).order('created_at', { ascending: false }).limit(300),
+        sb.from('rf_webhook_log').select('platform,result,order_id,received_at').eq('workspace_key', ws).order('received_at', { ascending: false }).limit(100),
+        sb.from('rf_integrations').select('platform,token,has_secret').eq('workspace_key', ws)
       ]);
-      [r[2], r[3], r[4]].forEach(function (x) { if (x.error) throw x.error; });
+      [r[2], r[3], r[4], r[5], r[6]].forEach(function (x) { if (x.error) throw x.error; });
       RF.orders = r[0]; RF.spend = r[1]; RF.meta = r[2].data || []; RF.pixels = r[3].data || []; RF.capi = r[4].data || [];
+      RF.whlog = r[5].data || []; RF.ints = r[6].data || [];
     };
     await RF.load();
     sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT') location.replace('./#entrar'); });
@@ -438,7 +441,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
   var CLICK = ['fbclid', 'gclid', 'gbraid', 'wbraid', 'ttclid', 'msclkid'];
   var UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id'];
   var CHECKOUT = ['pay.kiwify.com.br', 'pay.hotmart.com', 'sun.eduzz.com', 'app.monetizze.com.br',
-    'ev.braip.com', 'checkout.perfectpay.com.br'].concat(list(cfg.checkout));
+    'ev.braip.com', 'checkout.perfectpay.com.br', 'pay.cakto.com.br', 'wiapy.com', 'wiven.com.br'].concat(list(cfg.checkout));
   var DOMAINS = list(cfg.domains);
   var BOT = nav.webdriver || /bot|crawl|spider|slurp|headless|lighthouse|facebookexternalhit|preview|pingdom/i.test(nav.userAgent);
   var now = Date.now();
@@ -709,6 +712,15 @@ export async function verifyWebhook(platform: string, req: Request, rawBody: str
   if (!secret) return false;
   if (platform === 'hotmart') return safeEqual(req.headers.get('x-hotmart-hottok'), secret);
   if (platform === 'kiwify') return safeEqual(new URL(req.url).searchParams.get('signature'), await hmacHex('SHA-1', secret, rawBody));
+  if (platform === 'cakto') { // X-Cakto-Signature: v1=HMAC-SHA256(secret, "{timestamp}.{corpo}"); alternativa documentada: "secret" no corpo
+    const ts = req.headers.get('x-cakto-timestamp') || '', sig = (req.headers.get('x-cakto-signature') || '').replace(/^v1=/, '');
+    if (ts && sig) {
+      const t = Number(ts), ms = t > 1e12 ? t : t * 1000;
+      if (Math.abs(Date.now() - ms) < 10 * 60e3 && safeEqual(sig, await hmacHex('SHA-256', secret, ts + '.' + rawBody))) return true;
+    }
+    try { return safeEqual(JSON.parse(rawBody)?.secret, secret); } catch { return false; }
+  }
+  if (platform === 'wiapy') return safeEqual((req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim(), secret);
   return safeEqual(req.headers.get('x-astraads-signature'), await hmacHex('SHA-256', secret, rawBody));
 }
 
@@ -756,6 +768,43 @@ export function parseGeneric(b: any) {
     platform: 'webhook', order_id: String(b.order_id), status: GENERIC[b.status] ?? 'ignored', method: b.method || null,
     value: Number(b.value ?? 0), currency: b.currency || 'BRL', product_id: String(b.product_id ?? ''), product_name: b.product_name || '',
     customer: b.customer || {}, sck: b.sck || null, utm: pick(b, UTM), time: brTime(b.time),
+  };
+}
+
+// Cakto: https://docs.cakto.com.br/conceitos/webhooks — valores em reais, UTMs, sck, fbc e fbp no próprio pedido
+const CAKTO_EVENT: Record<string, string> = {
+  purchase_approved: 'approved', subscription_renewed: 'approved', purchase_refused: 'refused', pix_expirado: 'expired',
+  refund: 'refunded', chargeback: 'chargeback',
+  pix_gerado: 'pending', boleto_gerado: 'pending', picpay_gerado: 'pending', openfinance_nubank_gerado: 'pending',
+  oxxo_gerado: 'pending', spei_gerado: 'pending', pse_gerado: 'pending', nequi_gerado: 'pending',
+};
+export function parseCakto(b: any) {
+  const list = Array.isArray(b.data) ? b.data : [b.data || {}]; // Webhook V2 pode mandar vários
+  return list.map((d: any) => {
+    const c = d.customer || {}, p = d.product || {};
+    return {
+      platform: 'cakto', order_id: String(d.id ?? ''), status: CAKTO_EVENT[b.event] ?? 'ignored',
+      method: d.paymentMethod || null, value: Number(d.amount ?? 0), currency: d.currency || 'BRL',
+      product_id: String(p.id ?? ''), product_name: p.name || '',
+      customer: { email: c.email, phone: c.phone, name: c.name },
+      sck: d.sck || null, utm: pick(d, UTM), click: { fbc: d.fbc || null, fbp: d.fbp || null },
+      time: brTime(d.paidAt || d.createdAt),
+    };
+  });
+}
+// WiaPy: https://ajuda.wiapy.com/wiapy/produtor/integracoes/webhook — valores em centavos, rastreio em "tracking"
+const WIAPY: Record<string, string> = { paid: 'approved', unpaid: 'pending', credit_card_declined: 'refused', refunded: 'refunded', chargedback: 'chargeback' };
+export function parseWiapy(b: any) {
+  const p = b.payment;
+  if (!p) return { platform: 'wiapy', order_id: '', status: 'ignored' }; // carrinho abandonado
+  const c = b.customer || {}, t = b.tracking || {}, prod = (b.products && b.products[0]) || b.checkout || {};
+  return {
+    platform: 'wiapy', order_id: String(p.id ?? ''), status: WIAPY[p.status] ?? 'ignored',
+    method: p.payment_method || null, value: Number(p.amount ?? 0) / 100, currency: 'BRL',
+    product_id: String(prod.id ?? ''), product_name: prod.title || '',
+    customer: { email: c.email, phone: c.mobile_phone, name: c.name },
+    sck: null, utm: pick(t, UTM), click: { fbc: t.fbc || null, fbp: t.fbp || null, ip: t.ip || null, ua: t.useragent || null },
+    time: brTime(p.status === 'paid' ? (p.dt_update || p.dt_create) : p.dt_create),
   };
 }
 
@@ -812,7 +861,7 @@ export async function sendToMeta(pixelId: string, token: string, events: any[], 
 // Fluxo: valida assinatura → lê o pedido → junta com a visita (sck) → grava cifrado → envia à Meta uma única vez.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import {
-  verifyWebhook, parseKiwify, parseHotmart, parseGeneric, buildEvent, sendToMeta,
+  verifyWebhook, parseKiwify, parseHotmart, parseGeneric, parseCakto, parseWiapy, buildEvent, sendToMeta,
   importKey, encrypt, decrypt, sha256, normalize,
 } from './astraads.ts';
 
@@ -821,42 +870,37 @@ const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SE
 const { data: pii } = await db.rpc('rf_pii_key');
 const KEY = await importKey(pii);
 const GRAPH = Deno.env.get('META_GRAPH_VERSION') ?? 'v25.0'; // mantenha na versão vigente da Graph API
-const PARSERS: Record<string, (b: any) => any> = { kiwify: parseKiwify, hotmart: parseHotmart, webhook: parseGeneric };
+const PARSERS: Record<string, (b: any) => any> = { kiwify: parseKiwify, hotmart: parseHotmart, cakto: parseCakto, wiapy: parseWiapy, webhook: parseGeneric };
+const CAPTURE = new Set(['wiven']); // formato ainda não documentado: guarda cifrado para montarmos a leitura
 
-Deno.serve(async (req: Request) => {
-  if (req.method !== 'POST') return new Response('method not allowed', { status: 405 });
-  const [, , platform, token] = new URL(req.url).pathname.split('/');
-  const parse = PARSERS[platform];
-  if (!parse || !token) return new Response('not found', { status: 404 });
+// Registro de cada entrega (sem dados pessoais) para o painel mostrar o último webhook de cada plataforma
+async function log(ws: string, platform: string, result: string, order_id: string | null = null, body_enc: string | null = null) {
+  await db.from('rf_webhook_log').insert({ workspace_key: ws, platform, result, order_id, body_enc });
+}
 
-  const raw = await req.text();
-  const { data: integ } = await db.from('rf_integrations')
-    .select('workspace_key, secret').eq('platform', platform).eq('token', token).maybeSingle();
-  if (!integ) return new Response('not found', { status: 404 });
-  if (!(await verifyWebhook(platform, req, raw, integ.secret))) return new Response('invalid signature', { status: 401 });
-
-  let order: any;
-  try { order = parse(JSON.parse(raw)); } catch { return new Response('bad payload', { status: 400 }); }
-  if (order.status === 'ignored' || !order.order_id) return Response.json({ ok: true, ignored: true });
-  const ws = integ.workspace_key;
-
+async function handle(ws: string, platform: string, order: any) {
+  if (order.status === 'ignored' || !order.order_id) return 'ignorado';
   // 1. Junta a venda com a visita: o script gravou fbc, fbp, IP, navegador e UTMs com o código do visitante (sck)
-  const { data: session } = order.sck
+  let { data: session } = order.sck
     ? await db.from('rf_sessions').select('*').eq('workspace_key', ws).eq('vid', order.sck).maybeSingle()
-    : { data: null };
+    : { data: null as any };
+  // Plataformas que mandam fbc/fbp/IP no próprio pedido (Cakto, WiaPy) completam o que faltar
+  const ck = order.click || {};
+  if (ck.fbc || ck.fbp || ck.ip || ck.ua) session = { ...(session || {}), fbc: session?.fbc || ck.fbc, fbp: session?.fbp || ck.fbp, ip: session?.ip || ck.ip, ua: session?.ua || ck.ua };
 
   // 2. Grava o pedido. Dados pessoais cifrados com AES-256-GCM; hash do e-mail só para busca
-  const c = order.customer;
+  const c = order.customer || {};
   const enc = (v: unknown) => (v ? encrypt(KEY, String(v)) : null);
+  const hasUtm = order.utm && Object.keys(order.utm).length;
   const { error: saveErr } = await db.from('rf_orders').upsert({
     workspace_key: ws, platform, order_id: order.order_id, status: order.status, method: order.method,
     value: order.value, currency: order.currency, product_id: order.product_id, product_name: order.product_name || null, vid: order.sck,
-    utm: session?.last ?? order.utm, first_touch: session?.first ?? null,
+    utm: session?.last ?? (hasUtm ? order.utm : null), first_touch: session?.first ?? null,
     email_hash: c.email ? await sha256(normalize.em(c.email)) : null,
     email_enc: await enc(c.email), phone_enc: await enc(c.phone), name_enc: await enc(c.name),
     updated_at: new Date().toISOString(),
   }, { onConflict: 'workspace_key,platform,order_id' });
-  if (saveErr) return new Response('db error', { status: 500 }); // a plataforma reenvia o webhook
+  if (saveErr) throw saveErr;
 
   // 3. Pixel da oferta (ou o padrão) e envio idempotente
   const { data: pixel } = await db.from('rf_pixels')
@@ -864,18 +908,46 @@ Deno.serve(async (req: Request) => {
     .eq('workspace_key', ws).or(`products.cs.{${order.product_id || '-'}},is_default.eq.true`)
     .order('is_default', { ascending: true }).limit(1).maybeSingle();
   const ev = pixel && (await buildEvent(order, session, { pendingAsPurchase: pixel.pending_as_purchase }));
-  if (!ev) return Response.json({ ok: true, sent: false });
+  if (!ev) return 'ok';
 
   // Chave primária (workspace, event_id, event_name): o segundo webhook igual não reenvia
   const { error: dup } = await db.from('rf_capi_events')
     .insert({ workspace_key: ws, event_id: ev.event_id, event_name: ev.event_name, status: 'sending', payload: ev });
-  if (dup) return Response.json({ ok: true, duplicate: true });
-
+  if (dup) return 'ok';
   const res = await sendToMeta(pixel.pixel_id, await decrypt(KEY, pixel.token_enc), [ev], { testCode: pixel.test_code, version: GRAPH });
   await db.from('rf_capi_events').update({ status: res.ok ? 'sent' : 'retry', response: res, sent_at: new Date().toISOString() })
     .eq('workspace_key', ws).eq('event_id', ev.event_id).eq('event_name', ev.event_name);
   // sendToMeta já tenta 3 vezes; se ainda falhar, fica como "retry" no registro de envios do painel.
-  return Response.json({ ok: true, sent: res.ok });
+  return res.ok ? 'ok' : 'ok · Meta recusou';
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method !== 'POST') return new Response('method not allowed', { status: 405 });
+  const [, , platform, token] = new URL(req.url).pathname.split('/');
+  const parse = PARSERS[platform];
+  if ((!parse && !CAPTURE.has(platform)) || !token) return new Response('not found', { status: 404 });
+
+  const raw = await req.text();
+  const { data: integ } = await db.from('rf_integrations')
+    .select('workspace_key, secret').eq('platform', platform).eq('token', token).maybeSingle();
+  if (!integ) return new Response('not found', { status: 404 });
+  const ws = integ.workspace_key;
+
+  if (CAPTURE.has(platform)) { // ainda não processa como venda: guarda o formato para a leitura ser montada
+    await log(ws, platform, 'recebido · aguardando leitura', null, await encrypt(KEY, raw.slice(0, 100000)));
+    return Response.json({ ok: true, captured: true });
+  }
+  if (!(await verifyWebhook(platform, req, raw, integ.secret))) { await log(ws, platform, 'recusado · assinatura inválida'); return new Response('invalid signature', { status: 401 }); }
+
+  let orders: any[];
+  try { orders = [].concat(parse(JSON.parse(raw))); } catch { await log(ws, platform, 'recusado · formato inválido'); return new Response('bad payload', { status: 400 }); }
+  const results: string[] = [];
+  for (const order of orders) {
+    try { results.push(await handle(ws, platform, order)); }
+    catch { await log(ws, platform, 'erro ao gravar', order.order_id || null); return new Response('db error', { status: 500 }); } // a plataforma reenvia
+    await log(ws, platform, results[results.length - 1], order.order_id || null);
+  }
+  return Response.json({ ok: true, results });
 });
 </script>
 <script type="text/plain" id="src-collect">// supabase/functions/astraads-collect/index.ts
@@ -912,8 +984,12 @@ Deno.serve(async (req: Request) => {
   for (const e of events.slice(0, 20)) {
     if (typeof e?.ws !== 'string' || typeof e?.vid !== 'string' || !/^[\w.-]{6,64}$/.test(e.vid)) continue;
     if (!(await wsExists(e.ws))) continue; // chave de workspace inexistente: ignora
-    const session = { workspace_key: e.ws, vid: e.vid, fbc: e.fbc || null, fbp: e.fbp || null, ip, ua,
-      url: String(e.url || '').slice(0, 1000), first: e.first ?? null, last: e.last ?? null, seen_at: new Date().toISOString() };
+    // Campos vazios não entram no upsert: uma visita sem UTM nunca apaga a origem já salva do visitante
+    const session: any = { workspace_key: e.ws, vid: e.vid, ip, ua, url: String(e.url || '').slice(0, 1000), seen_at: new Date().toISOString() };
+    if (e.fbc) session.fbc = String(e.fbc).slice(0, 300);
+    if (e.fbp) session.fbp = String(e.fbp).slice(0, 300);
+    if (e.first) session.first = e.first;
+    if (e.last) session.last = e.last;
     await db.from('rf_sessions').upsert(session, { onConflict: 'workspace_key,vid' });
     await db.from('rf_events').insert({ workspace_key: e.ws, vid: e.vid, event_id: e.event_id, name: e.event, url: session.url, data: e.data ?? {} });
 
@@ -1126,7 +1202,8 @@ const $=s=>document.querySelector(s);
 const RF=window.RF||null; // conta real (site publicado); nulo = demonstração
 const WSK=RF?RF.ws:'rs_7f3k9q';
 const FN_URL=RF?ASTRA.functionsUrl:'https://afrugikkqnvmrnvfjldw.supabase.co/functions/v1';
-const REAL_INT={kiwify:1,hotmart:1,webhook:1};
+const REAL_INT={kiwify:1,hotmart:1,cakto:1,wiapy:1,wiven:1,webhook:1};
+const NOSECRET={wiven:1}; // plataformas sem assinatura documentada
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const BRL=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
 const BRL0=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
@@ -1600,6 +1677,9 @@ function gauge(v){const r=27,c=2*Math.PI*r,f=v/10,col=v>=8?'#4ADE80':v>=6?'#FCD3
 const INT=[{id:'meta',name:'Facebook / Meta Ads',cat:'Anúncios',c:'linear-gradient(140deg,#2D88FF,#1668D9)',l:'f',desc:'Gasto, campanhas, pausas e pixels'},{id:'google',name:'Google Ads',cat:'Anúncios',c:'#4285F4',l:'G',soon:true,desc:'Em breve'},{id:'tiktok',name:'TikTok Ads',cat:'Anúncios',c:'#111',l:'T',soon:true,desc:'Em breve'},
   {id:'kiwify',name:'Kiwify',cat:'Plataformas de venda',c:'#16A34A',l:'K',desc:'Webhook assinado com UTMs e sck',steps:['No painel da Kiwify, abra Apps › Webhooks.','Clique em Criar webhook, dê o nome Astra Ads e cole a URL abaixo.','Em produtos, escolha Todos. Marque: compra aprovada, Pix gerado, boleto gerado, compra recusada, reembolso e chargeback.','Copie o token do webhook e cole no campo de assinatura abaixo. Ele valida que a venda veio mesmo da Kiwify.']},
   {id:'hotmart',name:'Hotmart',cat:'Plataformas de venda',c:'#F04E23',l:'H',desc:'Webhook 2.0 com hottok, sck e xcod',steps:['Na Hotmart, abra Ferramentas › Webhook (API e notificações).','Clique em Cadastrar webhook, escolha a versão 2.0.0 e cole a URL abaixo.','Marque: compra aprovada, completa, aguardando pagamento, cancelada, reembolsada, expirada e chargeback.','Copie o Hottok da sua conta e cole no campo de assinatura. A Hotmart não manda UTMs no webhook: o script envia o código do visitante em sck e xcod.']},
+  {id:'cakto',name:'Cakto',cat:'Plataformas de venda',c:'#0EA5E9',l:'C',desc:'Webhook assinado com UTMs, sck e fbc',steps:['Na Cakto, abra a área de Webhooks (em Integrações) e crie um novo webhook com o nome Astra Ads.','Cole a URL abaixo e escolha os produtos que quer rastrear.','Marque os eventos: Compra aprovada, Pix gerado, Boleto gerado, Compra recusada, Pix expirado, Reembolso e Chargeback.','Copie a chave secreta (secret) do webhook e cole no campo abaixo. Ela confirma que a venda veio mesmo da Cakto.']},
+  {id:'wiapy',name:'WiaPy',cat:'Plataformas de venda',c:'#7C3AED',l:'W',desc:'Webhook com token, UTMs e fbc',steps:['Na WiaPy, abra Integrações › Webhook.','Cole a URL abaixo como URL de destino.','No campo de token da WiaPy, use o token que aparece abaixo (clique em Gerar token) e cole o mesmo nos dois lugares. A WiaPy envia esse token em cada venda.','A WiaPy já manda as UTMs, o fbc e o fbp da compra. O script do Astra Ads passa as UTMs da sua página para o checkout.']},
+  {id:'wiven',name:'Wiven',cat:'Plataformas de venda',c:'#111827',l:'W',desc:'Webhook de vendas (leitura em ativação)',steps:['Na Wiven, abra a área de Webhooks (em Integrações) e crie um novo webhook.','Cole a URL abaixo e marque os eventos de venda: aprovada, Pix/boleto gerado, recusada, reembolso e chargeback.','Faça uma venda de teste ou use o botão de teste da Wiven.','A Wiven não publica o formato do webhook. O Astra Ads guarda a primeira entrega (cifrada) para a leitura das vendas ser ativada. Até lá, as vendas da Wiven ainda não aparecem no painel.']},
   {id:'perfectpay',name:'Perfect Pay',cat:'Plataformas de venda',c:'#2563EB',l:'P',desc:'Postback de vendas'},{id:'eduzz',name:'Eduzz',cat:'Plataformas de venda',c:'#0F4C81',l:'E',desc:'Webhook de faturas'},{id:'monetizze',name:'Monetizze',cat:'Plataformas de venda',c:'#0E7C66',l:'M',desc:'Postback de vendas'},{id:'braip',name:'Braip',cat:'Plataformas de venda',c:'#5B21B6',l:'B',desc:'Postback de vendas'},{id:'ticto',name:'Ticto',cat:'Plataformas de venda',c:'#DB2777',l:'T',desc:'Webhook de vendas'},
   {id:'shopify',name:'Shopify',cat:'E-commerce',c:'#5E8E3E',l:'S',desc:'Pedidos e reembolsos',steps:['No admin da Shopify, abra Configurações › Notificações › Webhooks.','Crie webhooks para Criação de pedido, Pagamento do pedido e Criação de reembolso, formato JSON, com a URL abaixo.','Instale o script no tema (theme.liquid, antes do &lt;/head&gt;).','Faça um pedido de teste e confira aqui.']},{id:'yampi',name:'Yampi',cat:'E-commerce',c:'#E11D48',l:'Y',desc:'Pedidos e status de pagamento'},{id:'cartpanda',name:'Cartpanda',cat:'E-commerce',c:'#F59E0B',l:'C',desc:'Pedidos e status de pagamento'},
   {id:'webhook',name:'Webhook genérico',cat:'Outros',c:'#374151',l:'{ }',desc:'Qualquer sistema que envie JSON',steps:['No sistema de origem, configure um webhook HTTP POST em JSON para a URL abaixo.','Envie: order_id, status, value, currency, product_id, customer {email, phone, name, city, state, zip} e o sck recebido no checkout.','Status aceitos: approved, pending, refused, expired, refunded e chargeback.','Assine o corpo com HMAC-SHA256 usando o segredo abaixo, no header X-AstraAds-Signature.']}];
@@ -1610,16 +1690,20 @@ V.integracoes=()=>{const cats=[...new Set(INT.map(i=>i.cat))];const on=id=>id===
     <div class="ich"><span class="logo" style="background:${i.c};${i.id==='meta'?'font-family:Arial;font-size:22px':''}">${esc(i.l)}</span><div><b>${esc(i.name)}</b><span>${esc(i.desc)}</span></div></div>
     <div class="row">${i.soon?'<span class="pill p-mut">Em breve</span>':on(i.id)?`<span class="pill p-pos">Conectado</span><span class="fa sm">${i.id==='meta'?(RF?RF.meta.length+' contas':S.meta.accounts.length+' contas · há 2 min'):(RF?'assinatura configurada':(()=>{const o=ORDERS.find(o=>o.plat.toLowerCase().replace(' ','')===i.id);return o?'último evento '+ago(o.ts):'aguardando a primeira venda'})())}</span>`:i.id==='meta'?'<span class="pill p-v">Conectar agora</span>':'<span class="pill p-mut">Não conectado</span>'}</div></button>`).join('')}</div>`).join('')}`};
 function intModal(i){const real=RF&&REAL_INT[i.id];const url=RF?(real?'Gerando sua URL exclusiva…':''):`${FN_URL}/astraads-webhook/${i.id}/wh_${sha256(i.id+WSK).slice(0,24)}`;const steps=i.steps||GEN(i.name);const conn=S.conn[i.id];
-  if(RF&&!real)return `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(i.name)}"><div class="dh" style="border-radius:24px 24px 0 0"><div class="ich"><span class="logo" style="background:${i.c}">${esc(i.l)}</span><div><h2>${esc(i.name)}</h2><span class="mut sm">Em construção</span></div></div><button class="x" data-act="close" aria-label="Fechar">${icon.x}</button></div><div class="db"><div class="alert a-info">${icon.info}<div>A integração direta com a ${esc(i.name)} está chegando. Hoje já funcionam <b>Kiwify</b>, <b>Hotmart</b> e o <b>Webhook genérico</b>, que aceita qualquer plataforma que envie JSON.</div></div></div><div class="mf"><button class="btn" data-act="close">Fechar</button><button class="btn pri" data-act="int" data-id="webhook">Usar o Webhook genérico</button></div></div>`;
+  if(RF&&!real)return `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(i.name)}"><div class="dh" style="border-radius:24px 24px 0 0"><div class="ich"><span class="logo" style="background:${i.c}">${esc(i.l)}</span><div><h2>${esc(i.name)}</h2><span class="mut sm">Em construção</span></div></div><button class="x" data-act="close" aria-label="Fechar">${icon.x}</button></div><div class="db"><div class="alert a-info">${icon.info}<div>A integração direta com a ${esc(i.name)} está chegando. Hoje já funcionam <b>Kiwify</b>, <b>Hotmart</b>, <b>Cakto</b> e <b>WiaPy</b>. A <b>Wiven</b> já recebe webhooks, e a leitura das vendas é ativada depois da primeira entrega.</div></div></div><div class="mf"><button class="btn" data-act="close">Fechar</button><button class="btn pri" data-act="int" data-id="webhook">Usar o Webhook genérico</button></div></div>`;
   return `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(i.name)}"><div class="dh" style="border-radius:24px 24px 0 0"><div class="ich"><span class="logo" style="background:${i.c}">${esc(i.l)}</span><div><h2>${esc(i.name)}</h2><span class="mut sm">${conn?'Conectado · recebendo eventos':'3 minutos para conectar'}</span></div></div><button class="x" data-act="close" aria-label="Fechar">${icon.x}</button></div>
   <div class="db"><ol class="steps">${steps.map(s=>`<li><span>${s}</span></li>`).join('')}</ol>
     <label class="f mt">URL do webhook (exclusiva da sua conta)<div class="wrapcode"><pre class="pre" id="whurl" style="white-space:pre-wrap;word-break:break-all;padding:12px 120px 12px 14px">${esc(url)}</pre><button class="btn sm copy" data-act="copy" data-t="whurl">${icon.copy}Copiar</button></div></label>
-    <label class="f">${i.id==='hotmart'?'Hottok da Hotmart':i.id==='webhook'?'Segredo para assinatura':'Token de assinatura do webhook'}<input class="in mono" id="whsec" value="${conn?'••••••••••••••••':''}" placeholder="Cole aqui" autocomplete="off"><span class="hint">Guardado cifrado. Sem ele, qualquer pessoa com a URL poderia enviar vendas falsas.</span></label>
+    ${RF&&NOSECRET[i.id]?'':`<label class="f">${{hotmart:'Hottok da Hotmart',cakto:'Chave secreta (secret) do webhook da Cakto',wiapy:'Token do webhook (o mesmo que você coloca na WiaPy)',webhook:'Segredo para assinatura'}[i.id]||'Token de assinatura do webhook'}<div class="row" style="align-items:stretch;gap:8px;flex-wrap:nowrap"><input class="in mono" id="whsec" style="flex:1" value="${conn&&!RF?'••••••••••••••••':''}" placeholder="Cole aqui" autocomplete="off">${i.id==='wiapy'||i.id==='webhook'?'<button class="btn sm" data-act="gentok">Gerar token</button>':''}</div><span class="hint">Guardado cifrado. Sem ele, qualquer pessoa com a URL poderia enviar vendas falsas.</span></label>`}
+    ${RF?lastWh(i.id):''}
     <h3 class="mt">Como cada evento é tratado</h3><div class="scroll"><table><thead><tr><th>Evento da plataforma</th><th>No Astra Ads</th><th>Para a Meta</th></tr></thead><tbody>
     ${[['Compra aprovada','Aprovada','Purchase'],['Pix / boleto gerado','Aguardando','AddPaymentInfo'],['Recusada ou expirada','Recusada','Não envia'],['Reembolso','Reembolsada','Não envia · sai do lucro'],['Chargeback','Chargeback','Não envia · sai do lucro']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div><div id="itest"></div></div>
   <div class="mf"><button class="btn" data-act="close">${conn?'Fechar':'Cancelar'}</button><button class="btn pri" data-act="testint" data-id="${i.id}">Testar conexão</button></div></div>`}
 
 /* ----- conta real: integrações e sessão ----- */
+function lastWh(p){const L=(RF.whlog||[]).find(x=>x.platform===p);if(!L)return `<p class="hint mt">Nenhum webhook recebido ainda desta plataforma.</p>`;
+  const ok=/^ok|^recebido/.test(L.result),warn=/ignorado/.test(L.result);
+  return `<div class="alert ${ok?'a-pos':warn?'a-info':'a-warn'} mt">${ok?icon.check:warn?icon.info:icon.warn}<div class="sm"><b>Último webhook:</b> ${ago(new Date(L.received_at))} · ${esc(L.result)}${L.order_id?' · pedido '+esc(L.order_id):''}</div></div>`}
 async function ensureInt(platform){let {data,error}=await RF.sb.from('rf_integrations').select('token,has_secret').eq('workspace_key',WSK).eq('platform',platform).maybeSingle();
   if(error)throw error;if(!data){const r=await RF.sb.from('rf_integrations').insert({workspace_key:WSK,platform}).select('token,has_secret').single();if(r.error)throw r.error;data=r.data}
   const k=RF.ints.findIndex(x=>x.platform===platform);const row={platform,token:data.token,has_secret:data.has_secret};if(k<0)RF.ints.push(row);else RF.ints[k]=row;return data}
@@ -1627,16 +1711,22 @@ async function loadInt(platform){const el=$('#whurl');try{const d=await ensureIn
     const sec=$('#whsec');if(sec&&d.has_secret){sec.placeholder='Já configurado · cole outro para trocar';sec.value=''}}
   catch(e){if(el)el.textContent='Não foi possível gerar a URL agora. Feche e abra de novo.'}}
 async function realTest(t){const id=t.dataset.id,box=$('#itest'),sec=$('#whsec').value.trim();const cur=RF.ints.find(x=>x.platform===id);
-  if(!sec&&!(cur&&cur.has_secret)){box.innerHTML=`<div class="alert a-warn">${icon.warn}<div>Cole o token de assinatura da plataforma. Sem ele, o Astra Ads recusa os webhooks para ninguém mandar vendas falsas.</div></div>`;return}
+  if(!NOSECRET[id]&&!sec&&!(cur&&cur.has_secret)){box.innerHTML=`<div class="alert a-warn">${icon.warn}<div>Cole o token de assinatura da plataforma. Sem ele, o Astra Ads recusa os webhooks para ninguém mandar vendas falsas.</div></div>`;return}
   t.disabled=true;t.innerHTML='<span class="spin"></span>Salvando';
   if(sec){const r=await RF.sb.from('rf_integrations').update({secret:sec}).eq('workspace_key',WSK).eq('platform',id);if(r.error){t.disabled=false;t.textContent='Tentar de novo';box.innerHTML=`<div class="alert a-warn">${icon.warn}<div>Não foi possível salvar o token. Tente de novo.</div></div>`;return}
     if(cur)cur.has_secret=true;S.conn[id]=true;$('#whsec').value='';$('#whsec').placeholder='Já configurado · cole outro para trocar'}
   const since=new Date(Date.now()-60e3).toISOString();t.innerHTML='<span class="spin"></span>Aguardando venda de teste';
   box.innerHTML=`<div class="alert a-pos">${icon.check}<div><b>Conexão salva e protegida.</b> Agora envie um teste pela ${id==='webhook'?'sua plataforma':esc(INT.find(x=>x.id===id).name)} (ou faça uma compra de teste). Estamos escutando por 2 minutos…</div></div>`;
-  let n=0;const tick=async()=>{if(!$('#itest'))return;n++;const {data}=await RF.sb.from('rf_orders').select('order_id,status,value,created_at').eq('workspace_key',WSK).eq('platform',id).gte('updated_at',since).order('updated_at',{ascending:false}).limit(1);
-    if(data&&data.length){const o=data[0];t.disabled=false;t.textContent='Concluir';t.dataset.act='close';playSound(S.sound.kind,true);
-      box.innerHTML=`<div class="alert a-pos">${icon.check}<div><b>Venda recebida e validada!</b><br><span class="sm">assinatura conferida · pedido ${esc(o.order_id)} · ${brl(+o.value)} · status ${esc(o.status)}</span></div></div>`;render(true);return}
-    if(n<30)setTimeout(tick,4000);else{t.disabled=false;t.textContent='Escutar de novo';box.insertAdjacentHTML('beforeend',`<div class="alert a-warn mt">${icon.warn}<div>Nenhuma venda chegou ainda. Confira se a URL e o token estão certos na plataforma e envie o teste de novo.</div></div>`)}};
+  let n=0;const tick=async()=>{if(!$('#itest'))return;n++;
+    const {data:lg}=await RF.sb.from('rf_webhook_log').select('result,order_id,received_at').eq('workspace_key',WSK).eq('platform',id).gte('received_at',since).order('received_at',{ascending:false}).limit(1);
+    const L=lg&&lg[0];
+    if(L&&/^recusado/.test(L.result)){t.disabled=false;t.textContent='Testar de novo';box.innerHTML=`<div class="alert a-warn">${icon.warn}<div><b>O webhook chegou, mas foi recusado:</b> ${esc(L.result.replace('recusado · ',''))}.<br><span class="sm">${/assinatura/.test(L.result)?'O token/segredo colado aqui não é o mesmo da plataforma. Copie de novo na plataforma, cole aqui e teste outra vez.':'A plataforma mandou um formato que o Astra Ads não reconhece. Me avise para eu ajustar.'}</span></div></div>`;return}
+    if(L&&/^recebido/.test(L.result)){t.disabled=false;t.textContent='Concluir';t.dataset.act='close';box.innerHTML=`<div class="alert a-pos">${icon.check}<div><b>Webhook recebido!</b><br><span class="sm">A entrega foi guardada cifrada. A leitura das vendas desta plataforma é ativada em seguida.</span></div></div>`;return}
+    if(L&&/^ok/.test(L.result)){const {data}=await RF.sb.from('rf_orders').select('order_id,status,value').eq('workspace_key',WSK).eq('platform',id).eq('order_id',L.order_id).limit(1);const o=(data&&data[0])||{order_id:L.order_id,status:'',value:0};
+      t.disabled=false;t.textContent='Concluir';t.dataset.act='close';playSound(S.sound.kind,true);
+      box.innerHTML=`<div class="alert a-pos">${icon.check}<div><b>Venda recebida e validada!</b><br><span class="sm">assinatura conferida · pedido ${esc(o.order_id)} · ${brl(+o.value)} · status ${esc(o.status)}</span></div></div>`;rfRefresh();return}
+    if(L&&L.result==='ignorado'&&!$('#ign'))box.insertAdjacentHTML('beforeend',`<div class="alert a-info mt" id="ign">${icon.info}<div>Chegou um evento que não é venda (ex.: carrinho abandonado). Continuamos escutando…</div></div>`);
+    if(n<30)setTimeout(tick,4000);else{t.disabled=false;t.textContent='Escutar de novo';box.insertAdjacentHTML('beforeend',`<div class="alert a-warn mt">${icon.warn}<div>Nada chegou ainda. Confira se a URL está certa na plataforma e envie o teste de novo.</div></div>`)}};
   setTimeout(tick,3000)}
 V.taxas=()=>`<h1>Taxas e custos</h1><p class="sub">O lucro de todo o painel usa estes valores. ${RF?'Preencha com as taxas do seu plano em cada plataforma. Enquanto estiverem em zero, o lucro não desconta taxas nem impostos.':'Os números abaixo são exemplos: ajuste para o seu plano em cada plataforma.'}</p>
   <div class="grid g2"><div class="card np"><div class="ch" style="padding:18px 20px 0"><h2>Taxas por plataforma</h2></div><div class="scroll"><table><thead><tr><th>Plataforma</th><th>% por venda</th><th>Fixo por venda (R$)</th></tr></thead><tbody>
@@ -1835,6 +1925,7 @@ document.addEventListener('click',e=>{
   const th=e.target.closest('th[data-sort]');if(th){const k=th.dataset.sort;if(S.camp.sort===k)S.camp.dir*=-1;else{S.camp.sort=k;S.camp.dir=k==='name'?1:-1}render(true);return}
   if(e.target.id==='uterm'){S.track.term=!S.track.term;render(true);return}
   const t=e.target.closest('[data-act]');if(!t||t.disabled)return;const a=t.dataset.act;
+  if(a==='gentok'){const r=new Uint8Array(24);crypto.getRandomValues(r);const v='astra_'+[...r].map(b=>b.toString(16).padStart(2,'0')).join('');const el=$('#whsec');if(el){el.value=v;el.select();try{navigator.clipboard.writeText(v).catch(()=>{})}catch(e){}toast('Token gerado e copiado','Cole o mesmo token na plataforma',icon.copy)}return}
   if(RF&&rfAct(a,t))return;
   switch(a){
     case 'close':closeOv();break;
@@ -1956,7 +2047,7 @@ function liveSale(force){const act=ADS.filter(a=>!a.camp.old&&!S.paused[a.camp.i
   else if(route==='painel'){const feed=$('#feed');if(feed){feed.insertAdjacentHTML('afterbegin',feedItem(o,true));const it=feed.querySelectorAll('.fi');if(it.length>7)it[it.length-1].remove()}}
   if(route!=='vendas'){S.fresh++;const c=$('#newCount');c.textContent=S.fresh;c.hidden=false}}
 if(!RF)setInterval(()=>liveSale(),17000);sndUI();
-if(RF){RF.ints.forEach(x=>{if(x.has_secret)S.conn[x.platform]=true});['perfectpay'].forEach(k=>{if(!RF.ints.some(x=>x.platform===k))delete S.conn[k]});
+if(RF){RF.ints.forEach(x=>{if(x.has_secret)S.conn[x.platform]=true});if((RF.whlog||[]).some(x=>x.platform==='wiven'))S.conn.wiven=true;['perfectpay'].forEach(k=>{if(!RF.ints.some(x=>x.platform===k))delete S.conn[k]});
   if(!RF.ints.some(x=>x.platform==='kiwify'&&x.has_secret))delete S.conn.kiwify;if(!RF.ints.some(x=>x.platform==='hotmart'&&x.has_secret))delete S.conn.hotmart;
   const nm=RF.user.user_metadata&&RF.user.user_metadata.name||RF.user.email;document.querySelector('.plan').innerHTML=`<div class="row" style="gap:10px;flex-wrap:nowrap"><span class="avs" style="flex:none">${esc((nm||'?').trim().slice(0,2).toUpperCase())}</span><div style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(RF.wsName)}</b><div class="sm" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(RF.user.email)}</div></div></div><button class="btn sm" style="width:100%;margin-top:12px" data-act="logout">Sair</button>`;
   document.querySelector('.demo').textContent='Conta real';document.querySelector('.demo').style.cssText='color:var(--pos);background:var(--posbg);border-color:rgba(74,222,128,.2)';rfStart()}
