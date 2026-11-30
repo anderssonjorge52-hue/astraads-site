@@ -1840,7 +1840,7 @@ function rfAct(a,t){
 function rfMetaView(){const m=RF.meta;
   if(!m.length)return `<div class="card connect" style="min-height:400px"><div><span class="pill p-v">Contas do Facebook</span><h2 class="mt" style="font-size:clamp(26px,3vw,38px)">Conecte o Facebook</h2>
     <ul>${['Importa as contas de anúncio do seu perfil e dos seus Business Managers','Gasto, impressões e cliques por campanha dos últimos 30 dias','Encontra os pixels das suas contas para ligar a API de Conversões','Só leitura: o Astra Ads não altera suas campanhas'].map(x=>`<li><span class="ck ok">${icon.check}</span>${x}</li>`).join('')}</ul>
-    <div class="row">${fbBtn('Continuar com Facebook','fbstart','lg')}<button class="btn" data-act="addpixel">Só conectar o pixel</button></div><p class="hint mt">Para as vendas irem para o Facebook basta o pixel com o token da API de Conversões. O login traz o gasto para calcular lucro e ROAS.</p></div>
+    <div class="row">${fbBtn('Conectar minha conta de anúncios','fbstart','lg')}</div><p class="hint mt">Login oficial da Meta. O Astra Ads só lê: não altera nem pausa suas campanhas.</p></div>
     <div class="orb" aria-hidden="true"><div class="or o1"><i class="sat"></i></div><div class="or o2"><i class="sat"></i></div><div class="or o3"><i class="sat"></i></div><div class="core">f</div></div></div>`;
   if(RF.found===undefined){RF.found=null;metaCall('pixels_found').then(j=>{RF.found=j.pixels||[];if(route==='meta'||route==='pixels')render(true)}).catch(()=>{RF.found=[]})}
   const sp={};ADS.forEach(a=>{const k=a.camp.acc;sp[k]=sp[k]||{d:0,m:0};sp[k].d+=a.daily[DAYS-1].sp;for(let i=DAYS-30;i<DAYS;i++)sp[k].m+=a.daily[i].sp});
