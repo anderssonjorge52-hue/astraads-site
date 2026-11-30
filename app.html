@@ -1959,8 +1959,13 @@ function rfStart(){
   // gasto: atualiza sozinho ao abrir o painel se a última sincronização tiver mais de 20 minutos
   if(metaOn()&&Date.now()-lastSync()>20*6e4&&!qp.get('code'))metaCall('sync').then(()=>rfRefresh()).catch(()=>{});
   // vendas novas: confere a cada 20 segundos e toca o som
-  let seen=new Set(ORDERS.map(o=>o.platKey+'.'+o.id+'.'+o.status));
-  setInterval(async()=>{if(document.hidden)return;try{const since=new Date(Date.now()-10*6e4).toISOString();
+  let seen=new Set(ORDERS.map(o=>o.platKey+'.'+o.id+'.'+o.status)),busyChk=false,again=false;
+  async function checkNew(){if(busyChk){again=true;return}busyChk=true;try{await checkNew1()}finally{busyChk=false;if(again){again=false;checkNew()}}}
+  // Aviso instantâneo: o servidor avisa no momento em que a venda chega (Realtime); a conferência a cada 20 s fica de reserva
+  try{RF.sb.channel('live-'+WSK).on('postgres_changes',{event:'INSERT',schema:'public',table:'rf_live',filter:'workspace_key=eq.'+WSK},()=>checkNew()).subscribe()}catch(e){}
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNew()});
+  setInterval(()=>{if(!document.hidden)checkNew()},20000);
+  async function checkNew1(){try{const since=new Date(Date.now()-10*6e4).toISOString();
     const {data,error}=await RF.sb.from('rf_orders').select('platform,order_id,status').eq('workspace_key',WSK).gte('updated_at',since).limit(50);if(error||!data)return;
     const fresh=data.filter(r=>!seen.has(r.platform+'.'+r.order_id+'.'+({approved:'aprovada',pending:'pendente',refused:'recusada',expired:'expirada',refunded:'reembolsada',chargeback:'chargeback'}[r.status]||r.status)));if(!fresh.length)return;
     await RF.load();loadReal();seen=new Set(ORDERS.map(o=>o.platKey+'.'+o.id+'.'+o.status));
@@ -1968,7 +1973,7 @@ function rfStart(){
     fresh.forEach(r=>{const o=ORDERS.find(x=>x.platKey===r.platform&&x.id===r.order_id);if(!o)return;
       if(o.status==='aprovada'){playSound(S.sound.kind);toast(`Venda aprovada · <b class="num">${brl(o.val)}</b>`,esc(PROD[o.prod].name)+(o.ad?' · '+esc(o.ad.camp.name.slice(0,40)):''),icon.bag)}
       else if(o.status==='pendente'){if(S.sound.pix)playSound('pix');toast(`Pix gerado · <b class="num">${brl(o.val)}</b>`,esc(PROD[o.prod].name)+' · aguardando pagamento',icon.pix)}
-      if(route!=='vendas'){S.fresh++;const c=$('#newCount');c.textContent=S.fresh;c.hidden=false}})}catch(e){}},20000)}
+      if(route!=='vendas'){S.fresh++;const c=$('#newCount');c.textContent=S.fresh;c.hidden=false}})}catch(e){}}}
 
 /* ================= roteamento e eventos ================= */
 const TITLES={painel:'Visão geral',campanhas:'Campanhas',vendas:'Vendas',ofertas:'Ofertas e lucro',meta:'Contas do Facebook',rastreamento:'Script e UTMs',pixels:'Pixels e CAPI',integracoes:'Integrações',seguranca:'Segurança e dados',taxas:'Taxas e custos'};
