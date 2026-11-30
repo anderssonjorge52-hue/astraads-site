@@ -936,22 +936,58 @@ async function log(ws: string, platform: string, result: string, order_id: strin
 // Notificação no celular: venda aprovada e Pix/boleto gerado (só quando o status muda)
 const brl = (v: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v || 0);
 const PNAME: Record<string, string> = { kiwify: 'Kiwify', hotmart: 'Hotmart', cakto: 'Cakto', wiapy: 'WiaPy', wiven: 'Wiven', webhook: 'Webhook' };
+// Frases quando a venda cai e o dia está no lucro ("mensagens divertidas", dá para desligar no painel)
+const FUN = [
+  'QUE ISSO MEU PATRÃO, JÁ COMPROU A VIAGEM PRA DUBAI?? ✈️',
+  'O PIX CAIU E O LUCRO SUBIU, CHEFE! 🚀',
+  'PATRÃO, HOJE PODE PEDIR O IFOOD SEM OLHAR O PREÇO 🍔',
+  'TÁ CHOVENDO DINHEIRO AÍ, PATRÃO? ☔💸',
+  'MAIS UMA! JÁ PODE ESCOLHER A COR DA LAMBORGHINI 🏎️',
+  'O ROAS TÁ TÃO BOM QUE O ZUCKERBERG FICOU COM INVEJA 😎',
+  'ALERTA DE MILIONÁRIO EM FORMAÇÃO 🚨💰',
+  'CAIU MAIS UMA! CHAMA O GERENTE DO BANCO 🏦',
+  'PATRÃO, O LUCRO TÁ SUBINDO MAIS QUE O DÓLAR 📈',
+  'ESSA VENDA JÁ PAGOU O CAFÉ DA SEMANA ☕',
+  'VAI TER PICANHA NO ALMOÇO HOJE, HEIN PATRÃO? 🥩',
+  'O CARTÃO DE CRÉDITO TÁ ATÉ COM SAUDADE DE VOCÊ 💳',
+];
+const brDay = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+async function profitToday(ws: string) {
+  const day = brDay(), start = new Date(day + 'T00:00:00-03:00').toISOString();
+  const [{ data: ords }, { data: sp }] = await Promise.all([
+    db.from('rf_orders').select('value').eq('workspace_key', ws).eq('status', 'approved').gte('created_at', start).limit(5000),
+    db.from('rf_ad_spend').select('spend').eq('workspace_key', ws).eq('date', day),
+  ]);
+  const rev = (ords ?? []).reduce((t: number, o: any) => t + Number(o.value || 0), 0);
+  const spend = (sp ?? []).reduce((t: number, r: any) => t + Number(r.spend || 0), 0);
+  return rev - spend;
+}
+
 async function notify(ws: string, platform: string, order: any) {
   if (!VAPID || !['approved', 'pending'].includes(order.status)) return;
   const pending = order.status === 'pending';
-  let q = db.from('rf_push_subs').select('id, endpoint, p256dh, auth').eq('workspace_key', ws);
+  let q = db.from('rf_push_subs').select('id, endpoint, p256dh, auth, fun').eq('workspace_key', ws);
   if (pending) q = q.eq('pix', true);
   const { data: subs } = await q.limit(20);
   if (!subs?.length) return;
   const isPix = /pix/i.test(String(order.method || ''));
-  const msg = {
+  const where = `${order.product_name || 'Produto'} · ${PNAME[platform] || platform}`;
+  const base = {
     title: pending ? `${isPix ? 'Pix gerado' : 'Pagamento pendente'} · ${brl(order.value)}` : `Venda aprovada · ${brl(order.value)}`,
-    body: `${order.product_name || 'Produto'} · ${PNAME[platform] || platform}${pending ? ' · aguardando pagamento' : ''}`,
+    body: `${where}${pending ? ' · aguardando pagamento' : ''}`,
     tag: platform + '.' + order.order_id, kind: pending ? 'pix' : 'sale', url: '/app#vendas',
   };
+  // Venda aprovada com o dia no lucro: valor em cima e a piada embaixo
+  let funMsg: any = null;
+  if (!pending && subs.some((s: any) => s.fun)) {
+    try {
+      const p = await profitToday(ws);
+      if (p > 0) funMsg = { ...base, title: `💸 +${brl(order.value)} · lucro hoje ${brl(p)}`, body: `${FUN[Math.floor(Math.random() * FUN.length)]}\n${where}` };
+    } catch { /* sem a piada, vai a notificação normal */ }
+  }
   await Promise.all(subs.map(async (s: any) => {
     try {
-      const st = await sendPush(s, msg, VAPID);
+      const st = await sendPush(s, s.fun && funMsg ? funMsg : base, VAPID);
       if (st === 404 || st === 410) await db.from('rf_push_subs').delete().eq('id', s.id); // celular desinscrito
     } catch { /* um celular com problema não atrapalha os outros */ }
   }));
@@ -1876,6 +1912,10 @@ async function metaCall(action,body){const ss=(await RF.sb.auth.getSession()).da
   let r;try{r=await fetch(FN_URL+'/astraads-meta',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+ss.access_token,apikey:ASTRA.supabaseKey},body:JSON.stringify({action,ws:WSK,...(body||{})})})}
   catch(e){throw new Error('Sem conexão com o servidor. Confira sua internet e tente de novo.')}
   let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||'Não foi possível concluir agora. Tente de novo.');return j}
+async function reportCall(){const ss=(await RF.sb.auth.getSession()).data.session;if(!ss)throw new Error('Sua sessão expirou. Entre de novo.');
+  let r;try{r=await fetch(FN_URL+'/astraads-report',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+ss.access_token,apikey:ASTRA.supabaseKey},body:JSON.stringify({ws:WSK})})}
+  catch(e){throw new Error('Sem conexão com o servidor. Confira sua internet e tente de novo.')}
+  let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||'Não foi possível concluir agora. Tente de novo.');return j}
 async function rfRefresh(){await RF.load();loadReal();render(true)}
 const capiOf=o=>RF&&(RF.capi||[]).filter(c=>c.event_id===o.platKey+'.'+o.id);
 function rfCapiPill(o){const ev=capiOf(o);if(!ev.length)return `<span class="pill p-mut">${['aprovada','pendente'].includes(o.status)?(RF.pixels.length?'Não enviado':'Sem pixel'):'Não se aplica'}</span>`;
@@ -1925,6 +1965,9 @@ function rfAct(a,t){
     case 'pushtest':t.disabled=true;metaCall('push_test').then(j=>toast(j.sent?'Notificação de teste enviada':'Não chegou',j.sent?'Deve aparecer em alguns segundos.':'Desative e ative de novo neste aparelho.',j.sent?icon.check:icon.warn)).catch(e=>toast('Não foi possível enviar',esc(e.message),icon.warn)).finally(()=>{t.disabled=false});return true;
     case 'pwainstall':if(PUSH.ip){PUSH.ip.prompt();PUSH.ip.userChoice.finally(()=>{PUSH.ip=null;pushPaint()})}return true;
     case 'pushban':store.set('pushBanOff',true);pushPaint();return true;
+    case 'rhour':{const h=+t.dataset.h;PUSH.hours=PUSH.hours.includes(h)?PUSH.hours.filter(x=>x!==h):[...PUSH.hours,h].sort((a,b)=>a-b);pushPrefSave();return true}
+    case 'pushfun':PUSH.fun=!PUSH.fun;pushPrefSave();return true;
+    case 'reportnow':t.disabled=true;t.innerHTML='<span class="spin"></span>Enviando';reportCall().then(j=>toast('Relatório enviado','Deve chegar no celular em alguns segundos.',icon.check)).catch(e=>toast('Não foi possível enviar',esc(e.message),icon.warn)).finally(()=>{t.disabled=false;t.textContent='Receber relatório agora'});return true;
     case 'fbstart':openOv(rfFbModal('load'),true);metaCall('config').then(c=>{if(ov.classList.contains('open'))ov.innerHTML=rfFbModal(c.oauth?'on':'off')}).catch(e=>{ov.innerHTML=rfFbModal('off')});return true;
     case 'int':if(t.dataset.id!=='meta')return false;if(metaOn())location.hash='meta';else rfAct('fbstart',t);return true;
     case 'rfoauth':t.disabled=true;t.innerHTML='<span class="spin"></span>Abrindo o Facebook';metaCall('oauth_url',{redirect_uri:location.origin+location.pathname}).then(j=>{location.href=j.url}).catch(e=>{t.disabled=false;t.innerHTML='<span class="fbg">f</span>Continuar com Facebook';$('#fberr').innerHTML=`<div class="alert a-warn mt">${icon.warn}<div>${esc(e.message)}</div></div>`});return true;
@@ -1993,7 +2036,7 @@ if(RF){V.meta=rfMetaView;V.pixels=rfPixelsView}
 
 /* ----- app no celular e notificações ----- */
 const VAPID_PUB='BMI3HRYC_Bop5iu_E6kTt4tyGOnrLSTvbNwUJqcpF1yosfY-P7hKHmq1JErm26N7fB9EMz7VmkArIFvsSvy1a3c';
-const PUSH={st:'?',ip:null};
+const PUSH={st:'?',ip:null,hours:[9,12,15,18,21,23],fun:true};
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isPhone=()=>/android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent)||isIOS();
@@ -2005,8 +2048,10 @@ async function pushCheck(){try{
     if(!('PushManager' in window)||!('Notification' in window)){PUSH.st='nosup';return}
     if(Notification.permission==='denied'){PUSH.st='denied';return}
     const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
-    if(sub&&Notification.permission==='granted'){PUSH.st='on';pushSave(sub).catch(()=>{})}else PUSH.st='off'}
+    if(sub&&Notification.permission==='granted'){PUSH.st='on';await pushSave(sub).catch(()=>{});await pushPrefs(sub).catch(()=>{})}else PUSH.st='off'}
   catch(e){PUSH.st='nosup'}finally{pushPaint()}}
+async function pushPrefs(sub){const r=await RF.sb.from('rf_push_subs').select('report_hours,fun').eq('endpoint',sub.endpoint).maybeSingle();if(r&&r.data){if(Array.isArray(r.data.report_hours))PUSH.hours=r.data.report_hours.map(Number);PUSH.fun=r.data.fun!==false}}
+async function pushPrefSave(){pushPaint();const r=await RF.sb.from('rf_push_subs').update({report_hours:PUSH.hours,fun:PUSH.fun}).eq('user_id',RF.user.id);if(r&&r.error)toast('Não foi possível salvar',esc(r.error.message),icon.warn)}
 async function pushSave(sub){const j=sub.toJSON();const r=await RF.sb.from('rf_push_subs').upsert({workspace_key:WSK,user_id:RF.user.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,device:devName()},{onConflict:'endpoint'});if(r.error)throw r.error}
 async function pushOn(t){
   if(PUSH.st==='ios'){openOv(iosHow(),true);return}
@@ -2033,7 +2078,11 @@ function pushBlock(compact){const st=PUSH.st;
     ios:'No iPhone, primeiro coloque o Astra Ads na Tela de Início. Depois é só ativar.',
     denied:'As notificações estão bloqueadas neste navegador. Libere em Configurações do site › Notificações e recarregue.',
     nosup:'Este navegador não recebe notificações. No Android use o Chrome. No iPhone, abra pelo Safari e coloque na Tela de Início.','?':'Verificando…'}[st];
-  return `<div class="${compact?'sec':''}" id="pushBox"><b style="font-weight:550">Notificações no celular</b><div class="sm mut" style="margin:4px 0 8px">${txt}</div><div class="row" style="gap:8px">${btns}${PUSH.ip&&!isApp()?`<button class="btn sm" data-act="pwainstall">Instalar app</button>`:''}</div></div>`}
+  const extra=st!=='on'?'':`<div style="margin-top:12px"><b style="font-weight:550">Relatório do dia</b><div class="sm mut" style="margin:2px 0 8px">Faturamento, gasto, lucro e ROAS de hoje nos horários marcados (hora de Brasília).</div>
+    <div class="row" style="gap:6px;flex-wrap:wrap">${Array.from({length:16},(_,i)=>i+8).map(h=>`<button class="btn sm" style="min-width:44px;padding:6px 8px${PUSH.hours.includes(h)?';background:linear-gradient(135deg,#8B5BF5,#D946EF);color:#fff;border-color:transparent':''}" data-act="rhour" data-h="${h}" aria-pressed="${PUSH.hours.includes(h)}">${h}h</button>`).join('')}</div>
+    <div class="row" style="gap:8px;margin-top:8px"><button class="btn sm" data-act="reportnow">Receber relatório agora</button></div></div>
+    <div class="row" style="justify-content:space-between;flex-wrap:nowrap;margin-top:12px;gap:12px"><div><b style="font-weight:550">Mensagens divertidas</b><div class="sm mut">Quando cai venda e o dia está no lucro: “QUE ISSO MEU PATRÃO, JÁ COMPROU A VIAGEM PRA DUBAI??”</div></div><button class="sw" role="switch" aria-checked="${PUSH.fun}" data-act="pushfun" aria-label="Mensagens divertidas"></button></div>`;
+  return `<div class="${compact?'sec':''}" id="pushBox"><b style="font-weight:550">Notificações no celular</b><div class="sm mut" style="margin:4px 0 8px">${txt}</div><div class="row" style="gap:8px">${btns}${PUSH.ip&&!isApp()?`<button class="btn sm" data-act="pwainstall">Instalar app</button>`:''}</div>${extra}</div>`}
 function pushPaint(){const b=$('#pushBox');if(b)b.outerHTML=pushBlock(b.classList.contains('sec'));const ban=$('#pushBan');if(ban)ban.outerHTML=pushBanner()}
 function pushBanner(){if(!isPhone()||PUSH.st==='on'||PUSH.st==='?'||store.get('pushBanOff',false))return '<div id="pushBan"></div>';
   return `<div id="pushBan" class="alert a-info" style="margin-bottom:16px;align-items:flex-start">${icon.info}<div style="flex:1">${pushBlock(false)}</div><button class="x" data-act="pushban" aria-label="Fechar aviso" style="flex:none">${icon.x}</button></div>`}
