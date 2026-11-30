@@ -716,14 +716,24 @@ export async function verifyWebhook(platform: string, req: Request, rawBody: str
 // status: approved | pending | refused | expired | refunded | chargeback | ignored
 const pick = (o: any, keys: string[]) => Object.fromEntries(keys.filter((k) => o?.[k]).map((k) => [k, String(o[k])]));
 const KIWIFY: Record<string, string> = { paid: 'approved', approved: 'approved', waiting_payment: 'pending', refused: 'refused', refunded: 'refunded', chargedback: 'chargeback' };
+// Datas da Kiwify sem fuso ("2026-11-30 07:09") estão no horário de Brasília
+export function brTime(v: unknown): number {
+  if (v == null || v === '') return Date.now();
+  if (typeof v === 'number') return v;
+  const s = String(v).trim();
+  const t = /^\d{4}-\d\d-\d\d[ T]\d\d:\d\d(:\d\d(\.\d+)?)?$/.test(s) ? Date.parse(s.replace(' ', 'T') + '-03:00') : Date.parse(s);
+  return Number.isFinite(t) ? t : Date.now();
+}
 export function parseKiwify(b: any) {
-  const t = b.TrackingParameters || {}, c = b.Customer || {}, cm = b.Commissions || {};
+  // Webhook usa TrackingParameters/Customer/Product/Commissions; a API usa tracking/customer/product/payment
+  const t = b.TrackingParameters || b.tracking || {}, c = b.Customer || b.customer || {}, cm = b.Commissions || b.payment || {};
+  const p = b.Product || b.product || {};
   return {
     platform: 'kiwify', order_id: String(b.order_id), status: KIWIFY[b.order_status] ?? 'ignored',
-    method: b.payment_method || null, value: Number(cm.charge_amount ?? 0) / 100, currency: cm.currency || 'BRL', // centavos
-    product_id: String(b.Product?.product_id ?? ''), product_name: b.Product?.product_name || '',
-    customer: { email: c.email, phone: c.mobile, name: c.full_name, city: c.city, state: c.state, zip: c.zipcode, ip: c.ip },
-    sck: t.sck || t.src || null, utm: pick(t, UTM), time: b.approved_date ? Date.parse(b.approved_date) : Date.now(),
+    method: b.payment_method || null, value: Number(cm.charge_amount ?? 0) / 100, currency: cm.currency || cm.charge_currency || 'BRL', // centavos
+    product_id: String(p.product_id ?? p.id ?? ''), product_name: p.product_name || p.name || '',
+    customer: { email: c.email, phone: c.mobile, name: c.full_name || c.name, city: c.city, state: c.state, zip: c.zipcode, ip: c.ip },
+    sck: t.sck || t.src || null, utm: pick(t, UTM), time: brTime(b.approved_date || b.created_at),
   };
 }
 const HOTMART: Record<string, string> = {
@@ -737,7 +747,7 @@ export function parseHotmart(b: any) {
     method: p.payment?.type || null, value: Number(p.price?.value ?? 0), currency: p.price?.currency_value || 'BRL',
     product_id: String(d.product?.id ?? ''), product_name: d.product?.name || '',
     customer: { email: buyer.email, phone: buyer.checkout_phone, name: buyer.name, city: a.city, state: a.state, zip: a.zipcode },
-    sck: o.sck || o.xcod || null, utm: {}, time: p.approved_date || b.creation_date || Date.now(), // Hotmart não envia UTMs: vêm da sessão
+    sck: o.sck || o.xcod || null, utm: {}, time: brTime(p.approved_date || b.creation_date), // Hotmart não envia UTMs: vêm da sessão
   };
 }
 const GENERIC: Record<string, string> = { approved: 'approved', paid: 'approved', pending: 'pending', refused: 'refused', expired: 'expired', refunded: 'refunded', chargeback: 'chargeback' };
@@ -745,7 +755,7 @@ export function parseGeneric(b: any) {
   return {
     platform: 'webhook', order_id: String(b.order_id), status: GENERIC[b.status] ?? 'ignored', method: b.method || null,
     value: Number(b.value ?? 0), currency: b.currency || 'BRL', product_id: String(b.product_id ?? ''), product_name: b.product_name || '',
-    customer: b.customer || {}, sck: b.sck || null, utm: pick(b, UTM), time: b.time ? Date.parse(b.time) : Date.now(),
+    customer: b.customer || {}, sck: b.sck || null, utm: pick(b, UTM), time: brTime(b.time),
   };
 }
 
@@ -777,7 +787,7 @@ export async function buildEvent(order: any, session: any = null, opts: { pendin
 
 // Envia com até 3 tentativas para falhas de rede, 429 e 5xx. Erros 4xx (dados) não são repetidos.
 export async function sendToMeta(pixelId: string, token: string, events: any[], {
-  testCode, version = 'v24.0', fetchFn = fetch, wait = (ms: number) => new Promise((r) => setTimeout(r, ms)),
+  testCode, version = 'v25.0', fetchFn = fetch, wait = (ms: number) => new Promise((r) => setTimeout(r, ms)),
 }: { testCode?: string; version?: string; fetchFn?: typeof fetch | ((u: string, o: any) => Promise<any>); wait?: (ms: number) => Promise<unknown> } = {}) {
   const url = `https://graph.facebook.com/${version}/${pixelId}/events`;
   const body = JSON.stringify({ data: events, access_token: token, ...(testCode ? { test_event_code: testCode } : {}) });
@@ -885,7 +895,7 @@ async function wsExists(ws: string) {
   if (data) known.add(ws);
   return !!data;
 }
-const GRAPH = Deno.env.get('META_GRAPH_VERSION') ?? 'v24.0';
+const GRAPH = Deno.env.get('META_GRAPH_VERSION') ?? 'v25.0';
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type' };
 const FORWARD = new Set(['ViewContent', 'InitiateCheckout', 'Lead', 'AddToCart']);
 
@@ -914,7 +924,10 @@ Deno.serve(async (req: Request) => {
     if (!pixel) continue;
     const ev: any = { event_name: e.event, event_time: Math.floor(Date.now() / 1000), event_id: e.event_id, action_source: 'website',
       event_source_url: session.url, user_data: await buildUserData({}, session), custom_data: e.data ?? {} };
-    sendToMeta(pixel.pixel_id, await decrypt(KEY, pixel.token_enc), [ev], { testCode: pixel.test_code, version: GRAPH }); // sem bloquear a resposta
+    const job = sendToMeta(pixel.pixel_id, await decrypt(KEY, pixel.token_enc), [ev], { testCode: pixel.test_code, version: GRAPH });
+    // Responde na hora ao navegador, mas mantém a função viva até a Meta responder
+    const rt = (globalThis as any).EdgeRuntime;
+    if (rt?.waitUntil) rt.waitUntil(job); else await job;
   }
   return new Response(null, { status: 204, headers: CORS });
 });
@@ -1362,7 +1375,7 @@ V.campanhas=()=>{const c=S.camp,b=bounds(S.period);let rows=entityRows(c.level,b
     case 'conv':return `<td class="n">${pct(r.conv)}</td>`;case 'ctr':return `<td class="n">${N2.format(r.ctr*100)}%</td>`;case 'cpc':return `<td class="n">${brl(r.cpc)}</td>`;case 'cpm':return `<td class="n">${brl(r.cpm)}</td>`}};
   const ft=cols.map(([k])=>({name:`<td>${rows.length} ${lv[c.level].toLowerCase()}</td>`,spend:`<td class="n">${brl(T.spend)}</td>`,rev:`<td class="n">${brl(T.rev)}</td>`,profit:`<td class="n">${money(T.profit)}</td>`,roas:`<td class="n">${x2(div(T.rev,T.spend))}</td>`,sales:`<td class="n">${T.sales}</td>`,cpa:`<td class="n">${brl(div(T.spend,T.sales))}</td>`,ic:`<td class="n">${n0(T.ic)}</td>`,cic:`<td class="n">${brl(div(T.spend,T.ic))}</td>`}[k]||'<td></td>')).join('');
   const bad=rows.filter(r=>r.active&&r.spend>150&&r.roas<1);
-  return `${metaOn()?'':`<div class="alert a-info" style="margin-bottom:18px;align-items:center">${icon.info}<div style="flex:1">${RF?'Conecte o Facebook para ver suas campanhas, o gasto e o lucro de cada uma.':'Você está vendo campanhas de demonstração. Conecte o Facebook para ver as suas.'}</div>${fbBtn('Conectar Facebook','fbstart','sm')}</div>`}
+  return `${metaOn()?'':`<div class="alert a-info" style="margin-bottom:18px;align-items:center">${icon.info}<div style="flex:1">${RF?(CAMPS.length?'As campanhas abaixo vêm das UTMs das suas vendas. Conecte o Facebook para ver o gasto, o lucro e o ROAS de cada uma.':'Conecte o Facebook para ver suas campanhas, o gasto e o lucro de cada uma.'):'Você está vendo campanhas de demonstração. Conecte o Facebook para ver as suas.'}</div>${fbBtn('Conectar Facebook','fbstart','sm')}</div>`}
   <h1>${c.parent?esc(c.parent.name):'Campanhas do Meta Ads'}</h1>
   <p class="sub">${c.parent?`<button class="lnk" style="display:inline" data-act="up">← Voltar</button> · `:''}${RF?(metaOn()?`${RF.meta.length} ${RF.meta.length>1?'contas':'conta'} · ${lastSync()?'gasto sincronizado '+ago(lastSync()):'aguardando a primeira sincronização'}`:'Facebook não conectado'):S.meta?`${S.meta.accounts.length} ${S.meta.accounts.length>1?'contas':'conta'} · gasto sincronizado há 2 min`:'Demonstração'} · vendas pelos webhooks, ${PLABEL[S.period]}</p>
   ${bad.length?`<div class="alert a-warn" style="margin-bottom:16px">${icon.warn}<div><b>${bad.length} ${bad.length>1?'itens ativos estão':'item ativo está'} com ROAS abaixo de 1,00x</b> e gastaram ${brl0(bad.reduce((a,r)=>a+r.spend,0))} ${PLABEL[S.period]}. Considere pausar: ${bad.slice(0,3).map(r=>esc(r.e.name)).join(', ')}.</div></div>`:''}
@@ -1654,7 +1667,10 @@ function loadReal(){
     const plat=RPLAT[r.platform]||r.platform;PLATS[plat]=PLATS[plat]||{pre:''};
     const pid=r.platform+':'+(r.product_id||r.product_name||'-');
     if(!PROD[pid]){const p={id:pid,name:r.product_name||(r.product_id?'Produto '+r.product_id:'Produto sem nome'),price:+r.value||0,plat};PROD[pid]=p;PRODUCTS.push(p)}
-    const u=r.utm||{};const cid=idOf(u.utm_campaign);const ad=(cid&&cmap[cid])||(u.utm_campaign&&byName[String(u.utm_campaign).split('|')[0].trim().toLowerCase()])||null;
+    const u=r.utm||{};const cid=idOf(u.utm_campaign),cname=String(u.utm_campaign||'').split('|')[0].trim();let ad=(cid&&cmap[cid])||(cname&&byName[cname.toLowerCase()])||null;
+    if(!ad&&u.utm_campaign){const key=cid||'utm:'+cname.toLowerCase(); // campanha só vista na UTM (Facebook não conectado ou outra origem)
+      const c={id:cid||cname,name:cname||cid,prod:'_meta',budget:0,lvl:'camp',acc:'',utm:true};CAMPS.push(c);
+      ad={id:'u'+key,name:c.name,camp:c,adset:{id:'',name:'',camp:c},prod:'_meta',lvl:'ad',daily:Array.from({length:DAYS},()=>({sp:0,impr:0,clk:0,lpv:0,ic:0}))};cmap[key]=ad;if(cid)cmap[cid]=ad;byName[c.name.toLowerCase()]=ad;ADS.push(ad)}
     ORDERS.push({id:r.order_id,day:i,ts,prod:pid,plat,platKey:r.platform,val:+r.value||0,method:method(r.method),status:st,cust:{fn:'',ln:'',em:''},ad,plac:u.utm_term||'',utm:u,vid:r.vid||'',n:k+1,real:true,upd:r.updated_at})});
   ORDERS.sort((a,b)=>b.ts-a.ts)}
 
