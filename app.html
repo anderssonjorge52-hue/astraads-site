@@ -2196,8 +2196,17 @@ const SOUNDS={
   caixa:{n:'Caixa registradora',d:'Gaveta abrindo e sino',play:c=>{noise(c,0,.08,.7,900);noise(c,.07,.06,.5,1800);tone(c,{f:180,t:0,d:.12,g:.25,type:'square',bend:.5});bell(c,2093,.16,1.4,.28)}},
   suave:{n:'Sino suave',d:'Discreto para escritório',play:c=>{bell(c,880,0,1.2,.2);bell(c,1318.5,.14,1.6,.2)}},
   lucro:{n:'Subida de lucro',d:'Arpejo animado, ótimo para comemorar',play:c=>{[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(c,{f,t:i*.075,d:.45,g:.16,type:'triangle'}));bell(c,2093,.3,1,.12)}}};
+let SNDQ=null;
+// Faixa fixa no topo enquanto o navegador estiver segurando o som (Chrome só libera depois de um clique na página)
+function lockBar(){let b=$('#sndLock');const locked=S.sound.on&&(!AC||AC.state!=='running');
+  if(!locked){if(b)b.remove();return}
+  if(!b){b=document.createElement('button');b.id='sndLock';b.type='button';
+    b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));z-index:120;display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:999px;border:1px solid rgba(255,200,87,.45);background:#2A1E06;color:#FFD98A;font:600 14px/1.2 inherit;box-shadow:0 10px 30px rgba(0,0,0,.45);cursor:pointer;max-width:calc(100vw - 24px)';
+    document.body.appendChild(b)}
+  b.innerHTML=(SNDQ?'<span style="font-size:18px">🔔</span>Chegou venda enquanto o som estava travado · toque para ouvir':'<span style="font-size:18px">🔇</span>Som das vendas travado pelo navegador · toque aqui para ligar')}
+function unlocked(){const q=SNDQ;SNDQ=null;lockBar();if(q&&Date.now()-q.at<180000)setTimeout(()=>playSound(q.kind),80)}
 function playSound(kind,force){if(!force&&!S.sound.on)return false;const c=audio();if(!c)return false;MASTER.gain.setValueAtTime(S.sound.vol,c.currentTime);
-  if(c.state!=='running'){sndUI(true);return false}
+  if(c.state!=='running'){if(!force)SNDQ={kind,at:Date.now()};sndUI(true);lockBar();return false}
   if(kind==='pix'){tone(c,{f:740,d:.18,g:.16,type:'triangle'});tone(c,{f:988,t:.09,d:.25,g:.14,type:'triangle'})}else (SOUNDS[kind]||SOUNDS.moeda).play(c);
   const b=$('#sndBtn');b.classList.remove('ring2');void b.offsetWidth;b.classList.add('ring2');return true}
 function sndUI(blocked){const b=$('#sndBtn');const on=S.sound.on;b.setAttribute('aria-pressed',on);
@@ -2210,7 +2219,11 @@ function sndUI(blocked){const b=$('#sndBtn');const on=S.sound.on;b.setAttribute(
   <div class="sec"><label class="f" for="sndvol">Volume · ${Math.round(S.sound.vol*100)}%</label><input type="range" id="sndvol" min="0" max="1" step="0.05" value="${S.sound.vol}" style="--p:${S.sound.vol*100}%"></div>
   <div class="sec"><button class="btn pri" style="width:100%" data-act="sndsim">${icon.bag}Simular uma venda agora</button></div>`}
 function sndPop(open){const p=$('#sndPop');p.hidden=!open;$('#sndBtn').setAttribute('aria-expanded',open);if(open)sndUI()}
-document.addEventListener('pointerdown',()=>{const had=AC&&AC.state==='running';const ac=audio();if(ac)vendaBuf(ac);if(!had)setTimeout(()=>sndUI(),60)},{capture:true});
+function unlockNow(){const had=AC&&AC.state==='running';const ac=audio();if(ac){vendaBuf(ac);if(ac.state==='running')unlocked();else ac.resume().then(unlocked).catch(()=>{})}if(!had)setTimeout(()=>{sndUI();lockBar()},60)}
+document.addEventListener('pointerdown',unlockNow,{capture:true});
+document.addEventListener('keydown',unlockNow,{capture:true});
+// mostra a faixa logo que o painel abre, se o som estiver travado
+setTimeout(()=>{try{const ac=audio();if(ac&&ac.state!=='running')lockBar()}catch(e){}},1500);
 
 /* ================= vendas ao vivo (simulação) ================= */
 function liveSale(force){const act=ADS.filter(a=>!a.camp.old&&!S.paused[a.camp.id]&&!S.paused[a.adset.id]&&!S.paused[a.id]&&a.daily[DAYS-1].sp>0);if(!act.length)return;
