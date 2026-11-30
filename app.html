@@ -400,7 +400,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
       var since = new Date(Date.now() - 62 * 864e5).toISOString();
       var r = await Promise.all([
         all(function () { return sb.from('rf_orders').select('platform,order_id,status,method,value,currency,product_id,product_name,vid,utm,created_at,updated_at').eq('workspace_key', ws).gte('created_at', since).order('created_at', { ascending: false }); }),
-        all(function () { return sb.from('rf_ad_spend').select('ad_account_id,date,campaign_id,campaign_name,spend,impressions,clicks').eq('workspace_key', ws).gte('date', since.slice(0, 10)).order('date', { ascending: true }); }),
+        all(function () { return sb.from('rf_ad_spend').select('ad_account_id,date,campaign_id,campaign_name,adset_id,adset_name,ad_id,ad_name,spend,impressions,clicks,lpv,ic').eq('workspace_key', ws).gte('date', since.slice(0, 10)).order('date', { ascending: true }); }),
         sb.from('rf_meta_accounts').select('ad_account_id,name,currency,timezone,token_expires,sync,synced_at,profile_name,business_name,status').eq('workspace_key', ws),
         sb.from('rf_pixels').select('id,pixel_id,name,test_code,is_default').eq('workspace_key', ws),
         sb.from('rf_capi_events').select('event_id,event_name,status,sent_at,created_at,response').eq('workspace_key', ws).order('created_at', { ascending: false }).limit(300),
@@ -421,11 +421,12 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
   }
 })();
 </script>
-<script type="text/plain" id="src-tracker">/*! Astra Ads Pixel v2.0 — rastreamento first-party para Meta Ads, sem dependências
+<script type="text/plain" id="src-tracker">/*! Astra Ads Pixel v2.1 — rastreamento first-party para Meta Ads, sem dependências
  *  <script src="https://SEU-DOMINIO/r.js" data-ws="SUA_CHAVE" async><\/script>
  *  Opções no próprio <script>:
  *    data-pixel-id="123..."   carrega e gerencia o Pixel da Meta (eventID igual ao da API = deduplicação perfeita)
- *    data-checkout="a.com,b"  domínios de checkout extras para receber os parâmetros
+ *    data-checkout="a.com,b"  domínios de checkout extras (opcional: o script já reconhece checkout em qualquer domínio)
+ *    data-links="checkout"    só passa os parâmetros para checkouts (padrão: todo link externo, menos redes sociais)
  *    data-domains="loja.com"  seus outros domínios: o código do visitante atravessa entre eles
  *    data-wa="on"             adiciona o código do visitante na mensagem dos links de WhatsApp
  *  API: astraads.track('Lead', {value: 0}) · astraads.decorate(url) · astraads.vid
@@ -443,6 +444,13 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
   var CHECKOUT = ['pay.kiwify.com.br', 'pay.hotmart.com', 'sun.eduzz.com', 'app.monetizze.com.br',
     'ev.braip.com', 'checkout.perfectpay.com.br', 'pay.cakto.com.br', 'wiapy.com', 'wiven.com.br'].concat(list(cfg.checkout));
   var DOMAINS = list(cfg.domains);
+  // Nunca recebem parâmetros: redes sociais, mensageiros, mapas, vídeo
+  var SOCIAL = ['facebook.com', 'fb.com', 'fb.me', 'instagram.com', 'wa.me', 'whatsapp.com', 'youtube.com', 'youtu.be', 'tiktok.com',
+    'twitter.com', 'x.com', 't.me', 'telegram.me', 'linkedin.com', 'pinterest.com', 'threads.net', 'google.com', 'goo.gl', 'g.page',
+    'apple.com', 'spotify.com', 'maps.app.goo.gl', 'waze.com', 'messenger.com', 'm.me'];
+  // Checkout em qualquer domínio (inclusive domínio próprio): pelo nome do endereço
+  var CK_RE = /(^|[.\/-])(checkout|pay|pagamento|pagar|payment|compra|comprar|carrinho|cart|order|pedido|assinar|assinatura|kiwify|hotmart|cakto|wiapy|wiven|eduzz|monetizze|braip|perfectpay|ticto|lastlink|greenn|yampi|pepper|kirvano|appmax)/i;
+  var ALL = cfg.links !== 'checkout';
   var BOT = nav.webdriver || /bot|crawl|spider|slurp|headless|lighthouse|facebookexternalhit|preview|pingdom/i.test(nav.userAgent);
   var now = Date.now();
 
@@ -544,16 +552,20 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
   }
   function hostIn(h, arr) { return arr.some(function (x) { return h === x || h.slice(-x.length - 1) === '.' + x; }); }
   function kind(u) {
+    if (!/^https?:$/.test(u.protocol)) return '';
     var h = u.hostname.toLowerCase();
-    if (hostIn(h, CHECKOUT)) return 'checkout';
+    if (h === location.hostname) return '';
     if (cfg.wa === 'on' && (h === 'wa.me' || h === 'api.whatsapp.com')) return 'wa';
-    if (DOMAINS.length && hostIn(h, DOMAINS) && h !== location.hostname) return 'cross';
-    return '';
+    if (hostIn(h, CHECKOUT)) return 'checkout';
+    if (DOMAINS.length && hostIn(h, DOMAINS)) return 'cross';
+    if (hostIn(h, SOCIAL)) return '';
+    if (CK_RE.test(h + u.pathname)) return 'checkout';
+    return ALL ? 'ext' : ''; // outro site externo: recebe os parâmetros, mas não conta como início de checkout
   }
   function decorate(href, force) {
     try {
       var u = new URL(href, location.href), k = force ? 'checkout' : kind(u);
-      if (k === 'checkout') { var p = params(); for (var key in p) if (p[key] && !u.searchParams.has(key)) u.searchParams.set(key, p[key]); }
+      if (k === 'checkout' || k === 'ext') { var p = params(); for (var key in p) if (p[key] && !u.searchParams.has(key)) u.searchParams.set(key, p[key]); }
       if (k === 'cross' && !u.searchParams.has('rs_vid')) u.searchParams.set('rs_vid', vid);
       if (k === 'wa') { var t = u.searchParams.get('text') || ''; if (t.indexOf('#' + vid.slice(-6)) < 0) u.searchParams.set('text', (t + ' #' + vid.slice(-6)).trim()); }
       return u.toString();
@@ -561,12 +573,13 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
   }
   function fixLink(a) {
     var forced = a.hasAttribute('data-astraads');
+    if (a.hasAttribute('data-astraads-off')) return;
     try { if (forced || kind(new URL(a.href))) { var n = decorate(a.href, forced); if (n !== a.href) a.href = n; } } catch (e) {}
   }
   function fixForm(fm) {
     var forced = fm.hasAttribute('data-astraads'), act;
     try { act = new URL(fm.action || location.href, location.href); } catch (e) { return; }
-    if (!forced && kind(act) !== 'checkout') return;
+    if (!forced && ['checkout', 'ext'].indexOf(kind(act)) < 0) return;
     var p = params();
     for (var key in p) if (p[key] && !fm.querySelector('input[name="' + key + '"]')) {
       var i = d.createElement('input'); i.type = 'hidden'; i.name = key; i.value = p[key]; fm.appendChild(i);
@@ -599,6 +612,36 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
     if (orig) history[m] = function () { var r = orig.apply(this, arguments); setTimeout(routeChanged, 0); return r; };
   });
   w.addEventListener('popstate', routeChanged);
+
+  // Botões que abrem o checkout por código (Lovable, React, Webflow, Elementor…): window.open e location.href
+  function viaCode(url) {
+    try {
+      var u = new URL(String(url), location.href), k = kind(u);
+      if (!k) return null;
+      var n = decorate(u.href);
+      if (k === 'checkout') track('InitiateCheckout', { url: u.href.split('?')[0] });
+      return n;
+    } catch (e) { return null; }
+  }
+  var openOrig = w.open;
+  if (openOrig) w.open = function (url) {
+    var a = Array.prototype.slice.call(arguments);
+    if (url) { var n = viaCode(url); if (n) a[0] = n; }
+    return openOrig.apply(w, a);
+  };
+  // location.href = '...' não pode ser interceptado direto; a Navigation API (Chrome, Edge, Safari 26+, Firefox) pode
+  if (w.navigation && w.navigation.addEventListener) w.navigation.addEventListener('navigate', function (e) {
+    try {
+      if (!e.cancelable || e.hashChange || e.downloadRequest || e.formData || e.navigationType === 'traverse' || e.navigationType === 'reload') return;
+      var u = new URL(e.destination.url);
+      if (u.origin === location.origin || !kind(u) || decorate(u.href) === u.href) return; // já decorado (ex.: link clicado)
+      var n = viaCode(u.href);
+      if (!n) return;
+      e.preventDefault();
+      flush();
+      location.assign(n);
+    } catch (err) {}
+  });
   w.addEventListener('pagehide', flush);
 
   function start() {
@@ -612,7 +655,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
   track('PageView');
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
 
-  w.astraads = { v: '2.0', vid: vid, track: track, decorate: decorate, params: params, flush: flush };
+  w.astraads = { v: '2.1', vid: vid, track: track, decorate: decorate, params: params, flush: flush };
 })(window, document, navigator);
 </script>
 <script type="text/plain" id="src-lib">// supabase/functions/_shared/astraads.ts
@@ -937,7 +980,12 @@ Deno.serve(async (req: Request) => {
     await log(ws, platform, 'recebido · aguardando leitura', null, await encrypt(KEY, raw.slice(0, 100000)));
     return Response.json({ ok: true, captured: true });
   }
-  if (!(await verifyWebhook(platform, req, raw, integ.secret))) { await log(ws, platform, 'recusado · assinatura inválida'); return new Response('invalid signature', { status: 401 }); }
+  // A URL já tem um código secreto e único de 35 caracteres. Se a pessoa também salvou o token da plataforma,
+  // ele vira uma segunda trava; sem token salvo, a venda entra pela URL (nunca perde venda por falta de configuração).
+  if (integ.secret && !(await verifyWebhook(platform, req, raw, integ.secret))) {
+    await log(ws, platform, 'recusado · token diferente do salvo no Astra Ads', null, await encrypt(KEY, raw.slice(0, 100000)));
+    return new Response('invalid signature', { status: 401 });
+  }
 
   let orders: any[];
   try { orders = [].concat(parse(JSON.parse(raw))); } catch { await log(ws, platform, 'recusado · formato inválido'); return new Response('bad payload', { status: 400 }); }
@@ -1395,7 +1443,7 @@ V.painel=()=>{const b=bounds(S.period),pb=prevB(S.period),s=summary(b),p=summary
   const top=entityRows('camp',b).filter(r=>r.spend>0).sort((a,c)=>c.profit-a.profit).slice(0,5);
   const feed=ORDERS.filter(o=>o.status==='aprovada'||o.status==='pendente').slice(0,7);
   const sp14=daySeries(14,x=>x);
-  const steps=[['Facebook conectado',metaOn(),'#meta'],['Script instalado nas páginas',RF?RF.events>0:true,'#rastreamento'],['Plataforma de vendas conectada',RF?RF.ints.some(x=>x.has_secret):(S.conn.kiwify||S.conn.hotmart),'#integracoes'],['Pixel com API de Conversões',RF?RF.pixels.length>0:S.pixels.length>0,'#pixels'],['Taxas e impostos revisados',store.get('feesOk',false),'#taxas']];
+  const steps=[['Facebook conectado',metaOn(),'#meta'],['Script instalado nas páginas',RF?RF.events>0:true,'#rastreamento'],['Plataforma de vendas conectada',RF?(RF.ints.some(x=>x.has_secret)||(RF.whlog||[]).some(x=>/^ok|^recebido|^ignorado/.test(x.result))):(S.conn.kiwify||S.conn.hotmart),'#integracoes'],['Pixel com API de Conversões',RF?RF.pixels.length>0:S.pixels.length>0,'#pixels'],['Taxas e impostos revisados',store.get('feesOk',false),'#taxas']];
   const done=steps.filter(x=>x[1]).length;
   const realNote=RF&&!ORDERS.length?`<div class="alert a-info" style="margin-bottom:20px;align-items:center">${icon.info}<div style="flex:1"><b>Sua conta está pronta e zerada.</b> Aqui só aparecem números reais: as vendas chegam pela plataforma onde você vende e o gasto vem do Facebook.</div><a class="btn sm pri" href="#integracoes">Conectar plataforma</a></div>`:'';
   return `${realNote}${metaOn()?'':connectCard()+'<div class="mt2"></div>'}
@@ -1445,7 +1493,9 @@ V.campanhas=()=>{const c=S.camp,b=bounds(S.period);let rows=entityRows(c.level,b
   const lv={camp:'Campanhas',adset:'Conjuntos',ad:'Anúncios'};
   const cell=(r,k)=>{switch(k){
     case 'name':{const sub=c.level==='camp'?`${esc(PROD[r.e.prod].name)} · ID ${r.e.id}`:c.level==='adset'?esc(r.e.camp.name):esc(r.e.adset.name)+' · '+esc(r.e.camp.name);
-      return RF?`<td class="nm"><b>${esc(r.e.name)}</b><span>ID ${esc(r.e.id)}</span></td>`:`<td class="nm">${c.level==='ad'?`<b>${esc(r.e.name)}</b>`:`<button class="lnk" data-act="drill" data-id="${r.e.id}">${esc(r.e.name)}</button>`}<span>${sub}</span></td>`}
+      if(RF){const rid=String(r.e.id).replace(/^(\?|utm:).*/,'');const rsub=c.level==='camp'?(rid?'ID '+esc(rid):'só nas UTMs'):c.level==='adset'?esc(r.e.camp.name):esc(r.e.adset.name)+' · '+esc(r.e.camp.name);
+        return `<td class="nm">${c.level==='ad'?`<b>${esc(r.e.name)}</b>`:`<button class="lnk" data-act="drill" data-id="${esc(r.e.id)}">${esc(r.e.name)}</button>`}<span>${rsub}${c.level!=='camp'&&rid?' · ID '+esc(rid):''}</span></td>`}
+      return `<td class="nm">${c.level==='ad'?`<b>${esc(r.e.name)}</b>`:`<button class="lnk" data-act="drill" data-id="${r.e.id}">${esc(r.e.name)}</button>`}<span>${sub}</span></td>`}
     case 'budget':return `<td class="n">${brl0(r.e.budget)}</td>`;case 'spend':return `<td class="n">${brl(r.spend)}</td>`;case 'rev':return `<td class="n">${brl(r.rev)}</td>`;
     case 'profit':return `<td class="n">${money(r.profit)}</td>`;case 'roas':return `<td class="n">${roasPill(r.roas)}</td>`;case 'sales':return `<td class="n">${r.sales}</td>`;
     case 'cpa':return `<td class="n">${r.sales?brl(r.cpa):'—'}</td>`;case 'ic':return `<td class="n">${n0(r.ic)}</td>`;case 'cic':return `<td class="n">${r.ic?brl(r.cic):'—'}</td>`;
@@ -1456,7 +1506,7 @@ V.campanhas=()=>{const c=S.camp,b=bounds(S.period);let rows=entityRows(c.level,b
   <h1>${c.parent?esc(c.parent.name):'Campanhas do Meta Ads'}</h1>
   <p class="sub">${c.parent?`<button class="lnk" style="display:inline" data-act="up">← Voltar</button> · `:''}${RF?(metaOn()?`${RF.meta.length} ${RF.meta.length>1?'contas':'conta'} · ${lastSync()?'gasto sincronizado '+ago(lastSync()):'aguardando a primeira sincronização'}`:'Facebook não conectado'):S.meta?`${S.meta.accounts.length} ${S.meta.accounts.length>1?'contas':'conta'} · gasto sincronizado há 2 min`:'Demonstração'} · vendas pelos webhooks, ${PLABEL[S.period]}</p>
   ${bad.length?`<div class="alert a-warn" style="margin-bottom:16px">${icon.warn}<div><b>${bad.length} ${bad.length>1?'itens ativos estão':'item ativo está'} com ROAS abaixo de 1,00x</b> e gastaram ${brl0(bad.reduce((a,r)=>a+r.spend,0))} ${PLABEL[S.period]}. Considere pausar: ${bad.slice(0,3).map(r=>esc(r.e.name)).join(', ')}.</div></div>`:''}
-  <div class="card np"><div style="padding:14px 18px 0"><div class="tabs" role="tablist" style="margin-bottom:14px">${(RF?['camp']:['camp','adset','ad']).map(l=>`<button role="tab" aria-selected="${c.level===l}" data-act="level" data-l="${l}">${lv[l]}</button>`).join('')}</div>
+  <div class="card np"><div style="padding:14px 18px 0"><div class="tabs" role="tablist" style="margin-bottom:14px">${['camp','adset','ad'].map(l=>`<button role="tab" aria-selected="${c.level===l}" data-act="level" data-l="${l}">${lv[l]}</button>`).join('')}</div>
     <div class="tools"><div class="search">${icon.search}<input class="in" id="cq" placeholder="Buscar por nome" value="${esc(c.q)}" aria-label="Buscar campanhas"></div>
     <div class="seg" role="group" aria-label="Status"><button data-act="cst" data-v="todas" aria-pressed="${c.status==='todas'}">Todas</button><button data-act="cst" data-v="ativas" aria-pressed="${c.status==='ativas'}">Ativas</button></div></div></div>
     <div class="scroll"><table class="sticky1"><thead><tr>${RF?'':'<th>Status</th>'}${th}</tr></thead>
@@ -1619,7 +1669,7 @@ V.rastreamento=()=>{const t=S.track,u=UTM[t.src],str=u.s+(t.term?u.t:'');
     <pre class="pre" style="white-space:pre-wrap;word-break:break-all;font-size:12px">https://seusite.com.br/oferta?<span class="p">utm_source</span>=FB&amp;<span class="p">utm_campaign</span>=<span class="s">Nome da campanha|ID da campanha</span>&amp;<span class="p">utm_medium</span>=<span class="s">Nome do conjunto|ID do conjunto</span>&amp;<span class="p">utm_content</span>=<span class="s">Nome do anúncio|ID do anúncio</span>&amp;<span class="p">utm_term</span>=<span class="s">Instagram_Reels</span>&amp;<span class="p">fbclid</span>=<span class="s">IwAR2x…</span></pre>
     <div class="alert a-info mt">${icon.info}<div>Use os mesmos parâmetros em <b>todos</b> os anúncios. Anúncio sem UTM vira venda “orgânica” e some do ROAS da campanha.</div></div></div></div>`;
   if(t.tab==='check')body=`<div class="card" style="max-width:880px"><h2>Teste um link antes de subir o anúncio</h2><p class="sm mut">Cole o link completo, como o cliente vai clicar. A análise roda aqui mesmo.</p>
-    <form id="chkf" class="row mt" style="align-items:stretch"><input class="in" id="chku" style="flex:1 1 300px" value="https://seusite.com.br/oferta?utm_source=FB&utm_campaign={campaign.name}|{{campaign.id}}&utm_medium={{adset.name}}&utm_content={{ad.name}}|{{ad.id}}" aria-label="Link para verificar"><button class="btn pri" type="submit">Verificar</button></form><div id="chkr" class="mt"></div></div>`;
+    <form id="chkf" class="row mt" style="align-items:stretch"><input class="in" id="chku" style="flex:1 1 300px" value="https://seusite.com.br/oferta?utm_source=FB&utm_campaign={{campaign.name}}|{{campaign.id}}&utm_medium={{adset.name}}|{{adset.id}}&utm_content={{ad.name}}|{{ad.id}}" aria-label="Link para verificar"><button class="btn pri" type="submit">Verificar</button></form><div id="chkr" class="mt"></div></div>`;
   if(t.tab==='flow')body=`<div class="card"><h2>O caminho de uma venda até a Meta</h2><p class="sm mut">Funciona com bloqueador de anúncios e iOS 14+, porque a compra é enviada pelo servidor.</p>
     <div class="flow mt">${[[icon.meta,'Anúncio','Clique com UTMs e fbclid'],[icon.page,'Página','Script salva a origem e cria o código do visitante'],[icon.cart,'Checkout','Link recebe utm_* e sck com o código'],[icon.hook,'Webhook','Plataforma avisa com assinatura: Pix, aprovada, reembolso'],[icon.server,'Astra Ads','Junta venda + clique + IP + navegador e cifra os dados'],[icon.check,'API de Conversões','Purchase com SHA-256 e event_id único']].map(f=>`<div class="fs"><div class="o">${f[0]}</div><b>${f[1]}</b><span>${f[2]}</span></div>`).join('')}</div>
     <div class="grid g3 mt2">${[['Deduplicação','O event_id do pedido é estável. Se o Pixel também disparar ou o webhook chegar duas vezes, a Meta conta uma vez.'],['Correspondência','E-mail, telefone, nome, cidade, CEP e ID externo normalizados e em SHA-256, como a Meta exige.'],['Reenvio automático','Falhou por rede ou limite da Meta? Tentamos de novo na hora, até 3 vezes, e o resultado fica no registro de envios.']].map(x=>`<div><b style="font:600 15px var(--disp)">${x[0]}</b><p class="sm mut" style="margin:4px 0 0">${x[1]}</p></div>`).join('')}</div></div>`;
@@ -1694,7 +1744,7 @@ function intModal(i){const real=RF&&REAL_INT[i.id];const url=RF?(real?'Gerando s
   return `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(i.name)}"><div class="dh" style="border-radius:24px 24px 0 0"><div class="ich"><span class="logo" style="background:${i.c}">${esc(i.l)}</span><div><h2>${esc(i.name)}</h2><span class="mut sm">${conn?'Conectado · recebendo eventos':'3 minutos para conectar'}</span></div></div><button class="x" data-act="close" aria-label="Fechar">${icon.x}</button></div>
   <div class="db"><ol class="steps">${steps.map(s=>`<li><span>${s}</span></li>`).join('')}</ol>
     <label class="f mt">URL do webhook (exclusiva da sua conta)<div class="wrapcode"><pre class="pre" id="whurl" style="white-space:pre-wrap;word-break:break-all;padding:12px 120px 12px 14px">${esc(url)}</pre><button class="btn sm copy" data-act="copy" data-t="whurl">${icon.copy}Copiar</button></div></label>
-    ${RF&&NOSECRET[i.id]?'':`<label class="f">${{hotmart:'Hottok da Hotmart',cakto:'Chave secreta (secret) do webhook da Cakto',wiapy:'Token do webhook (o mesmo que você coloca na WiaPy)',webhook:'Segredo para assinatura'}[i.id]||'Token de assinatura do webhook'}<div class="row" style="align-items:stretch;gap:8px;flex-wrap:nowrap"><input class="in mono" id="whsec" style="flex:1" value="${conn&&!RF?'••••••••••••••••':''}" placeholder="Cole aqui" autocomplete="off">${i.id==='wiapy'||i.id==='webhook'?'<button class="btn sm" data-act="gentok">Gerar token</button>':''}</div><span class="hint">Guardado cifrado. Sem ele, qualquer pessoa com a URL poderia enviar vendas falsas.</span></label>`}
+    ${RF&&NOSECRET[i.id]?'':`<label class="f">${{hotmart:'Hottok da Hotmart',cakto:'Chave secreta (secret) do webhook da Cakto',wiapy:'Token do webhook (o mesmo que você coloca na WiaPy)',webhook:'Segredo para assinatura'}[i.id]||'Token de assinatura do webhook'}<div class="row" style="align-items:stretch;gap:8px;flex-wrap:nowrap"><input class="in mono" id="whsec" style="flex:1" value="${conn&&!RF?'••••••••••••••••':''}" placeholder="Cole aqui" autocomplete="off">${i.id==='wiapy'||i.id==='webhook'?'<button class="btn sm" data-act="gentok">Gerar token</button>':''}</div><span class="hint">Opcional, proteção extra. A URL acima já é secreta e só sua: as vendas entram mesmo sem o token. Se salvar um token aqui, ele precisa ser idêntico ao da plataforma, senão o webhook é recusado.</span></label>`}
     ${RF?lastWh(i.id):''}
     <h3 class="mt">Como cada evento é tratado</h3><div class="scroll"><table><thead><tr><th>Evento da plataforma</th><th>No Astra Ads</th><th>Para a Meta</th></tr></thead><tbody>
     ${[['Compra aprovada','Aprovada','Purchase'],['Pix / boleto gerado','Aguardando','AddPaymentInfo'],['Recusada ou expirada','Recusada','Não envia'],['Reembolso','Reembolsada','Não envia · sai do lucro'],['Chargeback','Chargeback','Não envia · sai do lucro']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div><div id="itest"></div></div>
@@ -1711,7 +1761,6 @@ async function loadInt(platform){const el=$('#whurl');try{const d=await ensureIn
     const sec=$('#whsec');if(sec&&d.has_secret){sec.placeholder='Já configurado · cole outro para trocar';sec.value=''}}
   catch(e){if(el)el.textContent='Não foi possível gerar a URL agora. Feche e abra de novo.'}}
 async function realTest(t){const id=t.dataset.id,box=$('#itest'),sec=$('#whsec').value.trim();const cur=RF.ints.find(x=>x.platform===id);
-  if(!NOSECRET[id]&&!sec&&!(cur&&cur.has_secret)){box.innerHTML=`<div class="alert a-warn">${icon.warn}<div>Cole o token de assinatura da plataforma. Sem ele, o Astra Ads recusa os webhooks para ninguém mandar vendas falsas.</div></div>`;return}
   t.disabled=true;t.innerHTML='<span class="spin"></span>Salvando';
   if(sec){const r=await RF.sb.from('rf_integrations').update({secret:sec}).eq('workspace_key',WSK).eq('platform',id);if(r.error){t.disabled=false;t.textContent='Tentar de novo';box.innerHTML=`<div class="alert a-warn">${icon.warn}<div>Não foi possível salvar o token. Tente de novo.</div></div>`;return}
     if(cur)cur.has_secret=true;S.conn[id]=true;$('#whsec').value='';$('#whsec').placeholder='Já configurado · cole outro para trocar'}
@@ -1740,28 +1789,43 @@ function metaOn(){return RF?(RF.meta||[]).length>0:!!S.meta}
 function lastSync(){if(!RF)return 0;const t=(RF.meta||[]).map(m=>m.synced_at?+new Date(m.synced_at):0);return t.length?Math.max(...t):0}
 function loadReal(){
   const RSTAT={approved:'aprovada',pending:'pendente',refused:'recusada',expired:'expirada',refunded:'reembolsada',chargeback:'chargeback'};
-  const RPLAT={kiwify:'Kiwify',hotmart:'Hotmart',webhook:'Webhook'};
+  const RPLAT={kiwify:'Kiwify',hotmart:'Hotmart',cakto:'Cakto',wiapy:'WiaPy',wiven:'Wiven',webhook:'Webhook'};
   const method=m=>{const x=String(m||'').toLowerCase();return /pix/.test(x)?'Pix':/bol|billet|slip/.test(x)?'Boleto':/card|cart|credit|cr[eé]dit/.test(x)?'Cartão':m?String(m):'—'};
   const dayIdx=d=>{const x=new Date(d);return DAYS-1-Math.round((T0-new Date(x.getFullYear(),x.getMonth(),x.getDate()))/864e5)};
   const idOf=v=>{const p=String(v||'').split('|');return p.length>1?p[p.length-1].trim():''};
   CAMPS.length=0;ADSETS.length=0;ADS.length=0;ORDERS.length=0;PRODUCTS.length=0;FB_BMS.length=0;FB_PX.length=0;
   [PROD,PLATS,ACC].forEach(o=>{for(const k in o)delete o[k]});
   PROD._meta={id:'_meta',name:'Meta Ads',price:0,plat:'Meta'};
-  const cmap={};
-  (RF.spend||[]).forEach(r=>{const i=dayIdx(r.date+'T12:00:00');if(i<0||i>=DAYS)return;let ad=cmap[r.campaign_id];
-    if(!ad){const c={id:r.campaign_id,name:r.campaign_name||'Campanha '+r.campaign_id,prod:'_meta',budget:0,lvl:'camp',acc:r.ad_account_id};CAMPS.push(c);
-      ad={id:'s'+r.campaign_id,name:c.name,camp:c,adset:{id:'',name:'',camp:c},prod:'_meta',lvl:'ad',daily:Array.from({length:DAYS},()=>({sp:0,impr:0,clk:0,lpv:0,ic:0}))};cmap[r.campaign_id]=ad;ADS.push(ad)}
-    const d=ad.daily[i];d.sp+=+r.spend||0;d.impr+=+r.impressions||0;d.clk+=+r.clicks||0});
-  const byName={};CAMPS.forEach(c=>{byName[c.name.trim().toLowerCase()]=cmap[c.id]});
+  // Campanha > conjunto > anuncio, montados do gasto por anuncio que vem da Meta
+  const CM={},AS={},AD={},day0=()=>Array.from({length:DAYS},()=>({sp:0,impr:0,clk:0,lpv:0,ic:0}));
+  const low=v=>String(v||'').trim().toLowerCase();
+  const camp=(id,name,acc,utm)=>{let c=CM[id];if(!c){c={id,name:name||'Campanha '+id,prod:'_meta',budget:0,lvl:'camp',acc:acc||'',utm:!!utm};CM[id]=c;CAMPS.push(c)}else if(name&&c.name==='Campanha '+id)c.name=name;return c};
+  const adset=(c,id,name)=>{const k=c.id+'>'+id;let a=AS[k];if(!a){a={id:id||('?'+c.id),name:name||(id?'Conjunto '+id:'Conjunto não identificado'),camp:c,prod:'_meta',budget:0,lvl:'adset'};AS[k]=a;if(id)AS['id:'+id]=a;ADSETS.push(a)}return a};
+  const ad=(as,id,name)=>{const k=as.camp.id+'>'+as.id+'>'+id;let a=AD[k];if(!a){a={id:id||('?'+as.id),name:name||(id?'Anúncio '+id:'Anúncio não identificado'),camp:as.camp,adset:as,prod:'_meta',lvl:'ad',daily:day0()};AD[k]=a;if(id)AD['id:'+id]=a;ADS.push(a)}return a};
+  (RF.spend||[]).forEach(r=>{const i=dayIdx(r.date+'T12:00:00');if(i<0||i>=DAYS)return;
+    const c=camp(r.campaign_id,r.campaign_name,r.ad_account_id),as=adset(c,r.adset_id||'',r.adset_name),a=ad(as,r.ad_id||'',r.ad_name);
+    const d=a.daily[i];d.sp+=+r.spend||0;d.impr+=+r.impressions||0;d.clk+=+r.clicks||0;d.lpv+=+r.lpv||0;d.ic+=+r.ic||0});
+  // UTM no padrao "nome|id" (o que o Astra Ads ensina a colar no Facebook)
+  const part=v=>{const p=String(v||'').split('|');return {name:p[0].trim(),id:p.length>1?p[p.length-1].trim():''}};
+  const GEN=/^(cpc|cpm|paid|paid_?social|social|ads?|facebook|meta|fb|ig|instagram|\{\{.*\}\})$/i;
+  const findBy=(list,f)=>list.find(f)||null;
+  function attribute(u){if(!u.utm_campaign&&!u.utm_content&&!u.utm_medium)return null;
+    const pc=part(u.utm_campaign),pm=GEN.test(String(u.utm_medium||'').trim())?{name:'',id:''}:part(u.utm_medium),pa=part(u.utm_content);
+    let a=pa.id&&AD['id:'+pa.id];if(a)return a;
+    let as=pm.id&&AS['id:'+pm.id];
+    let c=as?as.camp:((pc.id&&CM[pc.id])||(pc.name&&findBy(CAMPS,x=>low(x.name)===low(pc.name))));
+    if(!c&&pc.name)c=camp(pc.id||'utm:'+low(pc.name),pc.name,'',true);
+    if(!c)return null;
+    if(!as&&pm.name)as=findBy(ADSETS,x=>x.camp===c&&low(x.name)===low(pm.name));
+    if(!as)as=adset(c,pm.id||(pm.name?'utm:'+low(pm.name):''),pm.name);
+    if(pa.name){a=findBy(ADS,x=>x.adset===as&&low(x.name)===low(pa.name))||findBy(ADS,x=>x.camp===c&&low(x.name)===low(pa.name));if(a)return a}
+    return ad(as,pa.id||(pa.name?'utm:'+low(pa.name):''),pa.name)}
   (RF.orders||[]).forEach((r,k)=>{const st=RSTAT[r.status];if(!st)return;const ts=new Date(r.created_at);const i=dayIdx(ts);if(i<0||i>=DAYS)return;
     const plat=RPLAT[r.platform]||r.platform;PLATS[plat]=PLATS[plat]||{pre:''};
     const pid=r.platform+':'+(r.product_id||r.product_name||'-');
     if(!PROD[pid]){const p={id:pid,name:r.product_name||(r.product_id?'Produto '+r.product_id:'Produto sem nome'),price:+r.value||0,plat};PROD[pid]=p;PRODUCTS.push(p)}
-    const u=r.utm||{};const cid=idOf(u.utm_campaign),cname=String(u.utm_campaign||'').split('|')[0].trim();let ad=(cid&&cmap[cid])||(cname&&byName[cname.toLowerCase()])||null;
-    if(!ad&&u.utm_campaign){const key=cid||'utm:'+cname.toLowerCase(); // campanha só vista na UTM (Facebook não conectado ou outra origem)
-      const c={id:cid||cname,name:cname||cid,prod:'_meta',budget:0,lvl:'camp',acc:'',utm:true};CAMPS.push(c);
-      ad={id:'u'+key,name:c.name,camp:c,adset:{id:'',name:'',camp:c},prod:'_meta',lvl:'ad',daily:Array.from({length:DAYS},()=>({sp:0,impr:0,clk:0,lpv:0,ic:0}))};cmap[key]=ad;if(cid)cmap[cid]=ad;byName[c.name.toLowerCase()]=ad;ADS.push(ad)}
-    ORDERS.push({id:r.order_id,day:i,ts,prod:pid,plat,platKey:r.platform,val:+r.value||0,method:method(r.method),status:st,cust:{fn:'',ln:'',em:''},ad,plac:u.utm_term||'',utm:u,vid:r.vid||'',n:k+1,real:true,upd:r.updated_at})});
+    const u=r.utm||{};const a=attribute(u);
+    ORDERS.push({id:r.order_id,day:i,ts,prod:pid,plat,platKey:r.platform,val:+r.value||0,method:method(r.method),status:st,cust:{fn:'',ln:'',em:''},ad:a,plac:u.utm_term||'',utm:u,vid:r.vid||'',n:k+1,real:true,upd:r.updated_at})});
   ORDERS.sort((a,b)=>b.ts-a.ts)}
 
 async function metaCall(action,body){const ss=(await RF.sb.auth.getSession()).data.session;if(!ss)throw new Error('Sua sessão expirou. Entre de novo.');
@@ -1819,7 +1883,7 @@ function rfAct(a,t){
     case 'fbdisc':openOv(`<div class="modal" role="dialog" aria-modal="true"><div class="db"><h2>Desconectar o Facebook?</h2><p class="mut">O gasto das campanhas para de sincronizar e é apagado do painel. Também removemos a permissão do Astra Ads no seu Facebook. Os pixels e as vendas continuam funcionando.</p><div id="derr"></div></div><div class="mf"><button class="btn" data-act="close">Cancelar</button><button class="btn" style="border-color:rgba(251,113,133,.4);color:var(--neg)" data-act="rfdisc">Desconectar</button></div></div>`,true);return true;
     case 'rfdisc':t.disabled=true;t.innerHTML='<span class="spin"></span>Desconectando';metaCall('disconnect').then(async()=>{closeOv();RF.found=undefined;await rfRefresh();toast('Facebook desconectado','',icon.info)}).catch(e=>{t.disabled=false;t.textContent='Tentar de novo';$('#derr').innerHTML=`<div class="alert a-warn mt">${icon.warn}<div>${esc(e.message)}</div></div>`});return true;
     case 'accsync':{const id=t.dataset.id,m=RF.meta.find(x=>x.ad_account_id===id);if(!m)return true;const v=!m.sync;t.setAttribute('aria-checked',v);m.sync=v;metaCall('account_toggle',{ad_account_id:id,sync:v}).catch(e=>{m.sync=!v;t.setAttribute('aria-checked',!v);toast('Não foi possível mudar',esc(e.message),icon.warn)});return true}
-    case 'toggle':case 'drill':case 'level':return true;
+    case 'toggle':return true;
     case 'order':{const o=ORDERS.find(x=>x.n===+t.dataset.id);if(o)openOv(rfOrderDrawer(o));return true}
     case 'addpixel':openOv(pixelForm(),true);setTimeout(()=>$('#pid')&&$('#pid').focus(),40);return true;
     case 'rfpxpre':openOv(pixelForm({id:t.dataset.id,name:t.dataset.name}),true);setTimeout(()=>$('#ptk')&&$('#ptk').focus(),40);return true;
@@ -1898,7 +1962,7 @@ function rfStart(){
     const busy=ov.classList.contains('open')||(document.activeElement&&document.activeElement.matches('input,select,textarea'));if(!busy)render(true);
     fresh.forEach(r=>{const o=ORDERS.find(x=>x.platKey===r.platform&&x.id===r.order_id);if(!o)return;
       if(o.status==='aprovada'){playSound(S.sound.kind);toast(`Venda aprovada · <b class="num">${brl(o.val)}</b>`,esc(PROD[o.prod].name)+(o.ad?' · '+esc(o.ad.camp.name.slice(0,40)):''),icon.bag)}
-      else if(o.status==='pendente'&&S.sound.pix)playSound('pix');
+      else if(o.status==='pendente'){if(S.sound.pix)playSound('pix');toast(`Pix gerado · <b class="num">${brl(o.val)}</b>`,esc(PROD[o.prod].name)+' · aguardando pagamento',icon.pix)}
       if(route!=='vendas'){S.fresh++;const c=$('#newCount');c.textContent=S.fresh;c.hidden=false}})}catch(e){}},20000)}
 
 /* ================= roteamento e eventos ================= */
@@ -2055,7 +2119,7 @@ function liveSale(force){const act=ADS.filter(a=>!a.camp.old&&!S.paused[a.camp.i
   else if(route==='painel'){const feed=$('#feed');if(feed){feed.insertAdjacentHTML('afterbegin',feedItem(o,true));const it=feed.querySelectorAll('.fi');if(it.length>7)it[it.length-1].remove()}}
   if(route!=='vendas'){S.fresh++;const c=$('#newCount');c.textContent=S.fresh;c.hidden=false}}
 if(!RF)setInterval(()=>liveSale(),17000);sndUI();
-if(RF){RF.ints.forEach(x=>{if(x.has_secret)S.conn[x.platform]=true});if((RF.whlog||[]).some(x=>x.platform==='wiven'))S.conn.wiven=true;['perfectpay'].forEach(k=>{if(!RF.ints.some(x=>x.platform===k))delete S.conn[k]});
+if(RF){RF.ints.forEach(x=>{if(x.has_secret)S.conn[x.platform]=true});(RF.whlog||[]).forEach(x=>{if(/^ok|^recebido|^ignorado/.test(x.result))S.conn[x.platform]=true});if((RF.whlog||[]).some(x=>x.platform==='wiven'))S.conn.wiven=true;['perfectpay'].forEach(k=>{if(!RF.ints.some(x=>x.platform===k))delete S.conn[k]});
   if(!RF.ints.some(x=>x.platform==='kiwify'&&x.has_secret))delete S.conn.kiwify;if(!RF.ints.some(x=>x.platform==='hotmart'&&x.has_secret))delete S.conn.hotmart;
   const nm=RF.user.user_metadata&&RF.user.user_metadata.name||RF.user.email;document.querySelector('.plan').innerHTML=`<div class="row" style="gap:10px;flex-wrap:nowrap"><span class="avs" style="flex:none">${esc((nm||'?').trim().slice(0,2).toUpperCase())}</span><div style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(RF.wsName)}</b><div class="sm" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(RF.user.email)}</div></div></div><button class="btn sm" style="width:100%;margin-top:12px" data-act="logout">Sair</button>`;
   document.querySelector('.demo').textContent='Conta real';document.querySelector('.demo').style.cssText='color:var(--pos);background:var(--posbg);border-color:rgba(74,222,128,.2)';rfStart()}

@@ -1,8 +1,9 @@
-/*! Astra Ads Pixel v2.0 — rastreamento first-party para Meta Ads, sem dependências
+/*! Astra Ads Pixel v2.1 — rastreamento first-party para Meta Ads, sem dependências
  *  <script src="https://SEU-DOMINIO/r.js" data-ws="SUA_CHAVE" async></script>
  *  Opções no próprio <script>:
  *    data-pixel-id="123..."   carrega e gerencia o Pixel da Meta (eventID igual ao da API = deduplicação perfeita)
- *    data-checkout="a.com,b"  domínios de checkout extras para receber os parâmetros
+ *    data-checkout="a.com,b"  domínios de checkout extras (opcional: o script já reconhece checkout em qualquer domínio)
+ *    data-links="checkout"    só passa os parâmetros para checkouts (padrão: todo link externo, menos redes sociais)
  *    data-domains="loja.com"  seus outros domínios: o código do visitante atravessa entre eles
  *    data-wa="on"             adiciona o código do visitante na mensagem dos links de WhatsApp
  *  API: astraads.track('Lead', {value: 0}) · astraads.decorate(url) · astraads.vid
@@ -20,6 +21,13 @@
   var CHECKOUT = ['pay.kiwify.com.br', 'pay.hotmart.com', 'sun.eduzz.com', 'app.monetizze.com.br',
     'ev.braip.com', 'checkout.perfectpay.com.br', 'pay.cakto.com.br', 'wiapy.com', 'wiven.com.br'].concat(list(cfg.checkout));
   var DOMAINS = list(cfg.domains);
+  // Nunca recebem parâmetros: redes sociais, mensageiros, mapas, vídeo
+  var SOCIAL = ['facebook.com', 'fb.com', 'fb.me', 'instagram.com', 'wa.me', 'whatsapp.com', 'youtube.com', 'youtu.be', 'tiktok.com',
+    'twitter.com', 'x.com', 't.me', 'telegram.me', 'linkedin.com', 'pinterest.com', 'threads.net', 'google.com', 'goo.gl', 'g.page',
+    'apple.com', 'spotify.com', 'maps.app.goo.gl', 'waze.com', 'messenger.com', 'm.me'];
+  // Checkout em qualquer domínio (inclusive domínio próprio): pelo nome do endereço
+  var CK_RE = /(^|[.\/-])(checkout|pay|pagamento|pagar|payment|compra|comprar|carrinho|cart|order|pedido|assinar|assinatura|kiwify|hotmart|cakto|wiapy|wiven|eduzz|monetizze|braip|perfectpay|ticto|lastlink|greenn|yampi|pepper|kirvano|appmax)/i;
+  var ALL = cfg.links !== 'checkout';
   var BOT = nav.webdriver || /bot|crawl|spider|slurp|headless|lighthouse|facebookexternalhit|preview|pingdom/i.test(nav.userAgent);
   var now = Date.now();
 
@@ -121,16 +129,20 @@
   }
   function hostIn(h, arr) { return arr.some(function (x) { return h === x || h.slice(-x.length - 1) === '.' + x; }); }
   function kind(u) {
+    if (!/^https?:$/.test(u.protocol)) return '';
     var h = u.hostname.toLowerCase();
-    if (hostIn(h, CHECKOUT)) return 'checkout';
+    if (h === location.hostname) return '';
     if (cfg.wa === 'on' && (h === 'wa.me' || h === 'api.whatsapp.com')) return 'wa';
-    if (DOMAINS.length && hostIn(h, DOMAINS) && h !== location.hostname) return 'cross';
-    return '';
+    if (hostIn(h, CHECKOUT)) return 'checkout';
+    if (DOMAINS.length && hostIn(h, DOMAINS)) return 'cross';
+    if (hostIn(h, SOCIAL)) return '';
+    if (CK_RE.test(h + u.pathname)) return 'checkout';
+    return ALL ? 'ext' : ''; // outro site externo: recebe os parâmetros, mas não conta como início de checkout
   }
   function decorate(href, force) {
     try {
       var u = new URL(href, location.href), k = force ? 'checkout' : kind(u);
-      if (k === 'checkout') { var p = params(); for (var key in p) if (p[key] && !u.searchParams.has(key)) u.searchParams.set(key, p[key]); }
+      if (k === 'checkout' || k === 'ext') { var p = params(); for (var key in p) if (p[key] && !u.searchParams.has(key)) u.searchParams.set(key, p[key]); }
       if (k === 'cross' && !u.searchParams.has('rs_vid')) u.searchParams.set('rs_vid', vid);
       if (k === 'wa') { var t = u.searchParams.get('text') || ''; if (t.indexOf('#' + vid.slice(-6)) < 0) u.searchParams.set('text', (t + ' #' + vid.slice(-6)).trim()); }
       return u.toString();
@@ -138,12 +150,13 @@
   }
   function fixLink(a) {
     var forced = a.hasAttribute('data-astraads');
+    if (a.hasAttribute('data-astraads-off')) return;
     try { if (forced || kind(new URL(a.href))) { var n = decorate(a.href, forced); if (n !== a.href) a.href = n; } } catch (e) {}
   }
   function fixForm(fm) {
     var forced = fm.hasAttribute('data-astraads'), act;
     try { act = new URL(fm.action || location.href, location.href); } catch (e) { return; }
-    if (!forced && kind(act) !== 'checkout') return;
+    if (!forced && ['checkout', 'ext'].indexOf(kind(act)) < 0) return;
     var p = params();
     for (var key in p) if (p[key] && !fm.querySelector('input[name="' + key + '"]')) {
       var i = d.createElement('input'); i.type = 'hidden'; i.name = key; i.value = p[key]; fm.appendChild(i);
@@ -176,6 +189,36 @@
     if (orig) history[m] = function () { var r = orig.apply(this, arguments); setTimeout(routeChanged, 0); return r; };
   });
   w.addEventListener('popstate', routeChanged);
+
+  // Botões que abrem o checkout por código (Lovable, React, Webflow, Elementor…): window.open e location.href
+  function viaCode(url) {
+    try {
+      var u = new URL(String(url), location.href), k = kind(u);
+      if (!k) return null;
+      var n = decorate(u.href);
+      if (k === 'checkout') track('InitiateCheckout', { url: u.href.split('?')[0] });
+      return n;
+    } catch (e) { return null; }
+  }
+  var openOrig = w.open;
+  if (openOrig) w.open = function (url) {
+    var a = Array.prototype.slice.call(arguments);
+    if (url) { var n = viaCode(url); if (n) a[0] = n; }
+    return openOrig.apply(w, a);
+  };
+  // location.href = '...' não pode ser interceptado direto; a Navigation API (Chrome, Edge, Safari 26+, Firefox) pode
+  if (w.navigation && w.navigation.addEventListener) w.navigation.addEventListener('navigate', function (e) {
+    try {
+      if (!e.cancelable || e.hashChange || e.downloadRequest || e.formData || e.navigationType === 'traverse' || e.navigationType === 'reload') return;
+      var u = new URL(e.destination.url);
+      if (u.origin === location.origin || !kind(u) || decorate(u.href) === u.href) return; // já decorado (ex.: link clicado)
+      var n = viaCode(u.href);
+      if (!n) return;
+      e.preventDefault();
+      flush();
+      location.assign(n);
+    } catch (err) {}
+  });
   w.addEventListener('pagehide', flush);
 
   function start() {
@@ -189,5 +232,5 @@
   track('PageView');
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
 
-  w.astraads = { v: '2.0', vid: vid, track: track, decorate: decorate, params: params, flush: flush };
+  w.astraads = { v: '2.1', vid: vid, track: track, decorate: decorate, params: params, flush: flush };
 })(window, document, navigator);
