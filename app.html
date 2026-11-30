@@ -2,7 +2,16 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#07050E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Astra Ads">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+
 <title>Astra Ads</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%238B5CF6'/%3E%3Cpath d='M5 17l4.5-4.5 3 2.5L19 8.5' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -324,7 +333,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(139,92,246,.35)}
 @media (max-width:1180px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.gm,.lab{grid-template-columns:minmax(0,1fr)}.mini{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{grid-template-columns:repeat(3,minmax(0,1fr))}.fs:nth-child(3)::after{display:none}}
 @media (max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{position:fixed;left:0;top:0;bottom:0;width:276px;z-index:40;transform:translateX(-102%);transition:transform .25s;background:rgba(12,8,24,.96)}.side.open{transform:none}.backdrop.open{display:block;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:39}.top .menu{display:inline-flex}.g3,.g2{grid-template-columns:minmax(0,1fr)}.connect{grid-template-columns:minmax(0,1fr)}.orb{width:200px;height:200px}.orb .core{inset:70px;font-size:34px}.orb .o2{inset:28px}.orb .o3{inset:56px}.tests{columns:1}}
-@media (max-width:600px){.pop{position:fixed;left:16px;right:16px;top:64px;width:auto;max-height:calc(100% - 80px);overflow-y:auto}.top{gap:8px}.live span,.demo,.chip .ct,#metaBtn .ct{display:none}#metaBtn .btn.fb{padding:0 9px}.chip{padding:0 5px}.seg button{padding:0 10px}.g4{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.kpi .v{font-size:19px}.kpi .spark{display:none}.card{padding:15px}.connect{padding:20px}.fig{height:240px}.flow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fs::after{display:none}.kv{grid-template-columns:minmax(0,1fr)}.kv dt{margin-top:6px}.wfr{grid-template-columns:104px minmax(0,1fr) 96px;font-size:13px}.hrow{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:9px 9px}.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line2)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 6px;text-align:right}.stack td::before{content:attr(data-l);color:var(--muted);text-align:left;flex:none}.stack td.n{white-space:normal}}
+@media (max-width:600px){.pop{position:fixed;left:16px;right:16px;top:64px;width:auto;max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#120C22}.top{gap:8px}.live span,.demo,.chip .ct,#metaBtn .ct{display:none}#metaBtn .btn.fb{padding:0 9px}.chip{padding:0 5px}.seg button{padding:0 10px}.g4{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.kpi .v{font-size:19px}.kpi .spark{display:none}.card{padding:15px}.connect{padding:20px}.fig{height:240px}.flow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fs::after{display:none}.kv{grid-template-columns:minmax(0,1fr)}.kv dt{margin-top:6px}.wfr{grid-template-columns:104px minmax(0,1fr) 96px;font-size:13px}.hrow{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:9px 9px}.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line2)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 6px;text-align:right}.stack td::before{content:attr(data-l);color:var(--muted);text-align:left;flex:none}.stack td.n{white-space:normal}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -907,6 +916,7 @@ import {
   verifyWebhook, parseKiwify, parseHotmart, parseGeneric, parseCakto, parseWiapy, buildEvent, sendToMeta,
   importKey, encrypt, decrypt, sha256, normalize,
 } from './astraads.ts';
+import { sendPush } from './push.ts';
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 // Chave AES-256 guardada no Vault do Supabase; só a service role consegue ler
@@ -914,6 +924,8 @@ const { data: pii } = await db.rpc('rf_pii_key');
 const KEY = await importKey(pii);
 const GRAPH = Deno.env.get('META_GRAPH_VERSION') ?? 'v25.0'; // mantenha na versão vigente da Graph API
 const PARSERS: Record<string, (b: any) => any> = { kiwify: parseKiwify, hotmart: parseHotmart, cakto: parseCakto, wiapy: parseWiapy, webhook: parseGeneric };
+const { data: vapidRaw } = await db.rpc('rf_vapid');
+const VAPID = vapidRaw ? JSON.parse(vapidRaw) : null;
 const CAPTURE = new Set(['wiven']); // formato ainda não documentado: guarda cifrado para montarmos a leitura
 
 // Registro de cada entrega (sem dados pessoais) para o painel mostrar o último webhook de cada plataforma
@@ -921,8 +933,33 @@ async function log(ws: string, platform: string, result: string, order_id: strin
   await db.from('rf_webhook_log').insert({ workspace_key: ws, platform, result, order_id, body_enc });
 }
 
+// Notificação no celular: venda aprovada e Pix/boleto gerado (só quando o status muda)
+const brl = (v: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v || 0);
+const PNAME: Record<string, string> = { kiwify: 'Kiwify', hotmart: 'Hotmart', cakto: 'Cakto', wiapy: 'WiaPy', wiven: 'Wiven', webhook: 'Webhook' };
+async function notify(ws: string, platform: string, order: any) {
+  if (!VAPID || !['approved', 'pending'].includes(order.status)) return;
+  const pending = order.status === 'pending';
+  let q = db.from('rf_push_subs').select('id, endpoint, p256dh, auth').eq('workspace_key', ws);
+  if (pending) q = q.eq('pix', true);
+  const { data: subs } = await q.limit(20);
+  if (!subs?.length) return;
+  const isPix = /pix/i.test(String(order.method || ''));
+  const msg = {
+    title: pending ? `${isPix ? 'Pix gerado' : 'Pagamento pendente'} · ${brl(order.value)}` : `Venda aprovada · ${brl(order.value)}`,
+    body: `${order.product_name || 'Produto'} · ${PNAME[platform] || platform}${pending ? ' · aguardando pagamento' : ''}`,
+    tag: platform + '.' + order.order_id, kind: pending ? 'pix' : 'sale', url: '/app#vendas',
+  };
+  await Promise.all(subs.map(async (s: any) => {
+    try {
+      const st = await sendPush(s, msg, VAPID);
+      if (st === 404 || st === 410) await db.from('rf_push_subs').delete().eq('id', s.id); // celular desinscrito
+    } catch { /* um celular com problema não atrapalha os outros */ }
+  }));
+}
+
 async function handle(ws: string, platform: string, order: any) {
   if (order.status === 'ignored' || !order.order_id) return 'ignorado';
+  const { data: prev } = await db.from('rf_orders').select('status').eq('workspace_key', ws).eq('platform', platform).eq('order_id', order.order_id).maybeSingle();
   // 1. Junta a venda com a visita: o script gravou fbc, fbp, IP, navegador e UTMs com o código do visitante (sck)
   let { data: session } = order.sck
     ? await db.from('rf_sessions').select('*').eq('workspace_key', ws).eq('vid', order.sck).maybeSingle()
@@ -944,6 +981,7 @@ async function handle(ws: string, platform: string, order: any) {
     updated_at: new Date().toISOString(),
   }, { onConflict: 'workspace_key,platform,order_id' });
   if (saveErr) throw saveErr;
+  const pushJob = prev?.status === order.status ? Promise.resolve() : notify(ws, platform, order).catch(() => {});
 
   // 3. Pixel da oferta (ou o padrão) e envio idempotente
   const { data: pixel } = await db.from('rf_pixels')
@@ -951,16 +989,17 @@ async function handle(ws: string, platform: string, order: any) {
     .eq('workspace_key', ws).or(`products.cs.{${order.product_id || '-'}},is_default.eq.true`)
     .order('is_default', { ascending: true }).limit(1).maybeSingle();
   const ev = pixel && (await buildEvent(order, session, { pendingAsPurchase: pixel.pending_as_purchase }));
-  if (!ev) return 'ok';
+  if (!ev) { await pushJob; return 'ok'; }
 
   // Chave primária (workspace, event_id, event_name): o segundo webhook igual não reenvia
   const { error: dup } = await db.from('rf_capi_events')
     .insert({ workspace_key: ws, event_id: ev.event_id, event_name: ev.event_name, status: 'sending', payload: ev });
-  if (dup) return 'ok';
+  if (dup) { await pushJob; return 'ok'; }
   const res = await sendToMeta(pixel.pixel_id, await decrypt(KEY, pixel.token_enc), [ev], { testCode: pixel.test_code, version: GRAPH });
   await db.from('rf_capi_events').update({ status: res.ok ? 'sent' : 'retry', response: res, sent_at: new Date().toISOString() })
     .eq('workspace_key', ws).eq('event_id', ev.event_id).eq('event_name', ev.event_name);
   // sendToMeta já tenta 3 vezes; se ainda falhar, fica como "retry" no registro de envios do painel.
+  await pushJob;
   return res.ok ? 'ok' : 'ok · Meta recusou';
 }
 
@@ -1446,7 +1485,7 @@ V.painel=()=>{const b=bounds(S.period),pb=prevB(S.period),s=summary(b),p=summary
   const steps=[['Facebook conectado',metaOn(),'#meta'],['Script instalado nas páginas',RF?RF.events>0:true,'#rastreamento'],['Plataforma de vendas conectada',RF?(RF.ints.some(x=>x.has_secret)||(RF.whlog||[]).some(x=>/^ok|^recebido|^ignorado/.test(x.result))):(S.conn.kiwify||S.conn.hotmart),'#integracoes'],['Pixel com API de Conversões',RF?RF.pixels.length>0:S.pixels.length>0,'#pixels'],['Taxas e impostos revisados',store.get('feesOk',false),'#taxas']];
   const done=steps.filter(x=>x[1]).length;
   const realNote=RF&&!ORDERS.length?`<div class="alert a-info" style="margin-bottom:20px;align-items:center">${icon.info}<div style="flex:1"><b>Sua conta está pronta e zerada.</b> Aqui só aparecem números reais: as vendas chegam pela plataforma onde você vende e o gasto vem do Facebook.</div><a class="btn sm pri" href="#integracoes">Conectar plataforma</a></div>`:'';
-  return `${realNote}${metaOn()?'':connectCard()+'<div class="mt2"></div>'}
+  return `${RF?pushBanner():''}${realNote}${metaOn()?'':connectCard()+'<div class="mt2"></div>'}
   <h1>${s.profit>=0?'Lucro de':'Prejuízo de'} <span class="gt" ${cu(Math.abs(s.profit),'brl')}>${brl(Math.abs(s.profit))}</span> ${lbl}</h1>
   <p class="sub">ROAS ${x2(s.roas)} · ${n0(s.n)} vendas aprovadas · ${brl0(s.spend)} investidos em anúncios · margem ${pct(s.margin)}</p>
   <div class="grid g4">
@@ -1881,6 +1920,11 @@ function rfFbModal(st){const head=`<div class="modal" role="dialog" aria-modal="
 
 function rfAct(a,t){
   switch(a){
+    case 'pushon':pushOn(t);return true;
+    case 'pushoff':pushOff();return true;
+    case 'pushtest':t.disabled=true;metaCall('push_test').then(j=>toast(j.sent?'Notificação de teste enviada':'Não chegou',j.sent?'Deve aparecer em alguns segundos.':'Desative e ative de novo neste aparelho.',j.sent?icon.check:icon.warn)).catch(e=>toast('Não foi possível enviar',esc(e.message),icon.warn)).finally(()=>{t.disabled=false});return true;
+    case 'pwainstall':if(PUSH.ip){PUSH.ip.prompt();PUSH.ip.userChoice.finally(()=>{PUSH.ip=null;pushPaint()})}return true;
+    case 'pushban':store.set('pushBanOff',true);pushPaint();return true;
     case 'fbstart':openOv(rfFbModal('load'),true);metaCall('config').then(c=>{if(ov.classList.contains('open'))ov.innerHTML=rfFbModal(c.oauth?'on':'off')}).catch(e=>{ov.innerHTML=rfFbModal('off')});return true;
     case 'int':if(t.dataset.id!=='meta')return false;if(metaOn())location.hash='meta';else rfAct('fbstart',t);return true;
     case 'rfoauth':t.disabled=true;t.innerHTML='<span class="spin"></span>Abrindo o Facebook';metaCall('oauth_url',{redirect_uri:location.origin+location.pathname}).then(j=>{location.href=j.url}).catch(e=>{t.disabled=false;t.innerHTML='<span class="fbg">f</span>Continuar com Facebook';$('#fberr').innerHTML=`<div class="alert a-warn mt">${icon.warn}<div>${esc(e.message)}</div></div>`});return true;
@@ -1947,7 +1991,57 @@ function rfPixelsView(){const px=RF.pixels,log=(RF.capi||[]).slice(0,15);
 
 if(RF){V.meta=rfMetaView;V.pixels=rfPixelsView}
 
+/* ----- app no celular e notificações ----- */
+const VAPID_PUB='BMI3HRYC_Bop5iu_E6kTt4tyGOnrLSTvbNwUJqcpF1yosfY-P7hKHmq1JErm26N7fB9EMz7VmkArIFvsSvy1a3c';
+const PUSH={st:'?',ip:null};
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isPhone=()=>/android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent)||isIOS();
+const u8=b=>{const p=b.replace(/-/g,'+').replace(/_/g,'/');return Uint8Array.from(atob(p+'==='.slice((p.length+3)%4)),c=>c.charCodeAt(0))};
+const devName=()=>/iphone/i.test(navigator.userAgent)?'iPhone':/ipad/i.test(navigator.userAgent)?'iPad':/android/i.test(navigator.userAgent)?'Android':'Computador';
+async function pushCheck(){try{
+    if(!('serviceWorker' in navigator)){PUSH.st='nosup';return}
+    if(isIOS()&&!isApp()){PUSH.st='ios';return}
+    if(!('PushManager' in window)||!('Notification' in window)){PUSH.st='nosup';return}
+    if(Notification.permission==='denied'){PUSH.st='denied';return}
+    const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+    if(sub&&Notification.permission==='granted'){PUSH.st='on';pushSave(sub).catch(()=>{})}else PUSH.st='off'}
+  catch(e){PUSH.st='nosup'}finally{pushPaint()}}
+async function pushSave(sub){const j=sub.toJSON();const r=await RF.sb.from('rf_push_subs').upsert({workspace_key:WSK,user_id:RF.user.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,device:devName()},{onConflict:'endpoint'});if(r.error)throw r.error}
+async function pushOn(t){
+  if(PUSH.st==='ios'){openOv(iosHow(),true);return}
+  t.disabled=true;t.innerHTML='<span class="spin"></span>Ativando';
+  try{const perm=await Notification.requestPermission(); // precisa ser logo no toque (iPhone)
+    if(perm!=='granted'){PUSH.st=perm==='denied'?'denied':'off';pushPaint();toast('Notificações não liberadas',perm==='denied'?'Você bloqueou. Libere nas configurações do site e tente de novo.':'Toque em Permitir quando o celular perguntar.',icon.warn);return}
+    const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID_PUB)});
+    await pushSave(sub);PUSH.st='on';pushPaint();
+    await metaCall('push_test');toast('Notificações ativadas','Mandamos uma de teste agora. Daqui pra frente toda venda e todo Pix chegam aqui.',icon.check)}
+  catch(e){toast('Não foi possível ativar',esc(e.message||'Tente de novo.'),icon.warn);pushPaint()}
+  finally{t.disabled=false}}
+async function pushOff(){try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){await RF.sb.from('rf_push_subs').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}}catch(e){}PUSH.st='off';pushPaint();toast('Notificações desativadas neste aparelho','',icon.info)}
+function iosHow(){return `<div class="modal" role="dialog" aria-modal="true" aria-label="Instalar no iPhone"><div class="dh" style="border-radius:24px 24px 0 0"><h2>Colocar o Astra Ads no iPhone</h2><button class="x" data-act="close" aria-label="Fechar">${icon.x}</button></div><div class="db">
+  <p class="mut">O iPhone só manda notificação de site que está na Tela de Início. Leva 20 segundos:</p>
+  <ol class="steps"><li><span>Abra <b>astraads.online/app</b> no <b>Safari</b></span></li><li><span>Toque em <b>Compartilhar</b> (o quadrado com a seta para cima, embaixo da tela)</span></li><li><span>Role e toque em <b>Adicionar à Tela de Início</b>, depois em <b>Adicionar</b></span></li><li><span>Abra o Astra Ads <b>pelo ícone</b> que apareceu e toque em <b>Ativar notificações</b></span></li></ol>
+  <p class="hint">Precisa do iOS 16.4 ou mais novo.</p></div><div class="mf"><button class="btn pri" data-act="close">Entendi</button></div></div>`}
+function pushBlock(compact){const st=PUSH.st;
+  const btns={on:`<button class="btn sm" data-act="pushtest">Enviar teste</button><button class="btn sm" data-act="pushoff">Desativar</button>`,
+    off:`<button class="btn sm pri" data-act="pushon">${icon.bell||icon.check}Ativar notificações</button>`,
+    ios:`<button class="btn sm pri" data-act="pushon">Como colocar no iPhone</button>`,denied:'',nosup:'','?':''}[st];
+  const txt={on:'<b>Ativadas neste aparelho.</b> Cada venda aprovada e cada Pix gerado chegam como notificação, mesmo com o app fechado.',
+    off:'Receba um aviso a cada venda e Pix gerado, mesmo com o app fechado.',
+    ios:'No iPhone, primeiro coloque o Astra Ads na Tela de Início. Depois é só ativar.',
+    denied:'As notificações estão bloqueadas neste navegador. Libere em Configurações do site › Notificações e recarregue.',
+    nosup:'Este navegador não recebe notificações. No Android use o Chrome. No iPhone, abra pelo Safari e coloque na Tela de Início.','?':'Verificando…'}[st];
+  return `<div class="${compact?'sec':''}" id="pushBox"><b style="font-weight:550">Notificações no celular</b><div class="sm mut" style="margin:4px 0 8px">${txt}</div><div class="row" style="gap:8px">${btns}${PUSH.ip&&!isApp()?`<button class="btn sm" data-act="pwainstall">Instalar app</button>`:''}</div></div>`}
+function pushPaint(){const b=$('#pushBox');if(b)b.outerHTML=pushBlock(b.classList.contains('sec'));const ban=$('#pushBan');if(ban)ban.outerHTML=pushBanner()}
+function pushBanner(){if(!isPhone()||PUSH.st==='on'||PUSH.st==='?'||store.get('pushBanOff',false))return '<div id="pushBan"></div>';
+  return `<div id="pushBan" class="alert a-info" style="margin-bottom:16px;align-items:flex-start">${icon.info}<div style="flex:1">${pushBlock(false)}</div><button class="x" data-act="pushban" aria-label="Fechar aviso" style="flex:none">${icon.x}</button></div>`}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();PUSH.ip=e;pushPaint()});
+
 function rfStart(){
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+  pushCheck();
   const qp=new URLSearchParams(location.search);
   if(qp.get('code')||qp.get('error')){const code=qp.get('code'),state=qp.get('state');history.replaceState(null,'',location.pathname+'#meta');
     if(!code){setTimeout(()=>toast('Conexão cancelada','O Facebook não foi conectado',icon.info),300)}
@@ -2109,7 +2203,7 @@ function playSound(kind,force){if(!force&&!S.sound.on)return false;const c=audio
 function sndUI(blocked){const b=$('#sndBtn');const on=S.sound.on;b.setAttribute('aria-pressed',on);
   b.innerHTML=(on?I('<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>'):I('<path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/>'))+(on&&(blocked||(AC&&AC.state!=='running')||!AC)?'<span class="mut2" title="Clique em qualquer lugar para liberar o som"></span>':'');
   const p=$('#sndPop');if(p.hidden)return;
-  p.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:6px"><h3>Som de venda</h3><button class="sw" role="switch" aria-checked="${on}" data-act="sndon" aria-label="Tocar som quando cair venda"></button></div>
+  p.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:6px"><h3>Som de venda</h3><button class="sw" role="switch" aria-checked="${on}" data-act="sndon" aria-label="Tocar som quando cair venda"></button></div>${RF?pushBlock(true):''}
   ${(!AC||AC.state!=='running')?`<div class="alert a-warn" style="padding:10px 12px;margin:8px 0">${icon.info}<div class="sm">O navegador só libera som depois de um clique na página. Já liberamos agora: é só manter esta aba aberta.</div></div>`:''}
   <div class="sec row" style="justify-content:space-between;flex-wrap:nowrap"><div><b style="font-weight:550">Tocar também em Pix gerado</b><div class="sm mut">Um bipe curto, diferente da venda aprovada</div></div><button class="sw" role="switch" aria-checked="${S.sound.pix}" data-act="sndpix" aria-label="Tocar em Pix gerado"></button></div>
   <div class="sec"><div class="sm mut" style="margin-bottom:6px">Escolha o som</div>${Object.entries(SOUNDS).map(([k,v])=>`<button class="snd" role="radio" aria-checked="${S.sound.kind===k}" data-act="sndkind" data-v="${k}"><span class="box rd">${S.sound.kind===k?icon.check:''}</span><span><b style="font-weight:550;display:block">${v.n}</b><span class="sm mut">${v.d}</span></span><span class="pl" aria-hidden="true">${I('<path d="M8 5v14l11-7z"/>',14)}</span></button>`).join('')}</div>
