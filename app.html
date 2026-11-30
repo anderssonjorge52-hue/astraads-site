@@ -759,7 +759,7 @@ export function parseHotmart(b: any) {
     method: p.payment?.type || null, value: Number(p.price?.value ?? 0), currency: p.price?.currency_value || 'BRL',
     product_id: String(d.product?.id ?? ''), product_name: d.product?.name || '',
     customer: { email: buyer.email, phone: buyer.checkout_phone, name: buyer.name, city: a.city, state: a.state, zip: a.zipcode },
-    sck: o.sck || o.xcod || null, utm: {}, time: brTime(p.approved_date || b.creation_date), // Hotmart não envia UTMs: vêm da sessão
+    sck: o.sck || o.xcod || o.xcode || null, utm: {}, time: brTime(p.approved_date || b.creation_date), // Hotmart não envia UTMs: vêm da sessão (origin: sck, src, xcod)
   };
 }
 const GENERIC: Record<string, string> = { approved: 'approved', paid: 'approved', pending: 'pending', refused: 'refused', expired: 'expired', refunded: 'refunded', chargeback: 'chargeback' };
@@ -1792,6 +1792,7 @@ function rfOrderDrawer(o){const u=o.utm||{},ev=capiOf(o),e=ev[0];const resp=e&&e
 
 function pixelForm(pre){pre=pre||{};return `<div class="modal" role="dialog" aria-modal="true" aria-label="Conectar pixel"><div class="dh" style="border-radius:24px 24px 0 0"><h2>Conectar pixel do Facebook</h2><button class="x" data-act="close" aria-label="Fechar">${icon.x}</button></div><div class="db"><form class="rows" novalidate onsubmit="return false">
   <div class="alert a-info">${icon.info}<div class="sm">É isso que manda suas vendas para o Facebook pela API de Conversões. Vale para qualquer conta, sem precisar do login com Facebook.</div></div>
+  <div class="alert a-warn">${icon.warn}<div class="sm"><b>Evite compra contada em dobro.</b> Se esse mesmo pixel também estiver configurado dentro da Kiwify, Hotmart, Cakto, WiaPy ou Wiven, a plataforma manda a compra dela e o Astra Ads manda outra, com códigos diferentes, e a Meta conta duas vezes. Use o pixel em um lugar só: ou tire o pixel da plataforma, ou não conecte ele aqui.</div></div>
   <label class="f">ID do pixel (conjunto de dados)<input class="in mono" id="pid" inputmode="numeric" placeholder="15 ou 16 números" value="${esc(pre.id||'')}"><span class="hint">Gerenciador de Eventos › Fontes de dados › o número abaixo do nome do pixel.</span></label>
   <label class="f">Token da API de Conversões<input class="in mono" id="ptk" placeholder="EAA…" autocomplete="off" spellcheck="false"><span class="hint">${TOKHOW} Fica cifrado e não aparece de novo na tela.</span></label>
   <label class="f">Nome (opcional)<input class="in" id="pn" maxlength="60" placeholder="Se deixar vazio, usamos o nome do pixel na Meta" value="${esc(pre.name||'')}"></label>
@@ -1863,6 +1864,7 @@ function rfFoundBlock(){const f=RF.found;if(!metaOn())return '';const mine=new S
 function rfPixelsView(){const px=RF.pixels,log=(RF.capi||[]).slice(0,15);
   const ok=log.filter(c=>c.status==='sent').length;
   return `<h1>Pixels e API de Conversões</h1><p class="sub">Cada venda aprovada vai do servidor para a Meta, com o mesmo event_id do pedido para não contar duas vezes.</p>
+  ${px.length?`<div class="alert a-info" style="margin-bottom:16px">${icon.info}<div class="sm">Se o mesmo pixel também estiver dentro da sua plataforma de vendas (Kiwify, Hotmart, Cakto…), desligue lá para a compra não contar duas vezes na Meta.</div></div>`:''}
   ${px.length?'':`<div class="alert a-warn" style="margin-bottom:16px;align-items:center">${icon.warn}<div style="flex:1"><b>Nenhum pixel conectado.</b> Sem ele, as vendas ficam no painel mas não vão para o Facebook.</div><button class="btn sm pri" data-act="addpixel">Conectar pixel</button></div>`}
   <div class="grid g2">${px.map(p=>`<div class="card"><div class="ch"><div class="logo" style="background:linear-gradient(140deg,#2D88FF,#1668D9)">${icon.meta}</div><div><h2>${esc(p.name||'Pixel')}</h2><div class="fa sm mono">${esc(p.pixel_id)}</div></div><div class="r">${p.is_default?'<span class="pill p-v">Principal</span>':''}<span class="pill p-pos">Conectado</span></div></div>
     <div class="sm mut">${icon.lock} Token conferido com a Meta e guardado cifrado.${p.test_code?` <span class="pill p-warn">modo teste: ${esc(p.test_code)}</span>`:''}</div>
