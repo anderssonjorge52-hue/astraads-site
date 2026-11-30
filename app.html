@@ -305,7 +305,7 @@ label.f{display:flex;flex-direction:column;gap:7px;font-size:13px;color:var(--mu
 @keyframes ring2{0%{box-shadow:0 0 0 0 rgba(74,222,128,.7)}100%{box-shadow:0 0 0 14px rgba(74,222,128,0)}}
 .sndb[aria-pressed=true]{color:var(--v2);border-color:rgba(196,181,253,.35)}
 .sndb .mut2{position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:var(--warn);box-shadow:0 0 8px var(--warn)}
-.pop{position:absolute;right:0;top:50px;width:340px;max-width:calc(100vw - 32px);background:rgba(18,12,34,.96);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(196,181,253,.22);border-radius:20px;padding:16px;box-shadow:0 30px 80px -20px rgba(124,58,237,.6);z-index:30;animation:tin .25s ease-out}
+.pop{position:absolute;right:0;top:50px;width:340px;max-width:calc(100vw - 32px);max-height:calc(100vh - 90px);overflow-y:auto;background:rgba(18,12,34,.96);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(196,181,253,.22);border-radius:20px;padding:16px;box-shadow:0 30px 80px -20px rgba(124,58,237,.6);z-index:30;animation:tin .25s ease-out}
 .pop[hidden]{display:none}
 .pop .sec{padding:12px 0;border-top:1px solid var(--line2)}
 .pop .sec:first-of-type{border-top:0;padding-top:4px}
@@ -2075,7 +2075,7 @@ $('#backdrop').onclick=()=>{$('#side').classList.remove('open');$('#backdrop').c
 window.addEventListener('hashchange',()=>{S.anim=true;render()});
 
 /* ================= som de venda (Web Audio, sem arquivos) ================= */
-S.sound=store.get('sound',{on:true,kind:'dinheiro',vol:.8,pix:false});
+S.sound=store.get('sound',{on:true,kind:'dinheiro',vol:.8,pix:true});if(!S.sound.pix2){S.sound.pix=true;S.sound.pix2=1;store.set('sound',S.sound)}
 let AC=null,MASTER=null;
 function audio(){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;if(!AC){AC=new C();MASTER=AC.createGain();MASTER.connect(AC.destination)}if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}
 function tone(c,{f,t=0,d=.6,type='sine',g=.3,a=.004,bend=0,dest}){const o=c.createOscillator(),v=c.createGain(),t0=c.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,t0);if(bend)o.frequency.exponentialRampToValueAtTime(f*bend,t0+d);
@@ -2106,9 +2106,9 @@ function sndUI(blocked){const b=$('#sndBtn');const on=S.sound.on;b.setAttribute(
   const p=$('#sndPop');if(p.hidden)return;
   p.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:6px"><h3>Som de venda</h3><button class="sw" role="switch" aria-checked="${on}" data-act="sndon" aria-label="Tocar som quando cair venda"></button></div>
   ${(!AC||AC.state!=='running')?`<div class="alert a-warn" style="padding:10px 12px;margin:8px 0">${icon.info}<div class="sm">O navegador só libera som depois de um clique na página. Já liberamos agora: é só manter esta aba aberta.</div></div>`:''}
+  <div class="sec row" style="justify-content:space-between;flex-wrap:nowrap"><div><b style="font-weight:550">Tocar também em Pix gerado</b><div class="sm mut">Um bipe curto, diferente da venda aprovada</div></div><button class="sw" role="switch" aria-checked="${S.sound.pix}" data-act="sndpix" aria-label="Tocar em Pix gerado"></button></div>
   <div class="sec"><div class="sm mut" style="margin-bottom:6px">Escolha o som</div>${Object.entries(SOUNDS).map(([k,v])=>`<button class="snd" role="radio" aria-checked="${S.sound.kind===k}" data-act="sndkind" data-v="${k}"><span class="box rd">${S.sound.kind===k?icon.check:''}</span><span><b style="font-weight:550;display:block">${v.n}</b><span class="sm mut">${v.d}</span></span><span class="pl" aria-hidden="true">${I('<path d="M8 5v14l11-7z"/>',14)}</span></button>`).join('')}</div>
   <div class="sec"><label class="f" for="sndvol">Volume · ${Math.round(S.sound.vol*100)}%</label><input type="range" id="sndvol" min="0" max="1" step="0.05" value="${S.sound.vol}" style="--p:${S.sound.vol*100}%"></div>
-  <div class="sec row" style="justify-content:space-between;flex-wrap:nowrap"><div><b style="font-weight:550">Tocar também em Pix gerado</b><div class="sm mut">Um bipe curto, diferente da venda aprovada</div></div><button class="sw" role="switch" aria-checked="${S.sound.pix}" data-act="sndpix" aria-label="Tocar em Pix gerado"></button></div>
   <div class="sec"><button class="btn pri" style="width:100%" data-act="sndsim">${icon.bag}Simular uma venda agora</button></div>`}
 function sndPop(open){const p=$('#sndPop');p.hidden=!open;$('#sndBtn').setAttribute('aria-expanded',open);if(open)sndUI()}
 document.addEventListener('pointerdown',()=>{const had=AC&&AC.state==='running';const ac=audio();if(ac)vendaBuf(ac);if(!had)setTimeout(()=>sndUI(),60)},{capture:true});
