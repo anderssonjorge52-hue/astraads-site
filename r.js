@@ -1,9 +1,9 @@
 /*! Astra Ads Pixel v2.2 — rastreamento first-party para Meta Ads, sem dependências
  *  <script src="https://SEU-DOMINIO/r.js" data-ws="SUA_CHAVE" async></script>
  *  Opções no próprio <script>:
- *    (Pixel da Meta: o script usa sozinho o pixel principal salvo no painel, em "Pixels e CAPI".
- *     Se o site já tiver o código do Pixel, ele respeita e não carrega outro.)
- *    data-pixel-id="123..."   força um pixel específico · data-pixel="off" não carrega pixel nenhum
+ *    data-pixel-id="123..."   pixel desta oferta (o painel entrega o código pronto em "Pixels e CAPI").
+ *                             Sem ele, usa o pixel principal do painel. Se o site já tiver o código do Pixel, não carrega outro.
+ *    data-pixel="off"         não carrega pixel nenhum
  *    data-checkout="a.com,b"  domínios de checkout extras (opcional: o script já reconhece checkout em qualquer domínio)
  *    data-links="checkout"    só passa os parâmetros para checkouts (padrão: todo link externo, menos redes sociais)
  *    data-domains="loja.com"  seus outros domínios: o código do visitante atravessa entre eles
@@ -86,7 +86,7 @@
 
   // ---------- Pixel da Meta (gerenciado) ----------
   // Usa o pixel principal salvo no painel. Se o site já tem o código do Pixel, não carrega outro (nada em dobro).
-  var managed = false, done = []; // eventos desta página, para repetir no Pixel quando ele chegar
+  var managed = false, done = [], PX = ''; // PX: pixel em uso nesta página (vai junto em cada evento) // eventos desta página, para repetir no Pixel quando ele chegar
   function pixelOn(id) {
     if (managed || !id || !/^\d{15,16}$/.test(String(id)) || BOT) return;
     if (w.fbq) return; // pixel do próprio site
@@ -95,7 +95,7 @@
     f.push = f; f.loaded = true; f.version = '2.0'; f.queue = [];
     var px = d.createElement('script'); px.async = true; px.src = 'https://connect.facebook.net/en_US/fbevents.js';
     (d.head || d.documentElement).appendChild(px);
-    f('init', String(id)); managed = true;
+    f('init', String(id)); managed = true; PX = String(id);
     done.forEach(function (e) { try { f('track', e[0], e[1], { eventID: e[2] }); } catch (x) {} });
   }
   if (cfg.pixelId) pixelOn(cfg.pixelId);
@@ -117,7 +117,7 @@
       try { w.fbq('track', name, data || {}, { eventID: id }); } catch (e) {}
     } else if (!w.fbq) done.push([name, data || {}, id]);
     queue.push({ ws: WS, event: name, event_id: id, vid: vid, url: location.href, ref: d.referrer, title: d.title,
-      fbc: st.fbc, fbp: st.fbp, first: st.first || null, last: st.last || null, data: data || {}, t: Date.now(), lang: nav.language });
+      px: PX || cfg.pixelId || '', fbc: st.fbc, fbp: st.fbp, first: st.first || null, last: st.last || null, data: data || {}, t: Date.now(), lang: nav.language });
     flush();
     return id;
   }

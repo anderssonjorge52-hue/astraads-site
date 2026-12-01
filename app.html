@@ -431,10 +431,12 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
   }
 })();
 </script>
-<script type="text/plain" id="src-tracker">/*! Astra Ads Pixel v2.1 — rastreamento first-party para Meta Ads, sem dependências
+<script type="text/plain" id="src-tracker">/*! Astra Ads Pixel v2.2 — rastreamento first-party para Meta Ads, sem dependências
  *  <script src="https://SEU-DOMINIO/r.js" data-ws="SUA_CHAVE" async><\/script>
  *  Opções no próprio <script>:
- *    data-pixel-id="123..."   carrega e gerencia o Pixel da Meta (eventID igual ao da API = deduplicação perfeita)
+ *    data-pixel-id="123..."   pixel desta oferta (o painel entrega o código pronto em "Pixels e CAPI").
+ *                             Sem ele, usa o pixel principal do painel. Se o site já tiver o código do Pixel, não carrega outro.
+ *    data-pixel="off"         não carrega pixel nenhum
  *    data-checkout="a.com,b"  domínios de checkout extras (opcional: o script já reconhece checkout em qualquer domínio)
  *    data-links="checkout"    só passa os parâmetros para checkouts (padrão: todo link externo, menos redes sociais)
  *    data-domains="loja.com"  seus outros domínios: o código do visitante atravessa entre eles
@@ -515,14 +517,27 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
   if (st.last) setC('_rs_a', JSON.stringify(st.last), WINDOW);
   setL('_rs', st);
 
-  // ---------- Pixel da Meta (opcional, gerenciado) ----------
-  if (cfg.pixelId && !w.fbq && !BOT) {
+  // ---------- Pixel da Meta (gerenciado) ----------
+  // Usa o pixel principal salvo no painel. Se o site já tem o código do Pixel, não carrega outro (nada em dobro).
+  var managed = false, done = [], PX = ''; // PX: pixel em uso nesta página (vai junto em cada evento) // eventos desta página, para repetir no Pixel quando ele chegar
+  function pixelOn(id) {
+    if (managed || !id || !/^\d{15,16}$/.test(String(id)) || BOT) return;
+    if (w.fbq) return; // pixel do próprio site
     var f = w.fbq = function () { f.callMethod ? f.callMethod.apply(f, arguments) : f.queue.push(arguments); };
     if (!w._fbq) w._fbq = f;
     f.push = f; f.loaded = true; f.version = '2.0'; f.queue = [];
     var px = d.createElement('script'); px.async = true; px.src = 'https://connect.facebook.net/en_US/fbevents.js';
     (d.head || d.documentElement).appendChild(px);
-    f('init', cfg.pixelId);
+    f('init', String(id)); managed = true; PX = String(id);
+    done.forEach(function (e) { try { f('track', e[0], e[1], { eventID: e[2] }); } catch (x) {} });
+  }
+  if (cfg.pixelId) pixelOn(cfg.pixelId);
+  else if (cfg.pixel !== 'off' && !BOT) {
+    var pxc = getL('_rs_px');
+    if (pxc && pxc.ws === WS && Date.now() - pxc.t < 864e5) setTimeout(function () { pixelOn(pxc.id); }, 0);
+    else if (w.fetch) fetch(API + '?ws=' + encodeURIComponent(WS)).then(function (r) { return r.json(); }).then(function (j) {
+      setL('_rs_px', { ws: WS, id: j.pixel || '', t: Date.now() }); pixelOn(j.pixel);
+    }).catch(function () {});
   }
 
   // ---------- eventos: navegador + servidor com o mesmo event_id ----------
@@ -531,11 +546,11 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
   function track(name, data) {
     if (BOT || w.astraadsConsent === false) return null;
     var id = eventId(name);
-    if (w.fbq && (cfg.pixelId || name !== 'PageView')) { // o PageView do Pixel do site já existe; não duplica
+    if (w.fbq && (managed || name !== 'PageView')) { // o PageView do Pixel do site já existe; não duplica
       try { w.fbq('track', name, data || {}, { eventID: id }); } catch (e) {}
-    }
+    } else if (!w.fbq) done.push([name, data || {}, id]);
     queue.push({ ws: WS, event: name, event_id: id, vid: vid, url: location.href, ref: d.referrer, title: d.title,
-      fbc: st.fbc, fbp: st.fbp, first: st.first || null, last: st.last || null, data: data || {}, t: Date.now(), lang: nav.language });
+      px: PX || cfg.pixelId || '', fbc: st.fbc, fbp: st.fbp, first: st.first || null, last: st.last || null, data: data || {}, t: Date.now(), lang: nav.language });
     flush();
     return id;
   }
@@ -1018,6 +1033,11 @@ async function handle(ws: string, platform: string, order: any) {
     : { data: null as any };
   // Plataformas que mandam fbc/fbp/IP no próprio pedido (Cakto, WiaPy) completam o que faltar
   const ck = order.click || {};
+  // Sem código do visitante (WiaPy): acha a visita pelo cookie do Facebook (fbp) que veio no pedido
+  if (!session && ck.fbp) {
+    ({ data: session } = await db.from('rf_sessions').select('*').eq('workspace_key', ws).eq('fbp', String(ck.fbp))
+      .order('seen_at', { ascending: false }).limit(1).maybeSingle());
+  }
   if (ck.fbc || ck.fbp || ck.ip || ck.ua) session = { ...(session || {}), fbc: session?.fbc || ck.fbc, fbp: session?.fbp || ck.fbp, ip: session?.ip || ck.ip, ua: session?.ua || ck.ua };
 
   // 2. Grava o pedido. Dados pessoais cifrados com AES-256-GCM; hash do e-mail só para busca
@@ -1026,7 +1046,7 @@ async function handle(ws: string, platform: string, order: any) {
   const hasUtm = order.utm && Object.keys(order.utm).length;
   const { error: saveErr } = await db.from('rf_orders').upsert({
     workspace_key: ws, platform, order_id: order.order_id, status: order.status, method: order.method,
-    value: order.value, currency: order.currency, product_id: order.product_id, product_name: order.product_name || null, vid: order.sck,
+    value: order.value, currency: order.currency, product_id: order.product_id, product_name: order.product_name || null, vid: order.sck || session?.vid || null,
     utm: session?.last ?? (hasUtm ? order.utm : null), first_touch: session?.first ?? null,
     email_hash: c.email ? await sha256(normalize.em(c.email)) : null,
     email_enc: await enc(c.email), phone_enc: await enc(c.phone), name_enc: await enc(c.name),
@@ -1035,11 +1055,13 @@ async function handle(ws: string, platform: string, order: any) {
   if (saveErr) throw saveErr;
   const pushJob = prev?.status === order.status ? Promise.resolve() : notify(ws, platform, order).catch(() => {});
 
-  // 3. Pixel da oferta (ou o padrão) e envio idempotente
-  const { data: pixel } = await db.from('rf_pixels')
-    .select('pixel_id, token_enc, test_code, pending_as_purchase')
+  // 3. Pixel: o do site onde a pessoa estava (código da oferta); senão o do produto; senão o principal
+  const PXSEL = 'pixel_id, token_enc, test_code, pending_as_purchase';
+  let pixel: any = null;
+  if (session?.pixel_id) pixel = (await db.from('rf_pixels').select(PXSEL).eq('workspace_key', ws).eq('pixel_id', session.pixel_id).maybeSingle()).data;
+  if (!pixel) pixel = (await db.from('rf_pixels').select(PXSEL)
     .eq('workspace_key', ws).or(`products.cs.{${order.product_id || '-'}},is_default.eq.true`)
-    .order('is_default', { ascending: true }).limit(1).maybeSingle();
+    .order('is_default', { ascending: true }).limit(1).maybeSingle()).data;
   const ev = pixel && (await buildEvent(order, session, { pendingAsPurchase: pixel.pending_as_purchase }));
   if (!ev) { await pushJob; return 'ok'; }
 
@@ -1112,6 +1134,16 @@ const FORWARD = new Set(['ViewContent', 'InitiateCheckout', 'Lead', 'AddToCart']
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
+  // O script pergunta qual pixel usar: o pixel principal salvo em "Pixels e CAPI" (o ID do pixel é público)
+  if (req.method === 'GET') {
+    const ws = new URL(req.url).searchParams.get('ws') || '';
+    let pixel: string | null = null;
+    if (await wsExists(ws)) {
+      const { data } = await db.from('rf_pixels').select('pixel_id').eq('workspace_key', ws).eq('is_default', true).maybeSingle();
+      pixel = data?.pixel_id ?? null;
+    }
+    return new Response(JSON.stringify({ pixel }), { headers: { ...CORS, 'content-type': 'application/json', 'cache-control': 'public, max-age=300' } });
+  }
   if (req.method !== 'POST') return new Response(null, { status: 405, headers: CORS });
   let events: any;
   try { events = JSON.parse(await req.text()); } catch { return new Response(null, { status: 400, headers: CORS }); }
@@ -1129,13 +1161,17 @@ Deno.serve(async (req: Request) => {
     if (e.fbp) session.fbp = String(e.fbp).slice(0, 300);
     if (e.first) session.first = e.first;
     if (e.last) session.last = e.last;
+    const px = /^\d{15,16}$/.test(String(e.px || '')) ? String(e.px) : null; // pixel da oferta em uso na página
+    if (px) session.pixel_id = px;
     await db.from('rf_sessions').upsert(session, { onConflict: 'workspace_key,vid' });
     await db.from('rf_events').insert({ workspace_key: e.ws, vid: e.vid, event_id: e.event_id, name: e.event, url: session.url, data: e.data ?? {} });
 
     // Eventos de intenção também vão pela API de Conversões, com o mesmo event_id do Pixel
     if (!FORWARD.has(e.event)) continue;
-    const { data: pixel } = await db.from('rf_pixels').select('pixel_id, token_enc, test_code')
-      .eq('workspace_key', e.ws).eq('is_default', true).maybeSingle();
+    // Pixel da página (código da oferta); se não tiver, o principal
+    let pixel: any = null;
+    if (px) pixel = (await db.from('rf_pixels').select('pixel_id, token_enc, test_code').eq('workspace_key', e.ws).eq('pixel_id', px).maybeSingle()).data;
+    if (!pixel) pixel = (await db.from('rf_pixels').select('pixel_id, token_enc, test_code').eq('workspace_key', e.ws).eq('is_default', true).maybeSingle()).data;
     if (!pixel) continue;
     const ev: any = { event_name: e.event, event_time: Math.floor(Date.now() / 1000), event_id: e.event_id, action_source: 'website',
       event_source_url: session.url, user_data: await buildUserData({}, session), custom_data: e.data ?? {} };
@@ -1804,14 +1840,15 @@ V.rastreamento=()=>{const t=S.track,u=UTM[t.src],str=u.s+(t.term?u.t:'');
   const tabs=[['script','Script do site'],['utm','Parâmetros UTM'],['check','Verificar link'],['flow','Como funciona']];let body='';
   if(t.tab==='script')body=`<div class="grid gm"><div class="card"><div class="ch"><h2>1. Cole no &lt;head&gt; de todas as páginas</h2><div class="r">${RF?(RF.events>0?`<span class="pill p-pos">${icon.check}Recebendo eventos</span>`:'<span class="pill p-warn">Aguardando o primeiro evento</span>'):`<span class="pill p-pos">${icon.check}Recebendo eventos</span>`}</div></div>
       <div class="wrapcode"><pre class="pre" id="snip" style="white-space:pre-wrap;word-break:break-all;padding-right:120px">${hlCode(snippet,'js')}</pre><button class="btn sm copy" data-act="copy" data-t="snip">${icon.copy}Copiar</button></div>
+      ${RF&&RF.pixels&&RF.pixels.length?`<div class="alert a-info mt" style="align-items:center">${icon.info}<div class="sm" style="flex:1"><b>Tem pixel conectado?</b> Use o código pronto do pixel, em Pixels e CAPI: é este mesmo código, já com o pixel da oferta. Um código só por site.</div><a class="btn sm" href="#pixels">Ver códigos</a></div>`:''}
       <div class="alert a-pos mt">${icon.check}<div class="sm"><b>É o mesmo código para todos os seus sites.</b> Ele acha sozinho o botão de compra, em qualquer checkout (Kiwify, Hotmart, Cakto, WiaPy, Wiven, domínio próprio…), seja link ou botão que abre por código, e leva junto as UTMs e o código do visitante. Não precisa configurar nada por site.</div></div>
       <h3 class="mt2">Site feito no Lovable</h3><p class="sm mut" style="margin:6px 0 8px">Cole esta mensagem no chat do Lovable e publique o site depois:</p>
       <div class="wrapcode"><pre class="pre" id="lovp" style="white-space:pre-wrap;word-break:break-word;padding-right:120px">${esc('Adicione exatamente esta linha dentro do <head> do arquivo index.html, sem mudar mais nada no projeto:\n'+snippet)}</pre><button class="btn sm copy" data-act="copy" data-t="lovp">${icon.copy}Copiar</button></div>
       <p class="hint">WordPress/Elementor: cole em Configurações › Código personalizado › Cabeçalho. Outros construtores: no campo de código do cabeçalho (head).</p>
       <h3 class="mt2">Opções (no próprio &lt;script&gt;)</h3><div class="scroll mt"><table><thead><tr><th>Atributo</th><th>Para que serve</th></tr></thead><tbody>
-      ${[['data-pixel-id','O script carrega e gerencia o Pixel da Meta: o mesmo event_id vai pelo navegador e pela API, e a Meta conta uma vez só'],['data-checkout','Opcional. Força um domínio a contar como checkout (o script já reconhece checkout pelo endereço em quase todos os casos)'],['data-links="checkout"','Só passa os parâmetros para checkouts. Padrão: todo link para outro site, menos redes sociais'],['data-domains','Seus outros domínios: o código do visitante atravessa entre eles'],['data-wa="on"','Coloca o código do visitante na mensagem dos links de WhatsApp']].map(r=>`<tr><td><code style="white-space:nowrap">${r[0]}</code></td><td class="sm">${r[1]}</td></tr>`).join('')}</tbody></table></div>
+      ${[['data-pixel-id','Não precisa: o script já usa sozinho o pixel salvo em Pixels e CAPI. Use só para forçar outro pixel (ou data-pixel="off" para não carregar nenhum)'],['data-checkout','Opcional. Força um domínio a contar como checkout (o script já reconhece checkout pelo endereço em quase todos os casos)'],['data-links="checkout"','Só passa os parâmetros para checkouts. Padrão: todo link para outro site, menos redes sociais'],['data-domains','Seus outros domínios: o código do visitante atravessa entre eles'],['data-wa="on"','Coloca o código do visitante na mensagem dos links de WhatsApp']].map(r=>`<tr><td><code style="white-space:nowrap">${r[0]}</code></td><td class="sm">${r[1]}</td></tr>`).join('')}</tbody></table></div>
       <p class="hint mt">Botão de compra em outro domínio? Adicione <code>data-astraads</code> ao link. Formulário de lead? <code>data-astraads-lead</code> no &lt;form&gt;.</p></div>
-    <div class="card"><h2>O que ele faz</h2><div class="mt">${['Guarda primeiro e último clique por 90 dias, em cookie no domínio raiz e no navegador: se um apagar, o outro recupera','Cria _fbc e _fbp no padrão da Meta quando o Pixel ainda não criou, e renova o _fbc a cada novo clique','Leva utm_*, sck e xcod para o checkout, inclusive em botões que aparecem depois e em formulários','Dispara PageView, ViewContent e InitiateCheckout com o mesmo event_id no Pixel e no servidor','Funciona em sites React, Vue e construtores de página (troca de rota sem recarregar)','Se a internet cair, guarda os eventos e reenvia na próxima visita','Ignora robôs, o rastreador de links do Facebook e navegadores automatizados','Menos de 4 KB, sem dependências, carrega sem travar a página'].map(x=>`<div class="check"><span class="ck ok">${icon.check}</span><span>${x}</span></div>`).join('')}</div></div></div>
+    <div class="card"><h2>O que ele faz</h2><div class="mt">${['Guarda primeiro e último clique por 90 dias, em cookie no domínio raiz e no navegador: se um apagar, o outro recupera','Cria _fbc e _fbp no padrão da Meta quando o Pixel ainda não criou, e renova o _fbc a cada novo clique','Leva utm_*, sck e xcod para o checkout, inclusive em botões que aparecem depois e em formulários','Carrega sozinho o pixel salvo no painel (sem código de pixel no site) e dispara PageView, ViewContent e InitiateCheckout com o mesmo event_id no Pixel e no servidor','Funciona em sites React, Vue e construtores de página (troca de rota sem recarregar)','Se a internet cair, guarda os eventos e reenvia na próxima visita','Ignora robôs, o rastreador de links do Facebook e navegadores automatizados','Menos de 4 KB, sem dependências, carrega sem travar a página'].map(x=>`<div class="check"><span class="ck ok">${icon.check}</span><span>${x}</span></div>`).join('')}</div></div></div>
     <div class="card mt"><div class="ch"><h2>2. Código completo do script</h2><div class="r"><span class="pill p-pos">${TRACKER_TESTS.length} de ${TRACKER_TESTS.length} testes passando</span></div></div>
       <div class="wrapcode"><pre class="pre" id="tfull">${hlCode(src('tracker').replace('__WS__',WSK),'js')}</pre><button class="btn sm copy" data-act="copy" data-t="tfull">${icon.copy}Copiar</button></div>
       <h3 class="mt2">Testado em navegador real (Chromium), num site HTTPS simulado</h3><div class="mt">${testList(TRACKER_TESTS)}</div></div>`;
@@ -2101,13 +2138,16 @@ function rfFoundBlock(){const f=RF.found;if(!metaOn())return '';const mine=new S
   return `<div class="card mt"><div class="ch"><h2>Pixels encontrados nas suas contas</h2></div><p class="sm mut" style="margin:0 0 12px">Para cada um, gere o token da API de Conversões na Meta e cole aqui. ${TOKHOW}</p><div class="rows" style="gap:8px">
     ${f.map(p=>`<div class="check" style="align-items:center"><div style="flex:1"><b style="font-weight:550">${esc(p.name)}</b><div class="fa sm mono">${esc(p.id)} · ${esc(p.account)}</div></div>${mine.has(p.id)?'<span class="pill p-pos">API ligada</span>':`<button class="btn sm pri" data-act="rfpxpre" data-id="${esc(p.id)}" data-name="${esc(p.name)}">Ligar API de Conversões</button>`}</div>`).join('')}</div></div>`}
 
+function pxCode(id){return `<script src="${RF?location.origin+location.pathname.replace(/[^/]*$/,''):'https://astraads.online/'}r.js" data-ws="${WSK}" data-pixel-id="${id}" async><\/script>`}
 function rfPixelsView(){const px=RF.pixels,log=(RF.capi||[]).slice(0,15);
   const ok=log.filter(c=>c.status==='sent').length;
-  return `<h1>Pixels e API de Conversões</h1><p class="sub">Cada venda aprovada vai do servidor para a Meta, com o mesmo event_id do pedido para não contar duas vezes.</p>
+  return `<h1>Pixels e API de Conversões</h1><p class="sub">Um pixel por oferta: cada pixel tem o código pronto para o site dela. As visitas e as vendas desse site vão para esse pixel, pelo navegador e pelo servidor.</p>
   ${px.length?`<div class="alert a-info" style="margin-bottom:16px">${icon.info}<div class="sm">Se o mesmo pixel também estiver dentro da sua plataforma de vendas (Kiwify, Hotmart, Cakto…), desligue lá para a compra não contar duas vezes na Meta.</div></div>`:''}
   ${px.length?'':`<div class="alert a-warn" style="margin-bottom:16px;align-items:center">${icon.warn}<div style="flex:1"><b>Nenhum pixel conectado.</b> Sem ele, as vendas ficam no painel mas não vão para o Facebook.</div><button class="btn sm pri" data-act="addpixel">Conectar pixel</button></div>`}
   <div class="grid g2">${px.map(p=>`<div class="card"><div class="ch"><div class="logo" style="background:linear-gradient(140deg,#2D88FF,#1668D9)">${icon.meta}</div><div><h2>${esc(p.name||'Pixel')}</h2><div class="fa sm mono">${esc(p.pixel_id)}</div></div><div class="r">${p.is_default?'<span class="pill p-v">Principal</span>':''}<span class="pill p-pos">Conectado</span></div></div>
     <div class="sm mut">${icon.lock} Token conferido com a Meta e guardado cifrado.${p.test_code?` <span class="pill p-warn">modo teste: ${esc(p.test_code)}</span>`:''}</div>
+    <h3 class="mt" style="font-size:14px">Código do site desta oferta</h3><p class="sm mut" style="margin:4px 0 8px">Cole no &lt;head&gt; do site que usa este pixel. É o único código que vai no site: já leva o rastreamento e o pixel. As vendas desse site vão para este pixel.</p>
+    <div class="wrapcode"><pre class="pre" id="pxc${esc(p.pixel_id)}" style="white-space:pre-wrap;word-break:break-all;padding-right:110px">${esc(pxCode(p.pixel_id))}</pre><button class="btn sm copy" data-act="copy" data-t="pxc${esc(p.pixel_id)}">${icon.copy}Copiar</button></div>
     <div class="row mt" style="align-items:stretch"><input class="in mono" id="tc${esc(p.pixel_id)}" style="flex:1 1 150px" placeholder="Código de teste (TEST…)" value="${esc(p.test_code||'')}" aria-label="Código de teste"><button class="btn sm" data-act="rftest" data-id="${esc(p.pixel_id)}">Enviar evento de teste</button><button class="btn sm" data-act="rfpxdel" data-id="${esc(p.pixel_id)}">Remover</button></div><div id="tres${esc(p.pixel_id)}"></div></div>`).join('')}</div>
   <div class="row mt"><button class="btn" data-act="addpixel">${icon.plus}${px.length?'Adicionar outro pixel':'Conectar pixel'}</button></div>
   ${rfFoundBlock()}
