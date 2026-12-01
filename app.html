@@ -162,6 +162,24 @@ th .ar{font-size:10px;margin-left:4px;color:var(--v3)}
 .sticky1 tfoot td:first-child,.sticky1 tfoot td:nth-child(2){background:#18122B}
 .nm{max-width:360px;min-width:230px}
 .view.wide{max-width:none}
+.dfil{display:grid;grid-template-columns:repeat(4,minmax(140px,1fr)) auto;gap:12px;align-items:end;padding:14px 16px}
+.dfil .f{font-size:12px;color:var(--faint);gap:4px}.dfil .in{height:38px;font-size:13.5px}
+.dupd{display:flex;align-items:center;gap:10px;justify-content:flex-end;padding-bottom:2px}.dupd .btn{height:38px}
+.dgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.dcol{display:flex;flex-direction:column;gap:14px;min-width:0}
+.kq{padding:14px 16px}.kq .l{font-size:12.5px;color:var(--faint);font-weight:500}.kq .v{font:650 22px/1.25 inherit;font-variant-numeric:tabular-nums;margin-top:4px;letter-spacing:-.01em}.kq .d{font-size:12px;color:var(--faint);margin-top:4px}
+.kq.big{flex:1}.kq.big .v{font-size:28px}
+.kq.hero2{background:linear-gradient(160deg,rgba(139,92,246,.22),rgba(217,70,239,.08));border-color:rgba(196,181,253,.3)}
+.dgrid2{display:grid;grid-template-columns:minmax(0,3fr) minmax(250px,1fr);gap:14px}
+.fun .fwrap{margin-top:6px}
+.fhead,.fpct,.fnum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));text-align:center}
+.fhead div{font-size:13px;font-weight:600;color:var(--mut);padding-bottom:8px}
+.fband{position:relative;height:190px}.fband svg{position:absolute;inset:0;width:100%;height:100%}
+.fpct{position:absolute;inset:0;align-items:center}.fpct b{font:700 18px/1 inherit;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.fnum div{padding-top:10px}.fnum b{display:block;font:650 17px/1.2 inherit;font-variant-numeric:tabular-nums}.fnum small{font-size:11.5px;color:var(--faint)}
+.arow{display:flex;align-items:center;gap:12px}
+@media (max-width:1100px){.dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.dgrid2{grid-template-columns:minmax(0,1fr)}.dfil{grid-template-columns:repeat(2,minmax(0,1fr))}.dupd{grid-column:1/-1}}
+@media (max-width:600px){.fhead div{font-size:11px}.fpct b{font-size:13px}.fnum b{font-size:14px}.fnum small{display:none}.fband{height:140px}}
 .ctabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 10px}
 .ctabs button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:11px 16px;border-radius:14px 14px 0 0;background:rgba(255,255,255,.035);border:1px solid var(--line);border-bottom:2px solid transparent;font-weight:600;font-size:14px;color:var(--mut)}
 .ctabs button:hover{color:var(--ink);background:rgba(167,139,250,.08)}
@@ -1644,7 +1662,7 @@ const connectCard=()=>`<div class="card connect"><div>
   <ul>${(RF?['Todas as contas de anúncio do seu perfil e dos seus Business Managers','Gasto por campanha dos últimos 30 dias, atualizado sempre que você abre o painel','Encontra os pixels das suas contas para ligar a API de Conversões']:['Todas as contas de anúncio dos seus Business Managers','Gasto atualizado a cada 5 minutos, com pausa e ativação pelo painel','Pixels detectados e token da API de Conversões gerado sozinho']).map(t=>`<li><span class="ck ok">${icon.check}</span>${t}</li>`).join('')}</ul>
   <div class="row">${fbBtn('Continuar com Facebook','fbstart','lg')}<span class="sm mut">Login oficial da Meta · nunca vemos sua senha</span></div></div>
   <div class="orb" aria-hidden="true"><div class="or o1"><i class="sat"></i></div><div class="or o2"><i class="sat"></i></div><div class="or o3"><i class="sat"></i></div><div class="core">f</div></div></div>`;
-V.painel=()=>{const b=bounds(S.period),pb=prevB(S.period),s=summary(b),p=summary(pb),lbl=PLABEL[S.period];
+V.painel=()=>{if(RF)return rfPainel();const b=bounds(S.period),pb=prevB(S.period),s=summary(b),p=summary(pb),lbl=PLABEL[S.period];
   const cmp=S.period==='hoje'?'vs. ontem no mesmo horário':S.period==='ontem'?'vs. anteontem':'vs. período anterior';
   const meth=['Pix','Cartão','Boleto'].map(m=>{const os=s.okk.filter(o=>o.method===m);return {m,n:os.length,v:os.reduce((a,o)=>a+o.val,0)}});const mt=Math.max(1,...meth.map(m=>m.v));
   const fun=RF?[['Cliques nos anúncios',s.ads.clk],['Vendas aprovadas vindas de anúncios',s.okk.filter(o=>o.ad).length]]:[['Cliques no link',s.ads.clk],['Visualizações da página',s.ads.lpv],['Checkouts iniciados',s.ads.ic],['Vendas aprovadas',s.okk.filter(o=>o.ad).length]];
@@ -1688,6 +1706,73 @@ V.painel=()=>{const b=bounds(S.period),pb=prevB(S.period),s=summary(b),p=summary
 function fitTbx(){const t=$('.tbx');if(!t)return;const top=t.getBoundingClientRect().top+$('#main').scrollTop;t.style.maxHeight=Math.max(200,innerHeight-top-14)+'px'}
 addEventListener('resize',()=>{if(route==='campanhas')fitTbx()});
 V.painel.after=()=>{chart($('#ch1'),buckets(S.period));countUp()};
+// ---------- Visão geral (modelo Resumo da UTMify): filtros, cartões, funil de conversão e taxa de aprovação ----------
+function funnelSvg(steps){const W=1000,H=200,n=steps.length,cw=W/n,top=steps[0][1]||1;
+  const h=v=>Math.max(14,Math.sqrt(Math.max(0,v)/top)*H*0.9); /* raiz: as etapas pequenas continuam visíveis */const pts=steps.map((x,i)=>({x:i*cw,y:h(x[1])}));
+  let up=`M0 ${(H-pts[0].y)/2}`,dn='';pts.forEach((p,i)=>{const x0=i*cw,x1=(i+1)*cw,nx=pts[i+1]||p,y0=(H-p.y)/2,y1=(H-nx.y)/2;
+    up+=` L${x0+cw*.55} ${y0} C${x0+cw*.8} ${y0} ${x1-cw*.05} ${y1} ${x1} ${y1}`});
+  for(let i=n-1;i>=0;i--){const p=pts[i],x0=i*cw,x1=(i+1)*cw,nx=pts[i+1]||p,b0=(H+p.y)/2,b1=(H+nx.y)/2;dn+=` L${x1} ${b1} C${x1-cw*.05} ${b1} ${x0+cw*.8} ${b0} ${x0+cw*.55} ${b0}`}
+  dn+=` L0 ${(H+pts[0].y)/2} Z`;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="fg" x1="0" x2="1"><stop offset="0" stop-color="#6366F1"/><stop offset=".45" stop-color="#8B5CF6"/><stop offset="1" stop-color="#D946EF"/></linearGradient>
+    <linearGradient id="fgl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+    <path d="${up}${dn}" fill="url(#fg)"/><path d="${up}${dn}" fill="url(#fgl)"/>${steps.slice(1).map((x,i)=>`<line x1="${(i+1)*cw}" x2="${(i+1)*cw}" y1="0" y2="${H}" stroke="rgba(255,255,255,.14)" stroke-width="2" vector-effect="non-scaling-stroke"/>`).join('')}</svg>`}
+function ring(v,col){const r=15,c=2*Math.PI*r;const ok=isFinite(v)&&v>0;return `<svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><circle cx="18" cy="18" r="${r}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="4"/>${ok?`<circle cx="18" cy="18" r="${r}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(c*Math.min(1,v)).toFixed(2)} ${c.toFixed(2)}" transform="rotate(-90 18 18)"/>`:''}</svg>`}
+function rfPainel(){const d=S.dash=S.dash||{acc:'all',plat:'all',prod:'all'};const b=bounds(S.period),pb=prevB(S.period),lbl=PLABEL[S.period];
+  const accs=campAccs();if(d.acc!=='all'&&!accs.some(a=>a.id===d.acc))d.acc='all';
+  const isAd=x=>!('val' in x);
+  const flt=x=>{if(isAd(x))return d.acc==='all'||(x.ad.camp&&x.ad.camp.acc)===d.acc;
+    if(d.plat!=='all'&&x.plat!==d.plat)return false;if(d.prod!=='all'&&x.prod!==d.prod)return false;if(d.acc!=='all'&&!(x.ad&&x.ad.camp.acc===d.acc))return false;return true};
+  const s=summary(b,flt),p=summary(pb,flt);
+  const cmp=S.period==='hoje'?'vs. ontem no mesmo horário':S.period==='ontem'?'vs. anteontem':'vs. período anterior';
+  const os=s.os,okAd=s.okk.filter(o=>o.ad).length,iniAd=os.filter(o=>o.ad).length;
+  const steps=[['Cliques',s.ads.clk],['Vis. página',s.ads.lpv],['ICs',s.ads.ic],['Vendas ini.',iniAd],['Vendas apr.',okAd]];
+  const top=steps[0][1];
+  const appr=['Cartão','Pix','Boleto'].map(m=>{const mo=os.filter(o=>o.method===m),ok=mo.filter(o=>/^(aprovada|reembolsada|chargeback)$/.test(o.status)).length;return {m,ok,tot:mo.length,v:div(ok,mo.length)}});
+  const cb=os.filter(o=>o.status==='chargeback');
+  const plats=[...new Set(ORDERS.map(o=>o.plat))].filter(Boolean),prods=Object.values(PROD).filter(x=>x.id!=='_meta'&&ORDERS.some(o=>o.prod===x.id));
+  const feed=ORDERS.filter(o=>(o.status==='aprovada'||o.status==='pendente')&&flt(o)).slice(0,7);
+  const top5=entityRows('camp',b).filter(r=>r.spend>0&&(d.acc==='all'||r.e.acc===d.acc)).sort((a,c)=>c.profit-a.profit).slice(0,5);
+  const realNote=!ORDERS.length?`<div class="alert a-info" style="margin-bottom:16px;align-items:center">${icon.info}<div style="flex:1"><b>Sua conta está pronta e zerada.</b> Aqui só aparecem números reais: as vendas chegam pela plataforma onde você vende e o gasto vem do Facebook.</div><a class="btn sm pri" href="#integracoes">Conectar plataforma</a></div>`:'';
+  const ls=lastSync();const pc=v=>isFinite(v)&&v?pct(v):'—';const col=v=>v>0?'var(--pos)':v<0?'var(--neg)':'var(--ink)';
+  const K=(l,v,sub,extra)=>`<div class="card kq${extra||''}"><div class="l">${l}</div><div class="v">${v}</div>${sub?`<div class="d">${sub}</div>`:''}</div>`;
+  return `${pushBanner()}${realNote}${metaOn()?'':connectCard()+'<div class="mt2"></div>'}
+  <div class="card dfil">
+    <label class="f">Período<select class="in" id="cper">${[['hoje','Hoje'],['ontem','Ontem'],['7d','Últimos 7 dias'],['30d','Últimos 30 dias']].map(([v,l])=>`<option value="${v}" ${S.period===v?'selected':''}>${l}</option>`).join('')}</select></label>
+    <label class="f">Conta de anúncio<select class="in" id="dacc"><option value="all">Qualquer</option>${accs.map(a=>`<option value="${esc(a.id)}" ${d.acc===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label>
+    <label class="f">Plataforma<select class="in" id="dplat"><option value="all">Qualquer</option>${plats.map(x=>`<option ${d.plat===x?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
+    <label class="f">Produto<select class="in" id="dprod"><option value="all">Qualquer</option>${prods.map(x=>`<option value="${esc(x.id)}" ${d.prod===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+    <div class="dupd"><span class="fa sm">${metaOn()?(ls?'Atualizado '+ago(ls):'Aguardando atualização'):''}</span>${metaOn()?'<button class="btn sm pri" data-act="fbsync">Atualizar</button>':''}</div>
+  </div>
+  <div class="dgrid mt">
+    <div class="dcol">${K('Faturamento líquido',`<span ${cu(s.net,'brl')}>${brl(s.net)}</span>`,`${dfmt(delta(s.net,p.net))} ${cmp}`,' big')}${K('Faturamento bruto',`<span ${cu(s.gross,'brl')}>${brl(s.gross)}</span>`,`${n0(s.n)} ${s.n===1?'venda aprovada':'vendas aprovadas'}`)}</div>
+    <div class="dcol">${K('Gastos com anúncios',`<span ${cu(s.spend,'brl')}>${brl(s.spend)}</span>`,`${dfmt(delta(s.spend,p.spend),null)} ${cmp}`)}${K('Vendas pendentes',brl(s.pendVal),`${n0(s.pend.length)} Pix/boleto aguardando`)}${K('Vendas reembolsadas',brl(s.refVal),`${n0(s.ref.length)} ${s.ref.length===1?'reembolso':'reembolsos'}`)}</div>
+    <div class="dcol">${K('ROAS',`<span style="color:${s.spend?(s.roas>=1?'var(--pos)':'var(--neg)'):'var(--ink)'}">${s.spend?x2(s.roas):'—'}</span>`,'faturamento ÷ gasto')}${K('ROI',`<span style="color:${col(s.roi)}">${s.spend?pct(s.roi):'—'}</span>`,'lucro ÷ gasto')}${K('Margem',`<span style="color:${col(s.margin)}">${s.gross?pct(s.margin):'—'}</span>`,'lucro ÷ faturamento')}</div>
+    <div class="dcol">${K('Lucro',`<span style="color:${col(s.profit)}" ${cu(s.profit,'brl')}>${brl(s.profit)}</span>`,`${dfmt(delta(s.profit,p.profit))} ${cmp}`,' big hero2')}${K('Taxas das plataformas',brl(s.fees))}${K(`Impostos (${N1.format(S.tax)}%)`,brl(s.tax))}</div>
+  </div>
+  <div class="dgrid2 mt">
+    <div class="card fun"><div class="ch"><h2>Funil de conversão <span class="fa" style="font-weight:500">(Meta Ads)</span></h2><div class="r fa sm">${lbl}</div></div>
+      <div class="fwrap"><div class="fhead">${steps.map(x=>`<div>${x[0]}</div>`).join('')}</div>
+        <div class="fband">${funnelSvg(steps)}<div class="fpct">${steps.map(x=>`<div><b>${top?pc(div(x[1],top)):'—'}</b></div>`).join('')}</div></div>
+        <div class="fnum">${steps.map((x,i)=>`<div><b>${n0(x[1])}</b>${i?`<small>${steps[i-1][1]?pct(div(x[1],steps[i-1][1])):'—'} da etapa anterior</small>`:'<small>no período</small>'}</div>`).join('')}</div></div>
+      ${top?'':'<p class="sm mut" style="margin:8px 0 0">Os cliques, visitas e checkouts vêm do Facebook; as vendas vêm dos webhooks com UTM.</p>'}</div>
+    <div class="dcol">
+      <div class="card"><div class="ch"><h2>Taxa de aprovação</h2></div><div class="rows" style="gap:10px">${appr.map(a=>`<div class="arow">${ring(a.v,a.m==='Pix'?'#4ADE80':a.m==='Cartão'?'#A78BFA':'#FCD34D')}<div style="flex:1"><b>${a.m}</b><div class="fa sm">${a.tot?`${a.ok} de ${a.tot} pagos`:'sem pedidos'}</div></div><b class="num">${a.tot?pct(a.v):'N/A'}</b></div>`).join('')}</div></div>
+      <div class="grid g2" style="gap:12px">${K('Reembolso',pct(div(s.ref.length,s.n+s.ref.length)))}${K('Chargeback',pct(div(cb.length,s.n+cb.length)))}</div>
+    </div>
+  </div>
+  <div class="grid gm mt">
+    <div class="card chartc"><div class="ch"><h2>Faturamento e gasto ${S.period==='hoje'||S.period==='ontem'?'por hora':'por dia'}</h2><div class="r leg"><span><i style="background:linear-gradient(#DDD6FE,#8B5CF6)"></i>Faturamento aprovado</span><span><i style="background:#F472B6"></i>Gasto Meta Ads</span></div></div>
+      <div class="fig" id="ch1"><svg role="img" aria-label="Gráfico de faturamento e gasto"></svg><div class="tip"></div></div></div>
+    <div class="card"><div class="ch"><h2>Vendas ao vivo</h2><div class="r"><span class="live"><i class="dot"></i></span><a class="btn sm" href="#vendas">Ver todas</a></div></div><div class="feed" id="feed">${feed.length?feed.map(o=>feedItem(o)).join(''):'<div class="empty">Nenhuma venda ainda. Elas aparecem aqui assim que a plataforma avisar.</div>'}</div></div>
+  </div>
+  <div class="mini mt">
+    <div><div class="l">Ticket médio</div><div class="v">${s.n?brl(s.tk):'—'}</div></div><div><div class="l">CPA (custo por venda)</div><div class="v">${okAd?brl(s.cpa):'—'}</div></div>
+    <div><div class="l">Custo por IC</div><div class="v">${s.ads.ic?brl(div(s.spend,s.ads.ic)):'—'}</div></div><div><div class="l">Vendas atribuídas a anúncios</div><div class="v">${s.n?pct(s.attr,0):'—'}</div></div>
+  </div>
+  <div class="card np mt"><div class="ch" style="padding:18px 20px 0"><h2>Campanhas que mais lucraram ${lbl}</h2><div class="r"><a class="btn sm" href="#campanhas">Abrir campanhas</a></div></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Campanha</th><th class="n">Gasto</th><th class="n">Faturamento</th><th class="n">Lucro</th><th class="n">ROAS</th><th class="n">Vendas</th></tr></thead>
+    <tbody>${top5.length?top5.map(r=>`<tr><td data-l="Campanha" class="nm"><b>${esc(r.e.name)}</b></td><td class="n" data-l="Gasto">${brl(r.spend)}</td><td class="n" data-l="Faturamento">${brl(r.rev)}</td><td class="n" data-l="Lucro">${money(r.profit)}</td><td class="n" data-l="ROAS">${roasPill(r.roas)}</td><td class="n" data-l="Vendas">${r.sales}</td></tr>`).join(''):`<tr><td colspan="6" class="empty">${metaOn()?'Nenhuma campanha com gasto neste período.':'Conecte o Facebook para ver suas campanhas.'}</td></tr>`}</tbody></table></div></div>`}
+
 function feedItem(o,isNew){const ok=o.status==='aprovada';
   return `<div class="fi${isNew?' new':''}"><span class="ic" style="background:${ok?'var(--posbg)':'var(--warnbg)'};color:${ok?'var(--pos)':'var(--warn)'};box-shadow:0 0 16px -4px ${ok?'rgba(74,222,128,.5)':'rgba(252,211,77,.4)'}">${ok?icon.bag:icon.pix}</span>
   <div><div class="t">${ok?'Venda aprovada':'Pix gerado'} · ${esc(PROD[o.prod].name)}</div><div class="s">${o.ad?esc(o.ad.camp.name):'Orgânico / direto'}</div></div><div class="m num">${brl(o.val)}<small>${ago(o.ts)}</small></div></div>`}
@@ -2407,7 +2492,7 @@ function render(keep){OBS.forEach(o=>o.disconnect());OBS=[];const r=(location.ha
   $('#crumb').textContent=TITLES[route];document.title='Astra Ads · '+TITLES[route];
   $('#period').style.display=['painel','campanhas','vendas','ofertas'].includes(route)?'':'none';
   document.querySelectorAll('#period button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===S.period));topbar();
-  const st=$('#main').scrollTop;const v=$('#view');v.classList.toggle('wide',route==='campanhas'&&!!RF);v.innerHTML=V[route]();if(!keep){v.style.animation='none';v.offsetHeight;v.style.animation=''}
+  const st=$('#main').scrollTop;const v=$('#view');v.classList.toggle('wide',(route==='campanhas'||route==='painel')&&!!RF);v.innerHTML=V[route]();if(!keep){v.style.animation='none';v.offsetHeight;v.style.animation=''}
   if(V[route].after)V[route].after();$('#main').scrollTop=keep?st:0;S.anim=false;
   $('#side').classList.remove('open');$('#backdrop').classList.remove('open')}
 const ov=$('#ov');
@@ -2504,6 +2589,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sndPop').hidden){sndPop(false);$('#sndBtn').focus();return}if(e.key==='Escape'&&ov.classList.contains('open'))closeOv();if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr[data-act]')){e.preventDefault();e.target.click()}});
 document.addEventListener('change',e=>{if(e.target.id==='cacc'){S.camp.acc=e.target.value;store.set('campAcc',S.camp.acc);store.set('campAcc2',S.camp.acc);S.camp.parent=null;render(true)}
   if(e.target.id==='cfst'){S.camp.fst=e.target.value;render(true)}
+  if(e.target.id==='dacc'||e.target.id==='dplat'||e.target.id==='dprod'){S.dash=S.dash||{acc:'all',plat:'all',prod:'all'};S.dash[e.target.id.slice(1)]=e.target.value;render(true)}
   if(e.target.id==='cper'){const v=e.target.value;const bt=document.querySelector(`#period [data-p="${v}"]`);if(bt)bt.click();else{S.period=v;render(true)}}});
 document.addEventListener('input',e=>{const id=e.target.id;
   if(id==='cq'||id==='sq'){if(id==='cq')S.camp.q=e.target.value;else{S.sales.q=e.target.value;S.sales.page=0}const pos=e.target.selectionStart;render(true);const n=$('#'+id);n.focus();n.setSelectionRange(pos,pos)}
