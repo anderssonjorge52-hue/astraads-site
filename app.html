@@ -1779,13 +1779,15 @@ function rfCamp(){const c=S.camp,b=bounds(S.period);c.sel=c.sel||{acc:[],camp:[]
   if(c.level==='ad'&&c.sel.adset.length)rows=rows.filter(r=>c.sel.adset.includes(r.e.adset.id));
   let hid=0;const n0r=rows.length;
   if(c.level!=='acc'){
-    if(c.fst==='any'&&!c.q)rows=rows.filter(r=>LIVE(r.e.st)||r.spend>0.004||r.sales>0||r.pend>0);
+    if(c.fst==='any'&&!c.q)rows=rows.filter(r=>r.e.run||r.spend>0.004||r.sales>0||r.pend>0);
     else if(c.fst==='active')rows=rows.filter(r=>LIVE(r.e.st));
     else if(c.fst==='paused')rows=rows.filter(r=>/PAUSED/.test(r.e.st||''));
     else if(c.fst==='issues')rows=rows.filter(r=>ISSUE(r.e.st));
     hid=n0r-rows.length}
   if(c.q){const q=c.q.toLowerCase();rows=rows.filter(r=>r.e.name.toLowerCase().includes(q))}
-  rows.sort((a,z)=>{const k=c.sort,g=r=>k==='name'?r.e.name:r[k]??0;const va=g(a),vz=g(z);return (va>vz?1:va<vz?-1:0)*c.dir});
+  // Quem gastou ou vendeu vem antes de quem está parado (um zero não passa na frente de uma campanha com prejuízo)
+  const act=r=>r.spend>0.004||r.sales>0||r.pend>0?0:1;
+  rows.sort((a,z)=>{const k=c.sort;if(k!=='name'&&act(a)!==act(z))return act(a)-act(z);const g=r=>k==='name'?r.e.name:r[k]??0;const va=g(a),vz=g(z);return (va>vz?1:va<vz?-1:0)*c.dir||(z.spend-a.spend)});
   const T=rows.reduce((t,r)=>{['spend','rev','profit','sales','ic','impr','clk','lpv','pend','pendval'].forEach(k=>t[k]+=r[k]||0);if(c.level==='acc'||LIVE(r.e.st))t.budget+=r.budget||0;return t},{spend:0,rev:0,profit:0,sales:0,ic:0,impr:0,clk:0,lpv:0,pend:0,pendval:0,budget:0});
   const LV={acc:['Contas','conta','contas'],camp:['Campanhas','campanha','campanhas'],adset:['Conjuntos','conjunto','conjuntos'],ad:['Anúncios','anúncio','anúncios']};
   const cols=[['name',LV[c.level][1].replace(/^./,x=>x.toUpperCase()),0],...RCOLS.filter(([k])=>c.cols.includes(k)&&!(k==='budget'&&c.level==='ad')&&!(k==='status'&&c.level==='acc'))];
@@ -1808,7 +1810,7 @@ function rfCamp(){const c=S.camp,b=bounds(S.period);c.sel=c.sel||{acc:[],camp:[]
     case 'pend':return `<td class="n">${r.pend||'—'}</td>`;case 'pendval':return `<td class="n">${r.pendval?brl(r.pendval):'—'}</td>`;case 'appr':return `<td class="n">${r.sales+r.pend?pct(r.appr):'—'}</td>`;case 'cpo':return `<td class="n">${r.sales+r.pend?brl(r.cpo):'—'}</td>`;
     case 'lpv':return `<td class="n">${n0(r.lpv)}</td>`;case 'cplpv':return `<td class="n">${r.lpv?brl(r.cplpv):'—'}</td>`;case 'connect':return `<td class="n">${r.clk?pct(r.connect):'—'}</td>`;
     case 'ckr':return `<td class="n">${r.lpv?pct(r.ckr):'—'}</td>`;case 'conv':return `<td class="n">${r.ic?pct(r.conv):'—'}</td>`;case 'pconv':return `<td class="n">${r.lpv?pct(r.pconv):'—'}</td>`}return '<td></td>'};
-  const tr=(k)=>{const t=T;switch(k){case 'name':return `<td class="c1">${rows.length} ${rows.length===1?LV[c.level][1]:LV[c.level][2]}${hid?`<span class="fa sm" style="display:block;font-weight:400">${hid} ${c.fst==='any'?(hid>1?'pausadas sem gasto ocultas':'pausada sem gasto oculta'):(hid>1?'ocultas pelo filtro':'oculta pelo filtro')}</span>`:''}</td>`;
+  const tr=(k)=>{const t=T;switch(k){case 'name':return `<td class="c1">${rows.length} ${rows.length===1?LV[c.level][1]:LV[c.level][2]}${hid?`<span class="fa sm" style="display:block;font-weight:400">${hid} ${c.fst==='any'?(hid>1?'paradas sem gasto ocultas':'parada sem gasto oculta'):(hid>1?'ocultas pelo filtro':'oculta pelo filtro')}</span>`:''}</td>`;
     case 'budget':return `<td class="n">${t.budget?brl0(t.budget):'—'}</td>`;case 'spend':return `<td class="n">${brl(t.spend)}</td>`;case 'rev':return `<td class="n">${brl(t.rev)}</td>`;case 'profit':return `<td class="n">${money(t.profit)}</td>`;
     case 'roas':return `<td class="n">${t.spend?x2(div(t.rev,t.spend)):'—'}</td>`;case 'roi':return `<td class="n">${t.spend?pct(div(t.profit,t.spend)):'—'}</td>`;case 'margin':return `<td class="n">${t.rev?pct(div(t.profit,t.rev)):'—'}</td>`;
     case 'sales':return `<td class="n">${t.sales}</td>`;case 'cpa':return `<td class="n">${t.sales?brl(div(t.spend,t.sales)):'—'}</td>`;case 'ticket':return `<td class="n">${t.sales?brl(div(t.rev,t.sales)):'—'}</td>`;
@@ -2147,6 +2149,9 @@ function loadReal(){
   ents.filter(x=>x.level==='ad'&&AS['id:'+x.parent_id]).forEach(x=>{const as=AS['id:'+x.parent_id];if(!AD['id:'+x.id])ad(as,x.id,x.name)});
   const putE=(o,k)=>{const x=EN[k];if(!x)return;o.st=x.effective_status||x.status;o.budget=+x.daily_budget||0;o.lbudget=+x.lifetime_budget||0;if(x.ad_account_id&&!o.acc)o.acc=x.ad_account_id};
   CAMPS.forEach(c=>putE(c,'campaign:'+c.id));ADSETS.forEach(a=>putE(a,'adset:'+a.id));ADS.forEach(a=>putE(a,'ad:'+a.id));
+  // "Rodando de verdade": campanha ativa com conjunto ativo e anúncio ativo (status "ativa" sozinho na campanha não basta)
+  const LV_=st=>/^(ACTIVE|IN_PROCESS|PENDING_REVIEW|PREAPPROVED)$/.test(st||'');
+  ADS.forEach(a=>{a.run=LV_(a.st)&&LV_(a.adset.st)&&LV_(a.camp.st);if(a.run){a.adset.run=true;a.camp.run=true}});
   // UTM no padrao "nome|id" (o que o Astra Ads ensina a colar no Facebook)
   const part=v=>{const p=String(v||'').split('|');return {name:p[0].trim(),id:p.length>1?p[p.length-1].trim():''}};
   const GEN=/^(cpc|cpm|paid|paid_?social|social|ads?|facebook|meta|fb|ig|instagram|\{\{.*\}\})$/i;
