@@ -182,6 +182,7 @@ th .ar{font-size:10px;margin-left:4px;color:var(--v3)}
 .kstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .kstrip div{background:#120D22;padding:10px 14px}.kstrip small{display:block;font-size:11.5px;color:var(--faint);margin-bottom:2px}.kstrip b{font:600 16px/1.2 inherit;font-variant-numeric:tabular-nums}
 @media (max-width:900px){.kstrip{grid-template-columns:repeat(2,minmax(0,1fr))}.tbx{max-height:calc(100dvh - 220px)}}
+@media (max-height:720px) and (min-width:901px){.kstrip{display:none}}
 .nm b{font-weight:550;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nm span{font-size:12px;color:var(--faint)}
 .lnk{background:none;border:0;padding:0;cursor:pointer;text-align:left;font-weight:550;color:var(--ink);text-decoration:underline;text-decoration-color:rgba(196,181,253,.3);text-underline-offset:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
@@ -436,7 +437,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
         sb.from('rf_capi_events').select('event_id,event_name,status,sent_at,created_at,response').eq('workspace_key', ws).order('created_at', { ascending: false }).limit(300),
         sb.from('rf_webhook_log').select('platform,result,order_id,received_at').eq('workspace_key', ws).order('received_at', { ascending: false }).limit(100),
         sb.from('rf_integrations').select('platform,token,has_secret').eq('workspace_key', ws),
-        all(function () { return sb.from('rf_meta_entities').select('level,id,parent_id,ad_account_id,status,effective_status,daily_budget,lifetime_budget').eq('workspace_key', ws).order('id', { ascending: true }); }).catch(function () { return []; })
+        all(function () { return sb.from('rf_meta_entities').select('level,id,parent_id,name,ad_account_id,status,effective_status,daily_budget,lifetime_budget').eq('workspace_key', ws).order('id', { ascending: true }); }).catch(function () { return []; })
       ]);
       [r[2], r[3], r[4], r[5], r[6]].forEach(function (x) { if (x.error) throw x.error; });
       RF.orders = r[0]; RF.spend = r[1]; RF.meta = r[2].data || []; RF.pixels = r[3].data || []; RF.capi = r[4].data || [];
@@ -1663,7 +1664,7 @@ V.painel=()=>{const b=bounds(S.period),pb=prevB(S.period),s=summary(b),p=summary
   <div class="card np mt"><div class="ch" style="padding:18px 20px 0"><h2>Campanhas que mais lucraram ${lbl}</h2><div class="r"><a class="btn sm" href="#campanhas">Abrir campanhas</a></div></div>
     <div class="scroll"><table class="stack"><thead><tr><th>Campanha</th><th class="n">Gasto</th><th class="n">Faturamento</th><th class="n">Lucro</th><th class="n">ROAS</th><th class="n">Vendas</th></tr></thead>
     <tbody>${top.length?top.map(r=>`<tr><td data-l="Campanha" class="nm"><b>${esc(r.e.name)}</b></td><td class="n" data-l="Gasto">${brl(r.spend)}</td><td class="n" data-l="Faturamento">${brl(r.rev)}</td><td class="n" data-l="Lucro">${money(r.profit)}</td><td class="n" data-l="ROAS">${roasPill(r.roas)}</td><td class="n" data-l="Vendas">${r.sales}</td></tr>`).join(''):`<tr><td colspan="6" class="empty">${metaOn()?'Nenhuma campanha com gasto neste período.':'Conecte o Facebook para ver suas campanhas.'}</td></tr>`}</tbody></table></div></div>`};
-function fitTbx(){const t=$('.tbx');if(!t)return;const top=t.getBoundingClientRect().top+$('#main').scrollTop;t.style.maxHeight=Math.max(220,innerHeight-top-14)+'px'}
+function fitTbx(){const t=$('.tbx');if(!t)return;const top=t.getBoundingClientRect().top+$('#main').scrollTop;t.style.maxHeight=Math.max(200,innerHeight-top-14)+'px'}
 addEventListener('resize',()=>{if(route==='campanhas')fitTbx()});
 V.painel.after=()=>{chart($('#ch1'),buckets(S.period));countUp()};
 function feedItem(o,isNew){const ok=o.status==='aprovada';
@@ -1683,7 +1684,7 @@ const RCOLS_DEF=CPRESET.escala;
 const presetOf=cols=>{const all=RCOLS.map(x=>x[0]);for(const k in CPRESET){const v=CPRESET[k]||all;if(v.length===cols.length&&v.every(x=>cols.includes(x)))return k}return 'custom'};
 function campAccs(){const b=bounds(30),sp={};(RF.spend||[]).forEach(r=>{sp[r.ad_account_id]=(sp[r.ad_account_id]||0)+(+r.spend||0)});
   return (RF.meta||[]).map(a=>({id:a.ad_account_id,name:a.name||a.ad_account_id,sp:sp[a.ad_account_id]||0})).sort((x,y)=>y.sp-x.sp)}
-function crumbs(c,info){const p=c.parent;const lvN={camp:'campanhas',adset:'conjuntos',ad:'anúncios'};const inf=info?`<span class="fa" style="margin-left:auto">${esc(info)}</span>`:'';
+function crumbs(c,info){const p=c.parent;const lvN={camp:'campanhas',adset:'conjuntos',ad:'anúncios'};const inf=info?`<span class="fa" style="margin-left:auto">${esc(info)}</span>${metaOn()?'<button class="btn sm" data-act="fbsync" style="height:30px;padding:0 10px;margin-left:8px">Atualizar</button>':''}`:'';
   if(!p)return `<div class="crumbs"><b>Todas as ${lvN[c.level]}</b>${inf}</div>`;
   const camp=p.lvl==='adset'?p.camp:p;const parts=[`<button data-act="level" data-l="camp">Todas as campanhas</button>`];
   if(p.lvl==='adset')parts.push(`<button data-act="drill" data-id="${esc(camp.id)}" title="${esc(camp.name)}">${esc(camp.name)}</button>`,`<b title="${esc(p.name)}">${esc(p.name)}</b>`);
@@ -1693,7 +1694,8 @@ V.campanhas=()=>{const c=S.camp,b=bounds(S.period);let rows=entityRows(c.level,b
   const accs=RF?campAccs():[];if(RF&&accs.length>1&&!c.acc)c.acc=store.get('campAcc',null)||accs[0].id;if(RF&&c.acc&&c.acc!=='all'&&!accs.some(a=>a.id===c.acc))c.acc=accs[0]?accs[0].id:'all';
   if(RF&&accs.length>1&&c.acc!=='all')rows=rows.filter(r=>(r.e.camp||r.e).acc===c.acc);
   if(c.parent)rows=rows.filter(r=>c.level==='adset'?r.e.camp.id===c.parent.id:r.e.adset.id===c.parent.id);
-  let hid=0;if(RF){if(c.status==='ativas'&&!c.q){const n=rows.length;rows=rows.filter(r=>r.e.st==='ACTIVE');hid=n-rows.length}else if(c.status!=='todas'&&!c.q){const n=rows.length;rows=rows.filter(r=>r.spend>0.004||r.sales>0||r.pend>0);hid=n-rows.length}}
+  const LIVE=st=>/^(ACTIVE|IN_PROCESS|PENDING_REVIEW|PREAPPROVED|WITH_ISSUES|PENDING_BILLING_INFO)$/.test(st||'');
+  let hid=0;if(RF){if(c.status==='ativas'&&!c.q){const n=rows.length;rows=rows.filter(r=>LIVE(r.e.st));hid=n-rows.length}else if(c.status!=='todas'&&!c.q){const n=rows.length;rows=rows.filter(r=>LIVE(r.e.st)||r.spend>0.004||r.sales>0||r.pend>0);hid=n-rows.length}}
   else if(c.status==='ativas')rows=rows.filter(r=>r.active);
   if(c.q){const q=c.q.toLowerCase();rows=rows.filter(r=>r.e.name.toLowerCase().includes(q)||(r.e.camp&&r.e.camp.name.toLowerCase().includes(q)))}
   rows.sort((a,z)=>{const k=c.sort,g=r=>k==='name'?r.e.name:k==='budget'?r.budget:r[k];const va=g(a),vz=g(z);return (va>vz?1:va<vz?-1:0)*c.dir});
@@ -1719,7 +1721,7 @@ V.campanhas=()=>{const c=S.camp,b=bounds(S.period);let rows=entityRows(c.level,b
     case 'ckr':return `<td class="n">${r.lpv?pct(r.ckr):'—'}</td>`;case 'pconv':return `<td class="n">${r.lpv?pct(r.pconv):'—'}</td>`;case 'cpo':return `<td class="n">${r.sales+r.pend?brl(r.cpo):'—'}</td>`;case 'ticket':return `<td class="n">${r.sales?brl(r.ticket):'—'}</td>`;
     case 'impr':return `<td class="n">${n0(r.impr)}</td>`;case 'clk':return `<td class="n">${n0(r.clk)}</td>`;case 'lpv':return `<td class="n">${n0(r.lpv)}</td>`;
     case 'cplpv':return `<td class="n">${r.lpv?brl(r.cplpv):'—'}</td>`;case 'connect':return `<td class="n">${r.clk?pct(r.connect):'—'}</td>`;case 'ctr':return `<td class="n">${N2.format(r.ctr*100)}%</td>`;case 'cpc':return `<td class="n">${brl(r.cpc)}</td>`;case 'cpm':return `<td class="n">${brl(r.cpm)}</td>`}};
-  const ft=cols.map(([k])=>({name:`<td${RF?' class="c1"':''}>${rows.length} ${rows.length===1?{camp:'campanha',adset:'conjunto',ad:'anúncio'}[c.level]:lv[c.level].toLowerCase()}${hid?`<span class="fa sm" style="display:block">${hid} sem gasto no período ocultos</span>`:''}</td>`,spend:`<td class="n">${brl(T.spend)}</td>`,rev:`<td class="n">${brl(T.rev)}</td>`,profit:`<td class="n">${money(T.profit)}</td>`,roas:`<td class="n">${x2(div(T.rev,T.spend))}</td>`,sales:`<td class="n">${T.sales}</td>`,cpa:`<td class="n">${brl(div(T.spend,T.sales))}</td>`,ic:`<td class="n">${n0(T.ic)}</td>`,cic:`<td class="n">${brl(div(T.spend,T.ic))}</td>`,
+  const ft=cols.map(([k])=>({name:`<td${RF?' class="c1"':''}>${rows.length} ${rows.length===1?{camp:'campanha',adset:'conjunto',ad:'anúncio'}[c.level]:lv[c.level].toLowerCase()}${hid?`<span class="fa sm" style="display:block">${hid} ${c.status==='ativas'?'pausadas':'pausadas sem gasto'} ocultas</span>`:''}</td>`,spend:`<td class="n">${brl(T.spend)}</td>`,rev:`<td class="n">${brl(T.rev)}</td>`,profit:`<td class="n">${money(T.profit)}</td>`,roas:`<td class="n">${x2(div(T.rev,T.spend))}</td>`,sales:`<td class="n">${T.sales}</td>`,cpa:`<td class="n">${brl(div(T.spend,T.sales))}</td>`,ic:`<td class="n">${n0(T.ic)}</td>`,cic:`<td class="n">${brl(div(T.spend,T.ic))}</td>`,
     impr:`<td class="n">${n0(T.impr)}</td>`,clk:`<td class="n">${n0(T.clk)}</td>`,lpv:`<td class="n">${n0(T.lpv)}</td>`,pend:`<td class="n">${T.pend||'—'}</td>`,
     ctr:`<td class="n">${N2.format(div(T.clk,T.impr)*100)}%</td>`,cpc:`<td class="n">${brl(div(T.spend,T.clk))}</td>`,cpm:`<td class="n">${brl(div(T.spend,T.impr)*1000)}</td>`,
     cplpv:`<td class="n">${T.lpv?brl(div(T.spend,T.lpv)):'—'}</td>`,connect:`<td class="n">${T.clk?pct(div(T.lpv,T.clk)):'—'}</td>`,ticket:`<td class="n">${T.sales?brl(div(T.rev,T.sales)):'—'}</td>`,
@@ -1733,12 +1735,12 @@ V.campanhas=()=>{const c=S.camp,b=bounds(S.period);let rows=entityRows(c.level,b
   <div class="card np"><div style="padding:14px 18px 0">${RF?crumbs(c,metaOn()?`${RF.meta.length} ${RF.meta.length>1?'contas':'conta'} · ${lastSync()?'gasto sincronizado '+ago(lastSync()):'aguardando a primeira sincronização'} · ${PLABEL[S.period]}`:'Facebook não conectado'):`<div class="tabs" role="tablist" style="margin-bottom:14px">${['camp','adset','ad'].map(l=>`<button role="tab" aria-selected="${c.level===l}" data-act="level" data-l="${l}">${lv[l]}</button>`).join('')}</div>`}
     <div class="tools">${RF?`<div class="seg" role="tablist" aria-label="Nível">${['camp','adset','ad'].map(l=>`<button role="tab" data-act="level" data-l="${l}" aria-pressed="${c.level===l}" aria-selected="${c.level===l}">${lv[l]}</button>`).join('')}</div>`:''}<div class="search">${icon.search}<input class="in" id="cq" placeholder="Buscar por nome" value="${esc(c.q)}" aria-label="Buscar campanhas"></div>
      ${RF&&accs.length>1?`<select class="in" id="cacc" aria-label="Conta de anúncio" title="Conta de anúncio (gasto dos últimos 30 dias)" style="width:auto;min-width:220px;max-width:340px;flex:none">${[['all','Todas as contas',accs.reduce((t,a)=>t+a.sp,0)],...accs.map(a=>[a.id,a.name,a.sp])].map(([v,l,sp])=>`<option value="${esc(v)}" ${c.acc===v?'selected':''}>${esc(l)}${sp?' · '+brl0(sp):''}</option>`).join('')}</select>`:''}
-     <div class="seg" role="group" aria-label="Status">${RF?`<button data-act="cst" data-v="gasto" aria-pressed="${c.status!=='todas'&&c.status!=='ativas'}">Com gasto ou venda</button><button data-act="cst" data-v="ativas" aria-pressed="${c.status==='ativas'}">Ativas</button><button data-act="cst" data-v="todas" aria-pressed="${c.status==='todas'}">Todas</button>`:`<button data-act="cst" data-v="todas" aria-pressed="${c.status==='todas'}">Todas</button><button data-act="cst" data-v="ativas" aria-pressed="${c.status==='ativas'}">Ativas</button>`}</div>
+     <div class="seg" role="group" aria-label="Status">${RF?`<button data-act="cst" data-v="gasto" aria-pressed="${c.status!=='todas'&&c.status!=='ativas'}">Ativas ou com gasto</button><button data-act="cst" data-v="ativas" aria-pressed="${c.status==='ativas'}">Ativas</button><button data-act="cst" data-v="todas" aria-pressed="${c.status==='todas'}">Todas</button>`:`<button data-act="cst" data-v="todas" aria-pressed="${c.status==='todas'}">Todas</button><button data-act="cst" data-v="ativas" aria-pressed="${c.status==='ativas'}">Ativas</button>`}</div>
      ${RF?(()=>{const pv=presetOf(c.cols);return `<div class="seg" role="group" aria-label="Métricas">${[['resumo','Resumo'],['escala','Escalar'],['funil','Funil'],['completo','Completo'],['custom','Personalizar']].map(([k,l])=>`<button data-act="cpre" data-v="${k}" aria-pressed="${k==='custom'?(pv==='custom'||!!c.colsOpen):pv===k}">${l}</button>`).join('')}</div>`})():''}</div>
     ${RF&&c.colsOpen?`<div class="row" style="gap:6px;flex-wrap:wrap;padding:0 0 14px">${RCOLS.map(([k,l])=>`<button class="btn sm" data-act="ccol" data-k="${k}" aria-pressed="${c.cols.includes(k)}" style="${c.cols.includes(k)?'background:linear-gradient(135deg,#8B5BF5,#D946EF);color:#fff;border-color:transparent':''}">${l}</button>`).join('')}<button class="btn sm" data-act="ccolreset">Padrão</button></div>`:''}</div>
     ${RF?`<div class="kstrip">${[['Gasto',brl(T.spend)],['Faturamento',brl(T.rev)],['Lucro',money(T.profit)],['ROAS',x2(div(T.rev,T.spend))],['Vendas',n0(T.sales)],['CPA',T.sales?brl(div(T.spend,T.sales)):'—'],['Pix pendentes',T.pend?`${T.pend} · ${brl0(T.pendval)}`:'—']].map(([l,v])=>`<div><small>${l}</small><b>${v}</b></div>`).join('')}</div>`:''}
     <div class="${RF?'tbx':'scroll'}"><table class="${RF?'':'sticky1'}"><thead><tr>${RF?'':'<th>Status</th>'}${th}</tr></thead>
-    <tbody>${rows.length?rows.map(r=>`<tr${RF&&c.level!=='ad'?` class="drill" data-act="drill" data-id="${esc(r.e.id)}"`:''}>${RF?'':`<td><span class="swwrap"><button class="sw" role="switch" aria-checked="${r.active}" aria-label="${r.active?'Pausar':'Ativar'} ${esc(r.e.name)}" data-act="toggle" data-id="${r.e.id}" ${(r.e.camp||r.e).old?'disabled':''}></button></span></td>`}${cols.map(([k])=>cell(r,k)).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length+1}" class="empty">${RF&&!CAMPS.length?(metaOn()?'Nenhuma campanha com gasto nos últimos 30 dias.':'Conecte o Facebook para ver suas campanhas.'):(hid?`Nenhum item com gasto ou venda ${PLABEL[S.period]}. <button class="lnk" style="display:inline" data-act="cst" data-v="todas">Ver todos</button>`:'Nada encontrado com esse filtro.')}</td></tr>`}</tbody>
+    <tbody>${rows.length?rows.map(r=>`<tr${RF&&c.level!=='ad'?` class="drill" data-act="drill" data-id="${esc(r.e.id)}"`:''}>${RF?'':`<td><span class="swwrap"><button class="sw" role="switch" aria-checked="${r.active}" aria-label="${r.active?'Pausar':'Ativar'} ${esc(r.e.name)}" data-act="toggle" data-id="${r.e.id}" ${(r.e.camp||r.e).old?'disabled':''}></button></span></td>`}${cols.map(([k])=>cell(r,k)).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length+1}" class="empty">${RF&&!CAMPS.length?(metaOn()?'Nenhuma campanha com gasto nos últimos 30 dias.':'Conecte o Facebook para ver suas campanhas.'):(hid?`Nenhum item ativo ou com gasto ${PLABEL[S.period]}. <button class="lnk" style="display:inline" data-act="cst" data-v="todas">Ver todos</button>`:'Nada encontrado com esse filtro.')}</td></tr>`}</tbody>
     <tfoot><tr>${RF?'':'<td></td>'}${ft}</tr></tfoot></table></div></div>`};
 
 V.campanhas.after=()=>fitTbx();
@@ -2040,6 +2042,11 @@ function loadReal(){
     const c=camp(r.campaign_id,r.campaign_name,r.ad_account_id),as=adset(c,r.adset_id||'',r.adset_name),a=ad(as,r.ad_id||'',r.ad_name);
     const d=a.daily[i];d.sp+=+r.spend||0;d.impr+=+r.impressions||0;d.clk+=+r.clicks||0;d.lpv+=+r.lpv||0;d.ic+=+r.ic||0});
   const EN={};(RF.ents||[]).forEach(x=>{EN[x.level+':'+x.id]=x});
+  // Campanha recém-criada, ainda sem gasto: entra pela lista de campanhas da Meta (arquivadas/excluídas ficam de fora)
+  const GONE=/^(ARCHIVED|DELETED)$/;const ents=(RF.ents||[]).filter(x=>!GONE.test(x.effective_status||x.status||''));
+  ents.filter(x=>x.level==='campaign').forEach(x=>camp(x.id,x.name,x.ad_account_id));
+  ents.filter(x=>x.level==='adset'&&CM[x.parent_id]).forEach(x=>adset(CM[x.parent_id],x.id,x.name));
+  ents.filter(x=>x.level==='ad'&&AS['id:'+x.parent_id]).forEach(x=>{const as=AS['id:'+x.parent_id];if(!AD['id:'+x.id])ad(as,x.id,x.name)});
   const putE=(o,k)=>{const x=EN[k];if(!x)return;o.st=x.effective_status||x.status;o.budget=+x.daily_budget||0;o.lbudget=+x.lifetime_budget||0;if(x.ad_account_id&&!o.acc)o.acc=x.ad_account_id};
   CAMPS.forEach(c=>putE(c,'campaign:'+c.id));ADSETS.forEach(a=>putE(a,'adset:'+a.id));ADS.forEach(a=>putE(a,'ad:'+a.id));
   // UTM no padrao "nome|id" (o que o Astra Ads ensina a colar no Facebook)
@@ -2266,7 +2273,9 @@ function rfStart(){
         $('#oauthf').innerHTML=`<button class="btn pri" data-act="close">Ver minhas contas</button>`;playSound('lucro',true)})
       .catch(e=>{$('#oauthmsg').innerHTML=`<span style="color:var(--neg)">${esc(e.message)}</span>`;$('#oauthf').innerHTML=`<button class="btn" data-act="close">Fechar</button>${fbBtn('Tentar de novo','fbstart')}`})},200)}}
   // gasto: atualiza sozinho ao abrir o painel se a última sincronização tiver mais de 20 minutos
-  if(metaOn()&&Date.now()-lastSync()>20*6e4&&!qp.get('code'))metaCall('sync').then(()=>rfRefresh()).catch(()=>{});
+  if(metaOn()&&Date.now()-lastSync()>4*6e4&&!qp.get('code'))metaCall('sync').then(()=>rfRefresh()).catch(()=>{});
+  // Com o painel aberto, puxa a Meta a cada 5 min (campanha nova e gasto aparecem sozinhos)
+  setInterval(()=>{if(metaOn()&&!document.hidden&&!S.syncing&&Date.now()-lastSync()>5*6e4){S.syncing=1;metaCall('sync').then(()=>rfRefresh()).catch(()=>{}).finally(()=>{S.syncing=0})}},60e3);
   // vendas novas: confere a cada 20 segundos e toca o som
   let seen=new Set(ORDERS.map(o=>o.platKey+'.'+o.id+'.'+o.status)),busyChk=false,again=false;
   async function checkNew(){if(busyChk){again=true;return}busyChk=true;try{await checkNew1()}finally{busyChk=false;if(again){again=false;checkNew()}}}
