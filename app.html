@@ -164,6 +164,7 @@ th .ar{font-size:10px;margin-left:4px;color:var(--v3)}
 .view.wide{max-width:none}
 .dfil{display:grid;grid-template-columns:repeat(4,minmax(140px,1fr)) auto;gap:12px;align-items:end;padding:14px 16px}
 .dfil .f{font-size:12px;color:var(--faint);gap:4px}.dfil .in{height:38px;font-size:13.5px}
+.livedot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#A3E635;margin-right:7px;box-shadow:0 0 8px #A3E635;animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%{opacity:.3}}
 .dupd{display:flex;align-items:center;gap:10px;justify-content:flex-end;padding-bottom:2px}.dupd .btn{height:38px}
 .dgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .dcol{display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -1855,6 +1856,7 @@ function funnelSvg(steps){const W=1000,H=200,n=steps.length,cw=W/n,top=steps[0][
     <linearGradient id="fgl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
     <path d="${up}${dn}" fill="url(#fg)"/><path d="${up}${dn}" fill="url(#fgl)"/>${steps.slice(1).map((x,i)=>`<line x1="${(i+1)*cw}" x2="${(i+1)*cw}" y1="0" y2="${H}" stroke="rgba(255,255,255,.14)" stroke-width="2" vector-effect="non-scaling-stroke"/>`).join('')}</svg>`}
 function ring(v,col){const r=15,c=2*Math.PI*r;const ok=isFinite(v)&&v>0;return `<svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><circle cx="18" cy="18" r="${r}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="4"/>${ok?`<circle cx="18" cy="18" r="${r}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(c*Math.min(1,v)).toFixed(2)} ${c.toFixed(2)}" transform="rotate(-90 18 18)"/>`:''}</svg>`}
+function syncLabel(){if(!metaOn())return '';if(S.syncing)return '<span class="livedot"></span>Buscando dados do Facebook…';const ls=lastSync();return ls?'Atualizado '+ago(ls):'Aguardando a primeira atualização'}
 function rfPainel(){const d=S.dash=S.dash||{acc:'all',plat:'all',prod:'all'};const b=bounds(S.period),pb=prevB(S.period),lbl=PLABEL[S.period];
   const accs=campAccs();if(d.acc!=='all'&&!accs.some(a=>a.id===d.acc))d.acc='all';
   const isAd=x=>!('val' in x);
@@ -1879,7 +1881,7 @@ function rfPainel(){const d=S.dash=S.dash||{acc:'all',plat:'all',prod:'all'};con
     <label class="f">Conta de anúncio<select class="in" id="dacc"><option value="all">Qualquer</option>${accs.map(a=>`<option value="${esc(a.id)}" ${d.acc===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label>
     <label class="f">Plataforma<select class="in" id="dplat"><option value="all">Qualquer</option>${plats.map(x=>`<option ${d.plat===x?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
     <label class="f">Produto<select class="in" id="dprod"><option value="all">Qualquer</option>${prods.map(x=>`<option value="${esc(x.id)}" ${d.prod===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
-    <div class="dupd"><span class="fa sm">${metaOn()?(ls?'Atualizado '+ago(ls):'Aguardando atualização'):''}</span>${metaOn()?'<button class="btn sm pri" data-act="fbsync">Atualizar</button>':''}</div>
+    <div class="dupd"><span class="fa sm">${syncLabel()}</span>${metaOn()?`<button class="btn sm pri" data-act="fbsync" ${S.syncing?'disabled':''}>${S.syncing?'<span class="spin"></span>Atualizando':'Atualizar'}</button>`:''}</div>
   </div>
   <div class="dgrid mt">
     <div class="dcol">${K('Faturamento líquido',`<span ${cu(s.net,'brl')}>${brl(s.net)}</span>`,`${dfmt(delta(s.net,p.net))} ${cmp}`,' big','var(--c-rev)')}${K('Faturamento bruto',`<span ${cu(s.gross,'brl')}>${brl(s.gross)}</span>`,`${n0(s.n)} ${s.n===1?'venda aprovada':'vendas aprovadas'}`,'','var(--c-rev)')}</div>
@@ -2055,7 +2057,7 @@ function rfCamp(){const c=S.camp,b=bounds(S.period);c.sel=c.sel||{acc:[],camp:[]
     <div class="cbar"><button class="btn sm" data-act="ccols" aria-expanded="${!!c.colsOpen}" title="Escolher colunas">${icon.filter||''}Colunas</button>
       ${untr?`<span class="pill p-warn" title="Vendas aprovadas no período sem campanha identificada (sem UTM)">${untr} ${untr>1?'vendas não trackeadas':'venda não trackeada'}</span>`:''}
       ${selN?`<span class="pill p-v">${selN} ${selN>1?'selecionados':'selecionado'}</span><button class="lnk" style="display:inline;font-size:13px" data-act="cselclr">Limpar seleção</button>`:''}
-      <span class="fa sm" style="margin-left:auto">${metaOn()?(ls?'Atualizado '+ago(ls):'Aguardando a primeira atualização'):''}</span>${metaOn()?'<button class="btn sm pri" data-act="fbsync">Atualizar</button>':''}</div>
+      <span class="fa sm" style="margin-left:auto">${syncLabel()}</span>${metaOn()?`<button class="btn sm pri" data-act="fbsync" ${S.syncing?'disabled':''}>${S.syncing?'<span class="spin"></span>Atualizando':'Atualizar'}</button>`:''}</div>
     ${c.colsOpen?`<div class="row" style="gap:6px;flex-wrap:wrap;padding:0 16px 12px">${RCOLS.map(([k,l])=>`<button class="btn sm" data-act="ccol" data-k="${k}" aria-pressed="${c.cols.includes(k)}" title="${esc(RTIP[k]||'')}" style="${c.cols.includes(k)?'background:#A3E635;color:#0A0A0A;border-color:transparent':''}">${l}</button>`).join('')}<button class="btn sm" data-act="ccolreset">Padrão</button></div>`:''}
     <div class="cfil">
       <label class="f">Nome ${c.level==='acc'?'da conta':c.level==='camp'?'da campanha':c.level==='adset'?'do conjunto':'do anúncio'}<input class="in" id="cq" placeholder="Filtrar por nome" value="${esc(c.q)}"></label>
@@ -2572,7 +2574,7 @@ function rfAct(a,t){
     case 'fbstart':openOv(rfFbModal('load'),true);metaCall('config').then(c=>{if(ov.classList.contains('open'))ov.innerHTML=rfFbModal(c.oauth?'on':'off')}).catch(e=>{ov.innerHTML=rfFbModal('off')});return true;
     case 'int':if(t.dataset.id!=='meta')return false;if(metaOn())location.hash='meta';else rfAct('fbstart',t);return true;
     case 'rfoauth':t.disabled=true;t.innerHTML='<span class="spin"></span>Abrindo o Facebook';metaCall('oauth_url',{redirect_uri:location.origin+location.pathname}).then(j=>{location.href=j.url}).catch(e=>{t.disabled=false;t.innerHTML='<span class="fbg">f</span>Continuar com Facebook';$('#fberr').innerHTML=`<div class="alert a-warn mt">${icon.warn}<div>${esc(e.message)}</div></div>`});return true;
-    case 'fbsync':t.disabled=true;t.innerHTML='<span class="spin"></span>Sincronizando';metaCall('sync').then(async j=>{await rfRefresh();toast('Gasto sincronizado',j.errors&&j.errors.length?esc(j.errors[0]):`${n0(j.rows)} linhas de campanha atualizadas`,icon.sync)}).catch(e=>{t.disabled=false;t.textContent='Tentar de novo';toast('Não sincronizou',esc(e.message),icon.warn)});return true;
+    case 'fbsync':t.disabled=true;t.innerHTML='<span class="spin"></span>Atualizando';S.syncing=Date.now();metaCall('sync').finally(()=>{S.syncing=0}).then(async j=>{await rfRefresh();toast('Gasto sincronizado',j.errors&&j.errors.length?esc(j.errors[0]):`${n0(j.rows)} linhas de campanha atualizadas`,icon.sync)}).catch(e=>{t.disabled=false;t.textContent='Tentar de novo';toast('Não sincronizou',esc(e.message),icon.warn)});return true;
     case 'fbdisc':openOv(`<div class="modal" role="dialog" aria-modal="true"><div class="db"><h2>Desconectar o Facebook?</h2><p class="mut">O gasto das campanhas para de sincronizar e é apagado do painel. Também removemos a permissão do Astra Ads no seu Facebook. Os pixels e as vendas continuam funcionando.</p><div id="derr"></div></div><div class="mf"><button class="btn" data-act="close">Cancelar</button><button class="btn" style="border-color:rgba(239,68,68,.4);color:var(--neg)" data-act="rfdisc">Desconectar</button></div></div>`,true);return true;
     case 'rfdisc':t.disabled=true;t.innerHTML='<span class="spin"></span>Desconectando';metaCall('disconnect').then(async()=>{closeOv();RF.found=undefined;await rfRefresh();toast('Facebook desconectado','',icon.info)}).catch(e=>{t.disabled=false;t.textContent='Tentar de novo';$('#derr').innerHTML=`<div class="alert a-warn mt">${icon.warn}<div>${esc(e.message)}</div></div>`});return true;
     case 'accsync':{const id=t.dataset.id,m=RF.meta.find(x=>x.ad_account_id===id);if(!m)return true;const v=!m.sync;t.setAttribute('aria-checked',v);m.sync=v;loadReal();metaCall('account_toggle',{ad_account_id:id,sync:v}).then(()=>{if(v)metaCall('sync').then(()=>rfRefresh()).catch(()=>{})}).catch(e=>{m.sync=!v;t.setAttribute('aria-checked',!v);toast('Não foi possível mudar',esc(e.message),icon.warn)});return true}
@@ -2704,10 +2706,12 @@ function rfStart(){
         $('#oauthmsg').innerHTML=`<b style="color:var(--ink)">${esc(j.profile)}</b> conectado · ${n0(j.accounts)} ${j.accounts>1?'contas':'conta'} (${n0(j.active)} ${j.active===1?'ativa':'ativas'}) · ${n0(j.pixels.length)} ${j.pixels.length===1?'pixel encontrado':'pixels encontrados'}`;
         $('#oauthf').innerHTML=`<button class="btn pri" data-act="close">Ver minhas contas</button>`;playSound('lucro',true)})
       .catch(e=>{$('#oauthmsg').innerHTML=`<span style="color:var(--neg)">${esc(e.message)}</span>`;$('#oauthf').innerHTML=`<button class="btn" data-act="close">Fechar</button>${fbBtn('Tentar de novo','fbstart')}`})},200)}}
-  // gasto: atualiza sozinho ao abrir o painel se a última sincronização tiver mais de 20 minutos
-  if(metaOn()&&Date.now()-lastSync()>4*6e4&&!qp.get('code'))metaCall('sync').then(()=>rfRefresh()).catch(()=>{});
-  // Com o painel aberto, puxa a Meta a cada 5 min (campanha nova e gasto aparecem sozinhos)
-  setInterval(()=>{if(metaOn()&&!document.hidden&&!S.syncing&&Date.now()-lastSync()>5*6e4){S.syncing=1;metaCall('sync').then(()=>rfRefresh()).catch(()=>{}).finally(()=>{S.syncing=0})}},60e3);
+  // Sincronização automática com o Facebook: sempre ao abrir o painel, ao voltar para a aba/app e a cada 3 min com ele aberto
+  window.autoSync=(minAge)=>{if(!metaOn()||S.syncing||qp.get('code'))return;if(Date.now()-lastSync()<minAge)return;
+    S.syncing=Date.now();render(true);metaCall('sync').then(()=>rfRefresh()).catch(()=>{}).finally(()=>{S.syncing=0;render(true)})};
+  autoSync(20e3);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){autoSync(60e3);if(!S.syncing)rfRefresh().catch(()=>{})}});
+  setInterval(()=>{if(!document.hidden)autoSync(3*6e4)},30e3);
   // vendas novas: confere a cada 20 segundos e toca o som
   let seen=new Set(ORDERS.map(o=>o.platKey+'.'+o.id+'.'+o.status)),busyChk=false,again=false;
   async function checkNew(){if(busyChk){again=true;return}busyChk=true;try{await checkNew1()}finally{busyChk=false;if(again){again=false;checkNew()}}}
