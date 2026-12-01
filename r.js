@@ -1,4 +1,4 @@
-/*! Astra Ads Pixel v2.2 — rastreamento first-party para Meta Ads, sem dependências
+/*! Astra Ads Pixel v2.3 — rastreamento first-party para Meta Ads, sem dependências
  *  <script src="https://SEU-DOMINIO/r.js" data-ws="SUA_CHAVE" async></script>
  *  Opções no próprio <script>:
  *    data-pixel-id="123..."   pixel desta oferta (o painel entrega o código pronto em "Pixels e CAPI").
@@ -13,6 +13,7 @@
 (function (w, d, nav) {
   'use strict';
   if (w.astraads && w.astraads.v) return; // instalado duas vezes: ignora a segunda
+  if (/[?&]astraads_preview=1/.test(location.search)) return; // página aberta no mapa de calor do painel: não conta visita
 
   var cfg = (d.currentScript && d.currentScript.dataset) || {};
   var WS = cfg.ws || '__WS__';
@@ -196,9 +197,47 @@
   }, true);
   d.addEventListener('submit', function (e) { if (e.target && e.target.tagName === 'FORM') { fixForm(e.target); if (e.target.hasAttribute('data-astraads-lead')) track('Lead'); } }, true);
 
+  // ---------- Páginas de venda: rolagem, tempo em cada dobra e cliques (mapa de calor) ----------
+  // Dobra = uma altura de tela. Guarda até onde a pessoa rolou, quanto tempo ficou em cada dobra e onde clicou.
+  var pv = null;
+  function docH() { var b = d.body, e = d.documentElement; return Math.max(b ? b.scrollHeight : 0, e ? e.scrollHeight : 0); }
+  function scrollY() { return w.scrollY || w.pageYOffset || (d.documentElement && d.documentElement.scrollTop) || 0; }
+  function pvStart() { pv = { id: uid(), path: location.pathname, vh: w.innerHeight || 700, vw: w.innerWidth || 390, t0: Date.now(), last: Date.now(), maxB: (w.innerHeight || 700), ms: [], clicks: [] }; }
+  function pvTick() {
+    if (!pv) return;
+    var t = Date.now(), dt = Math.min(t - pv.last, 2000); pv.last = t;
+    if (d.hidden) return;
+    var y = scrollY(), f = Math.min(40, Math.floor((y + pv.vh / 2) / pv.vh));
+    pv.ms[f] = (pv.ms[f] || 0) + dt;
+    if (y + pv.vh > pv.maxB) pv.maxB = y + pv.vh;
+  }
+  function adId() { var c = st.last && st.last.utm_content; var m = c && String(c).match(/(\d{6,})\s*$/); return m ? m[1] : null; }
+  function pvSend() {
+    if (!pv || BOT || w.astraadsConsent === false) return;
+    pvTick();
+    var ms = []; for (var i = 0; i < pv.ms.length; i++) ms.push(Math.round(pv.ms[i] || 0));
+    var body = JSON.stringify([{ ws: WS, event: 'PageStats', vid: vid, url: location.href, data: { pv: pv.id, host: location.hostname, path: pv.path, vw: pv.vw, vh: pv.vh,
+      dh: docH(), maxB: Math.round(pv.maxB), ms: ms, clicks: pv.clicks, dur: Date.now() - pv.t0, ad: adId(), title: (d.title || '').slice(0, 80) } }]);
+    try { if (!(nav.sendBeacon && nav.sendBeacon(API, new Blob([body], { type: 'text/plain' }))) && w.fetch) fetch(API, { method: 'POST', body: body, keepalive: true, mode: 'no-cors' }); } catch (e) {}
+  }
+  if (!BOT) {
+    pvStart();
+    setInterval(pvTick, 500);
+    w.addEventListener('scroll', function () { if (pv) { var b = scrollY() + pv.vh; if (b > pv.maxB) pv.maxB = b; } }, { passive: true });
+    d.addEventListener('click', function (e) {
+      if (!pv || pv.clicks.length >= 40 || !e.target || !e.target.closest) return;
+      var el = e.target.closest('a,button,[role=button],input[type=submit],input[type=button]') || e.target;
+      var label = (el.innerText || el.value || el.getAttribute('aria-label') || el.getAttribute('alt') || el.tagName || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+      var ck = 0; try { ck = el.href && kind(new URL(el.href)) === 'checkout' ? 1 : 0; } catch (x) {}
+      pv.clicks.push([Math.round(e.clientX / pv.vw * 1000) / 1000, Math.round(scrollY() + e.clientY), label, ck, el.tagName === 'A' || el.tagName === 'BUTTON' || el.getAttribute('role') === 'button' ? 1 : 0]);
+    }, true);
+    d.addEventListener('visibilitychange', function () { if (d.hidden) pvSend(); });
+    w.addEventListener('pagehide', pvSend);
+  }
+
   // Sites de página única (React, Vue, construtores): PageView a cada troca de rota
   var lastPath = location.pathname + location.search;
-  function routeChanged() { var p = location.pathname + location.search; if (p !== lastPath) { lastPath = p; track('PageView'); } }
+  function routeChanged() { var p = location.pathname + location.search; if (p !== lastPath) { lastPath = p; if (pv && pv.path !== location.pathname) { pvSend(); pvStart(); } track('PageView'); } }
   ['pushState', 'replaceState'].forEach(function (m) {
     var orig = history[m];
     if (orig) history[m] = function () { var r = orig.apply(this, arguments); setTimeout(routeChanged, 0); return r; };
@@ -247,5 +286,5 @@
   track('PageView');
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
 
-  w.astraads = { v: '2.1', vid: vid, track: track, decorate: decorate, params: params, flush: flush };
+  w.astraads = { v: '2.3', vid: vid, track: track, decorate: decorate, params: params, flush: flush };
 })(window, document, navigator);
