@@ -1013,11 +1013,12 @@ const FUN = [
 const brDay = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
 async function profitToday(ws: string) {
   const day = brDay(), start = new Date(day + 'T00:00:00-03:00').toISOString();
-  const [{ data: ords }, { data: sp }, { data: accs }] = await Promise.all([
+  const [{ data: ords }, { data: accs }] = await Promise.all([
     db.from('rf_orders').select('value').eq('workspace_key', ws).eq('status', 'approved').gte('created_at', start).limit(5000),
-    db.from('rf_ad_spend').select('spend').eq('workspace_key', ws).eq('date', day),
     db.from('rf_meta_accounts').select('ad_account_id, token_enc').eq('workspace_key', ws).eq('sync', true).limit(25),
   ]);
+  const ids = (accs ?? []).map((a: any) => a.ad_account_id); // só contas ligadas contam no gasto
+  const { data: sp } = ids.length ? await db.from('rf_ad_spend').select('spend').eq('workspace_key', ws).eq('date', day).in('ad_account_id', ids) : { data: [] as any[] };
   const rev = (ords ?? []).reduce((t: number, o: any) => t + Number(o.value || 0), 0);
   let spend = (sp ?? []).reduce((t: number, r: any) => t + Number(r.spend || 0), 0);
   // Gasto de hoje direto da Meta (o sincronizado pode estar atrasado); vale o maior dos dois
@@ -1698,7 +1699,7 @@ const RTIP={budget:'Orçamento diário (ABO: soma dos conjuntos ativos)',cpa:'Cu
   pendval:'Valor dos Pix gerados e ainda não pagos',appr:'Vendas pagas ÷ (pagas + pendentes)',cpo:'Gasto ÷ (vendas + Pix gerados)',connect:'Visualizações da página ÷ cliques',ckr:'Inícios de checkout ÷ visualizações da página',conv:'Vendas ÷ inícios de checkout',pconv:'Vendas ÷ visualizações da página'};
 const RCOLS_DEF=['status','budget','sales','cpa','spend','rev','profit','roas','margin','roi','ic','cic','cpc','ctr','cpm','impr','clk'];
 function campAccs(){const b=bounds(30),sp={};(RF.spend||[]).forEach(r=>{sp[r.ad_account_id]=(sp[r.ad_account_id]||0)+(+r.spend||0)});
-  return (RF.meta||[]).map(a=>({id:a.ad_account_id,name:a.name||a.ad_account_id,sp:sp[a.ad_account_id]||0})).sort((x,y)=>y.sp-x.sp)}
+  return (RF.meta||[]).filter(a=>a.sync!==false).map(a=>({id:a.ad_account_id,name:a.name||a.ad_account_id,sp:sp[a.ad_account_id]||0})).sort((x,y)=>y.sp-x.sp)}
 function crumbs(c,info){const p=c.parent;const lvN={camp:'campanhas',adset:'conjuntos',ad:'anúncios'};const inf=info?`<span class="fa" style="margin-left:auto">${esc(info)}</span>${metaOn()?'<button class="btn sm" data-act="fbsync" style="height:30px;padding:0 10px;margin-left:8px">Atualizar</button>':''}`:'';
   if(!p)return `<div class="crumbs"><b>Todas as ${lvN[c.level]}</b>${inf}</div>`;
   const camp=p.lvl==='adset'?p.camp:p;const parts=[`<button data-act="level" data-l="camp">Todas as campanhas</button>`];
@@ -1764,7 +1765,7 @@ const LIVE=st=>/^(ACTIVE|IN_PROCESS|PENDING_REVIEW|PREAPPROVED|WITH_ISSUES|PENDI
 const ISSUE=st=>/^(WITH_ISSUES|DISAPPROVED|PENDING_BILLING_INFO|ADSET_PAUSED_ISSUES)$/.test(st||'');
 function accRows(b){const by={};entityRows('camp',b).forEach(r=>{const k=r.e.acc||'?';const a=by[k]||(by[k]={spend:0,rev:0,profit:0,sales:0,ic:0,impr:0,clk:0,lpv:0,pend:0,pendval:0,budget:0});
     ['spend','rev','profit','sales','ic','impr','clk','lpv','pend','pendval'].forEach(x=>a[x]+=r[x]||0);if(LIVE(r.e.st))a.budget+=r.budget||0});
-  return (RF.meta||[]).map(m=>{const a=by[m.ad_account_id]||{spend:0,rev:0,profit:0,sales:0,ic:0,impr:0,clk:0,lpv:0,pend:0,pendval:0,budget:0};const net=a.profit+a.spend;
+  return (RF.meta||[]).filter(m=>m.sync!==false).map(m=>{const a=by[m.ad_account_id]||{spend:0,rev:0,profit:0,sales:0,ic:0,impr:0,clk:0,lpv:0,pend:0,pendval:0,budget:0};const net=a.profit+a.spend;
     return {e:{id:m.ad_account_id,name:m.name||m.ad_account_id,st:m.status===1||m.status==null?'ACTIVE':'ACC_'+m.status,lvl:'acc'},...a,roas:div(a.rev,a.spend),roi:div(a.profit,a.spend),margin:div(a.profit,a.rev),cpa:div(a.spend,a.sales),ticket:div(a.rev,a.sales),
       cic:div(a.spend,a.ic),ctr:div(a.clk,a.impr),cpc:div(a.spend,a.clk),cpm:div(a.spend,a.impr)*1000,conv:div(a.sales,a.ic),cplpv:div(a.spend,a.lpv),connect:div(a.lpv,a.clk),ckr:div(a.ic,a.lpv),pconv:div(a.sales,a.lpv),appr:div(a.sales,a.sales+a.pend),cpo:div(a.spend,a.sales+a.pend),net}})}
 function rfCamp(){const c=S.camp,b=bounds(S.period);c.sel=c.sel||{acc:[],camp:[],adset:[]};c.fst=c.fst||'any';if(!c.acc||c.acc==='')c.acc=store.get('campAcc2','all');
@@ -2122,7 +2123,7 @@ V.taxas=()=>`<h1>Taxas e custos</h1><p class="sub">O lucro de todo o painel usa 
 
 /* ================= conta real: só dados reais ================= */
 function metaOn(){return RF?(RF.meta||[]).length>0:!!S.meta}
-function lastSync(){if(!RF)return 0;const t=(RF.meta||[]).map(m=>m.synced_at?+new Date(m.synced_at):0);return t.length?Math.max(...t):0}
+function lastSync(){if(!RF)return 0;const t=(RF.meta||[]).filter(m=>m.sync!==false).map(m=>m.synced_at?+new Date(m.synced_at):0);return t.length?Math.max(...t):0}
 function loadReal(){
   const RSTAT={approved:'aprovada',pending:'pendente',refused:'recusada',expired:'expirada',refunded:'reembolsada',chargeback:'chargeback'};
   const RPLAT={kiwify:'Kiwify',hotmart:'Hotmart',cakto:'Cakto',wiapy:'WiaPy',wiven:'Wiven',webhook:'Webhook'};
@@ -2138,12 +2139,13 @@ function loadReal(){
   const camp=(id,name,acc,utm)=>{let c=CM[id];if(!c){c={id,name:name||'Campanha '+id,prod:'_meta',budget:0,lvl:'camp',acc:acc||'',utm:!!utm};CM[id]=c;CAMPS.push(c)}else if(name&&c.name==='Campanha '+id)c.name=name;return c};
   const adset=(c,id,name)=>{const k=c.id+'>'+id;let a=AS[k];if(!a){a={id:id||('?'+c.id),name:name||(id?'Conjunto '+id:'Conjunto não identificado'),camp:c,prod:'_meta',budget:0,lvl:'adset'};AS[k]=a;if(id)AS['id:'+id]=a;ADSETS.push(a)}return a};
   const ad=(as,id,name)=>{const k=as.camp.id+'>'+as.id+'>'+id;let a=AD[k];if(!a){a={id:id||('?'+as.id),name:name||(id?'Anúncio '+id:'Anúncio não identificado'),camp:as.camp,adset:as,prod:'_meta',lvl:'ad',daily:day0()};AD[k]=a;if(id)AD['id:'+id]=a;ADS.push(a)}return a};
-  (RF.spend||[]).forEach(r=>{const i=dayIdx(r.date+'T12:00:00');if(i<0||i>=DAYS)return;
+  const ON=new Set((RF.meta||[]).filter(m=>m.sync!==false).map(m=>m.ad_account_id));const isOn=a=>!a||ON.has(a);
+  (RF.spend||[]).forEach(r=>{if(!isOn(r.ad_account_id))return;const i=dayIdx(r.date+'T12:00:00');if(i<0||i>=DAYS)return;
     const c=camp(r.campaign_id,r.campaign_name,r.ad_account_id),as=adset(c,r.adset_id||'',r.adset_name),a=ad(as,r.ad_id||'',r.ad_name);
     const d=a.daily[i];d.sp+=+r.spend||0;d.impr+=+r.impressions||0;d.clk+=+r.clicks||0;d.lpv+=+r.lpv||0;d.ic+=+r.ic||0});
   const EN={};(RF.ents||[]).forEach(x=>{EN[x.level+':'+x.id]=x});
   // Campanha recém-criada, ainda sem gasto: entra pela lista de campanhas da Meta (arquivadas/excluídas ficam de fora)
-  const GONE=/^(ARCHIVED|DELETED)$/;const ents=(RF.ents||[]).filter(x=>!GONE.test(x.effective_status||x.status||''));
+  const GONE=/^(ARCHIVED|DELETED)$/;const ents=(RF.ents||[]).filter(x=>isOn(x.ad_account_id)&&!GONE.test(x.effective_status||x.status||''));
   ents.filter(x=>x.level==='campaign').forEach(x=>camp(x.id,x.name,x.ad_account_id));
   ents.filter(x=>x.level==='adset'&&CM[x.parent_id]).forEach(x=>adset(CM[x.parent_id],x.id,x.name));
   ents.filter(x=>x.level==='ad'&&AS['id:'+x.parent_id]).forEach(x=>{const as=AS['id:'+x.parent_id];if(!AD['id:'+x.id])ad(as,x.id,x.name)});
@@ -2246,7 +2248,7 @@ function rfAct(a,t){
     case 'fbsync':t.disabled=true;t.innerHTML='<span class="spin"></span>Sincronizando';metaCall('sync').then(async j=>{await rfRefresh();toast('Gasto sincronizado',j.errors&&j.errors.length?esc(j.errors[0]):`${n0(j.rows)} linhas de campanha atualizadas`,icon.sync)}).catch(e=>{t.disabled=false;t.textContent='Tentar de novo';toast('Não sincronizou',esc(e.message),icon.warn)});return true;
     case 'fbdisc':openOv(`<div class="modal" role="dialog" aria-modal="true"><div class="db"><h2>Desconectar o Facebook?</h2><p class="mut">O gasto das campanhas para de sincronizar e é apagado do painel. Também removemos a permissão do Astra Ads no seu Facebook. Os pixels e as vendas continuam funcionando.</p><div id="derr"></div></div><div class="mf"><button class="btn" data-act="close">Cancelar</button><button class="btn" style="border-color:rgba(251,113,133,.4);color:var(--neg)" data-act="rfdisc">Desconectar</button></div></div>`,true);return true;
     case 'rfdisc':t.disabled=true;t.innerHTML='<span class="spin"></span>Desconectando';metaCall('disconnect').then(async()=>{closeOv();RF.found=undefined;await rfRefresh();toast('Facebook desconectado','',icon.info)}).catch(e=>{t.disabled=false;t.textContent='Tentar de novo';$('#derr').innerHTML=`<div class="alert a-warn mt">${icon.warn}<div>${esc(e.message)}</div></div>`});return true;
-    case 'accsync':{const id=t.dataset.id,m=RF.meta.find(x=>x.ad_account_id===id);if(!m)return true;const v=!m.sync;t.setAttribute('aria-checked',v);m.sync=v;metaCall('account_toggle',{ad_account_id:id,sync:v}).catch(e=>{m.sync=!v;t.setAttribute('aria-checked',!v);toast('Não foi possível mudar',esc(e.message),icon.warn)});return true}
+    case 'accsync':{const id=t.dataset.id,m=RF.meta.find(x=>x.ad_account_id===id);if(!m)return true;const v=!m.sync;t.setAttribute('aria-checked',v);m.sync=v;loadReal();metaCall('account_toggle',{ad_account_id:id,sync:v}).then(()=>{if(v)metaCall('sync').then(()=>rfRefresh()).catch(()=>{})}).catch(e=>{m.sync=!v;t.setAttribute('aria-checked',!v);toast('Não foi possível mudar',esc(e.message),icon.warn)});return true}
     case 'toggle':return true;
     case 'order':{const o=ORDERS.find(x=>x.n===+t.dataset.id);if(o)openOv(rfOrderDrawer(o));return true}
     case 'addpixel':openOv(pixelForm(),true);setTimeout(()=>$('#pid')&&$('#pid').focus(),40);return true;
