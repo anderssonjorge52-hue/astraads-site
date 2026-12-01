@@ -1752,7 +1752,7 @@ function rfPainel(){const d=S.dash=S.dash||{acc:'all',plat:'all',prod:'all'};con
   <div class="dgrid2 mt">
     <div class="card fun"><div class="ch"><h2>Funil de conversão <span class="fa" style="font-weight:500">(Meta Ads)</span></h2><div class="r fa sm">${lbl}</div></div>
       <div class="fwrap"><div class="fhead">${steps.map(x=>`<div>${x[0]}</div>`).join('')}</div>
-        <div class="fband">${funnelSvg(steps)}<div class="fpct">${steps.map(x=>`<div><b>${top?pc(div(x[1],top)):'—'}</b></div>`).join('')}</div></div>
+        <div class="fband">${funnelSvg(steps)}<div class="fpct">${steps.map(x=>`<div><b>${top?pct(div(x[1],top)):'—'}</b></div>`).join('')}</div></div>
         <div class="fnum">${steps.map((x,i)=>`<div><b>${n0(x[1])}</b>${i?`<small>${steps[i-1][1]?pct(div(x[1],steps[i-1][1])):'—'} da etapa anterior</small>`:'<small>no período</small>'}</div>`).join('')}</div></div>
       ${top?'':'<p class="sm mut" style="margin:8px 0 0">Os cliques, visitas e checkouts vêm do Facebook; as vendas vêm dos webhooks com UTM.</p>'}</div>
     <div class="dcol">
