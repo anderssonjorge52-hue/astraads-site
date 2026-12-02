@@ -199,6 +199,7 @@ th .ar{font-size:10px;margin-left:4px;color:var(--v3)}
 .tbx tr.sel td{background:rgba(163,230,53,.13)}.tbx tr.sel td.c0,.tbx tr.sel td.c1{background:#182109}
 .tbx .nm .lnk,.tbx .nm b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
 .ck{width:16px;height:16px;accent-color:#A3E635;cursor:pointer}
+.stc{display:flex;align-items:center;gap:8px}.tdel{all:unset;cursor:pointer;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;color:var(--faint);opacity:.55}.tdel:hover{opacity:1;color:#F87171;background:rgba(239,68,68,.12)}
 .num.up{color:var(--pos)}
 @media (max-width:900px){.cfil{grid-template-columns:1fr 1fr}.ctabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tbx{overflow:auto;max-height:calc(100dvh - 300px);min-height:260px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-color:rgba(190,242,100,.45) transparent}
@@ -1725,15 +1726,21 @@ function bPrev(){const i=$('#bval'),pv=$('#bprev');if(!i||!pv||!S.bed)return;con
 async function bSave(t){const b=S.bed;if(!b)return;const v=Math.round(b.val*100)/100;if(!isFinite(v)||v<1){bPrev();return}
   t.disabled=true;t.innerHTML='<span class="spin"></span>Salvando';
   try{await metaCall('meta_edit',{level:LVM[b.level],id:b.id,daily_budget:v});store.set('editOk',true);const e=entOf(b.level,b.id);if(e)e.budget=v;syncEnt(b.level,b.id,{daily_budget:v});closeOv();render(true);toast('Orçamento alterado na Meta',`${esc(e?e.name:'')}: ${brl0(b.cur)} → <b>${brl0(v)}</b>/dia`,icon.check)}
-  catch(err){$('#bmsg').innerHTML=`<div class="alert a-warn" style="margin-top:10px">${icon.warn}<div class="sm">${esc(err.message)}</div></div>`;t.disabled=false;t.textContent='Salvar na Meta'}}
+  catch(err){if(err.reconnect){S.canEdit=false;store.set('editOk',false)}$('#bmsg').innerHTML=`<div class="alert a-warn" style="margin-top:12px;align-items:center">${icon.warn}<div class="sm" style="flex:1">${esc(err.message)}</div>${err.reconnect?fbBtn('Reconectar Facebook','fbstart','sm'):''}</div>`;t.disabled=false;t.textContent='Salvar na Meta'}}
+function delModal(level,id){const e=entOf(level,id);if(!e)return;S.sed={level,id,to:'DELETED'};const what={camp:'a campanha',adset:'o conjunto',ad:'o anúncio'}[level];
+  openOv(`<div class="modal" role="dialog" aria-modal="true" aria-label="Excluir"><div class="dh" style="border-radius:24px 24px 0 0"><h2>Excluir ${what}?</h2><button class="x" data-act="close" aria-label="Fechar">${icon.x}</button></div><div class="db">
+    <p><b>${esc(e.name)}</b></p><div class="alert a-warn" style="margin-top:10px">${icon.warn}<div class="sm"><b>Isso apaga ${what} na Meta e não dá para desfazer.</b>${level==='camp'?' Os conjuntos e anúncios dela também são excluídos.':level==='adset'?' Os anúncios dele também são excluídos.':''} O histórico de gasto e vendas continua no Astra Ads. Se só quiser parar de gastar, use Pausar.</div></div><div id="smsg"></div></div>
+    <div class="mf"><button class="btn" data-act="close">Cancelar</button><button class="btn" data-act="ssave" style="background:#DC2626;border-color:#DC2626;color:#fff">Excluir de vez</button></div></div>`,true)}
 function statusModal(level,id){const e=entOf(level,id);if(!e)return;const on=e.st==='ACTIVE';S.sed={level,id,to:on?'PAUSED':'ACTIVE'};
   const what={camp:'a campanha',adset:'o conjunto',ad:'o anúncio'}[level];
   openOv(`<div class="modal" role="dialog" aria-modal="true" aria-label="${on?'Pausar':'Ativar'}"><div class="dh" style="border-radius:24px 24px 0 0"><h2>${on?'Pausar':'Ativar'} ${what}?</h2><button class="x" data-act="close" aria-label="Fechar">${icon.x}</button></div><div class="db">
     <p><b>${esc(e.name)}</b></p><p class="mut sm" style="margin-top:6px">${on?'Para de gastar na hora. Dá para ativar de novo quando quiser.':'Volta a gastar o orçamento a partir de agora.'}</p><div id="smsg"></div></div>
     <div class="mf"><button class="btn" data-act="close">Cancelar</button><button class="btn ${on?'':'pri'}" data-act="ssave">${on?'Pausar':'Ativar'}</button></div></div>`,true)}
 async function sSave(t){const s2=S.sed;if(!s2)return;t.disabled=true;t.innerHTML='<span class="spin"></span>Salvando';
-  try{await metaCall('meta_edit',{level:LVM[s2.level],id:s2.id,status:s2.to});store.set('editOk',true);const e=entOf(s2.level,s2.id);if(e)e.st=s2.to;syncEnt(s2.level,s2.id,{effective_status:s2.to,status:s2.to});closeOv();render(true);toast(s2.to==='ACTIVE'?'Ativado na Meta':'Pausado na Meta',esc(e?e.name:''),icon.check)}
-  catch(err){$('#smsg').innerHTML=`<div class="alert a-warn" style="margin-top:10px">${icon.warn}<div class="sm">${esc(err.message)}</div></div>`;t.disabled=false;t.textContent=s2.to==='ACTIVE'?'Ativar':'Pausar'}}
+  try{await metaCall('meta_edit',{level:LVM[s2.level],id:s2.id,status:s2.to});store.set('editOk',true);const e=entOf(s2.level,s2.id);if(e)e.st=s2.to;syncEnt(s2.level,s2.id,{effective_status:s2.to,status:s2.to});closeOv();render(true);toast(s2.to==='ACTIVE'?'Ativado na Meta':s2.to==='DELETED'?'Excluído na Meta':'Pausado na Meta',esc(e?e.name:''),icon.check)}
+  catch(err){editErr(err);t.disabled=false;t.textContent=s2.to==='ACTIVE'?'Ativar':s2.to==='DELETED'?'Excluir de vez':'Pausar'}}
+function editErr(err){if(err.reconnect){S.canEdit=false;store.set('editOk',false)}
+  $('#smsg').innerHTML=`<div class="alert a-warn" style="margin-top:12px;align-items:center">${icon.warn}<div class="sm" style="flex:1">${esc(err.message)}</div>${err.reconnect?fbBtn('Reconectar Facebook','fbstart','sm'):''}</div>`}
 function entityRows(level,b){const list=level==='camp'?CAMPS:level==='adset'?ADSETS:ADS;const os=ORDERS.filter(o=>o.ad&&o.status==='aprovada'&&inB(o,b));
   return list.map(e=>{const ads=level==='ad'?[e]:ADS.filter(a=>(level==='camp'?a.camp:a.adset)===e);const m={sp:0,impr:0,clk:0,lpv:0,ic:0};ads.forEach(a=>{const s=spendOf(a,b);for(const k in s)m[k]+=s[k]});
     const mine=os.filter(o=>ads.includes(o.ad));const rev=mine.reduce((a,o)=>a+o.val,0),net=mine.reduce((a,o)=>a+netOf(o),0);
@@ -1984,7 +1991,7 @@ V.campanhas=()=>{if(RF)return rfCamp();const c=S.camp,b=bounds(S.period);let row
     <tbody>${rows.length?rows.map(r=>`<tr${RF&&c.level!=='ad'?` class="drill" data-act="drill" data-id="${esc(r.e.id)}"`:''}>${RF?'':`<td><span class="swwrap"><button class="sw" role="switch" aria-checked="${r.active}" aria-label="${r.active?'Pausar':'Ativar'} ${esc(r.e.name)}" data-act="toggle" data-id="${r.e.id}" ${(r.e.camp||r.e).old?'disabled':''}></button></span></td>`}${cols.map(([k])=>cell(r,k)).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length+1}" class="empty">${RF&&!CAMPS.length?(metaOn()?'Nenhuma campanha com gasto nos últimos 30 dias.':'Conecte o Facebook para ver suas campanhas.'):(hid?`Nenhum item ativo ou com gasto ${PLABEL[S.period]}. <button class="lnk" style="display:inline" data-act="cst" data-v="todas">Ver todos</button>`:'Nada encontrado com esse filtro.')}</td></tr>`}</tbody>
     <tfoot><tr>${RF?'':'<td></td>'}${ft}</tr></tfoot></table></div></div>`};
 
-V.campanhas.after=()=>fitTbx();
+V.campanhas.after=()=>{fitTbx();if(RF&&metaOn()&&S.canEdit==null){S.canEdit='?';metaCall('meta_perms').then(j=>{S.canEdit=!!j.manage;if(j.manage)store.set('editOk',true);if(route==='campanhas')render(true)}).catch(()=>{S.canEdit=null})}};
 // ---------- Campanhas (modelo UTMify): abas Contas/Campanhas/Conjuntos/Anúncios, filtros com rótulo, seleção por caixinha ----------
 const LIVE=st=>/^(ACTIVE|IN_PROCESS|PENDING_REVIEW|PREAPPROVED|WITH_ISSUES|PENDING_BILLING_INFO)$/.test(st||'');
 const ISSUE=st=>/^(WITH_ISSUES|DISAPPROVED|PENDING_BILLING_INFO|ADSET_PAUSED_ISSUES)$/.test(st||'');
@@ -1997,7 +2004,7 @@ function rfCamp(){const c=S.camp,b=bounds(S.period);c.sel=c.sel||{acc:[],camp:[]
   if(c.level!=='acc'&&c.level!=='camp'&&c.level!=='adset'&&c.level!=='ad')c.level='camp';
   c.cols=c.cols||store.get('camCols3',RCOLS_DEF);
   const accs=campAccs();if(c.acc!=='all'&&!accs.some(a=>a.id===c.acc))c.acc='all';
-  let rows=c.level==='acc'?accRows(b):entityRows(c.level,b);const all=rows.length;
+  let rows=c.level==='acc'?accRows(b):entityRows(c.level,b).filter(r=>r.e.st!=='DELETED'&&r.e.st!=='ARCHIVED');const all=rows.length;
   const accOf=r=>c.level==='acc'?r.e.id:(r.e.camp||r.e).acc;
   if(c.acc!=='all')rows=rows.filter(r=>accOf(r)===c.acc);
   if(c.level!=='acc'&&c.sel.acc.length)rows=rows.filter(r=>c.sel.acc.includes(accOf(r)));
@@ -2026,7 +2033,7 @@ function rfCamp(){const c=S.camp,b=bounds(S.period);c.sel=c.sel||{acc:[],camp:[]
       const nm=c.level==='ad'?`<b title="${esc(r.e.name)}">${esc(r.e.name)}</b>`:`<button class="lnk" data-act="cpick" data-id="${esc(r.e.id)}" title="Ver ${c.level==='acc'?'campanhas':c.level==='camp'?'conjuntos':'anúncios'} de ${esc(r.e.name)}">${esc(r.e.name)}</button>`;
       return `<td class="nm c1">${nm}<span>${sub}</span></td>`}
     case 'status':{const x=STN[r.e.st];const can=realId(r.e)&&(r.e.st==='ACTIVE'||r.e.st==='PAUSED');
-      return `<td>${can?`<button class="sw" role="switch" aria-checked="${r.e.st==='ACTIVE'}" aria-label="${r.e.st==='ACTIVE'?'Pausar':'Ativar'} ${esc(r.e.name)}" data-act="mstat" data-l="${c.level}" data-id="${esc(r.e.id)}" title="${x?x[0]:''}"></button>`:(x?`<span class="pill ${x[1]}">${x[0]}</span>`:'<span class="mut">—</span>')}</td>`}
+      return `<td><div class="stc">${can?`<button class="sw" role="switch" aria-checked="${r.e.st==='ACTIVE'}" aria-label="${r.e.st==='ACTIVE'?'Pausar':'Ativar'} ${esc(r.e.name)}" data-act="mstat" data-l="${c.level}" data-id="${esc(r.e.id)}" title="${r.e.st==='ACTIVE'?'Ativa · clique para pausar':'Pausada · clique para ativar'}"></button>`:(x?`<span class="pill ${x[1]}">${x[0]}</span>`:'<span class="mut">—</span>')}${realId(r.e)?`<button class="tdel" data-act="mdel" data-l="${c.level}" data-id="${esc(r.e.id)}" title="Excluir na Meta" aria-label="Excluir ${esc(r.e.name)}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>`:''}</div></td>`}
     case 'budget':return `<td class="n">${c.level==='acc'?(r.budget?brl0(r.budget):'—'):budgetCell(r.e,c.level)}</td>`;
     case 'spend':return `<td class="n">${brl(r.spend)}</td>`;case 'rev':return `<td class="n">${brl(r.rev)}</td>`;case 'profit':return `<td class="n">${money(r.profit)}</td>`;
     case 'roas':return `<td class="n">${r.spend?`<span class="num ${r.roas>=1?'up':'dn'}">${x2(r.roas)}</span>`:'—'}</td>`;case 'roi':return r.spend?P(r.roi):'<td class="n">—</td>';case 'margin':return r.rev?P(r.margin):'<td class="n">—</td>';
@@ -2052,6 +2059,7 @@ function rfCamp(){const c=S.camp,b=bounds(S.period);c.sel=c.sel||{acc:[],camp:[]
   const untr=ORDERS.filter(o=>o.status==='aprovada'&&!o.ad&&inB(o,b)).length;
   const ls=lastSync();
   return `${metaOn()?'':`<div class="alert a-info" style="margin-bottom:14px;align-items:center">${icon.info}<div style="flex:1">${CAMPS.length?'As campanhas abaixo vêm das UTMs das suas vendas. Conecte o Facebook para ver o gasto e o lucro de cada uma.':'Conecte o Facebook para ver suas campanhas, o gasto e o lucro de cada uma.'}</div>${fbBtn('Conectar Facebook','fbstart','sm')}</div>`}
+  ${metaOn()&&S.canEdit===false?`<div class="alert a-warn" style="margin-bottom:12px;align-items:center">${icon.warn}<div class="sm" style="flex:1"><b>Pausar, ativar, excluir e mudar orçamento estão bloqueados.</b> A conexão com o Facebook ainda não tem a permissão de gerenciar anúncios. Clique em Reconectar e aceite todas as permissões.</div>${fbBtn('Reconectar Facebook','fbstart','sm')}</div>`:''}
   <div class="ctabs" role="tablist">${tabs}</div>
   <div class="card np cbox">
     <div class="cbar"><button class="btn sm" data-act="ccols" aria-expanded="${!!c.colsOpen}" title="Escolher colunas">${icon.filter||''}Colunas</button>
@@ -2509,11 +2517,11 @@ function loadReal(){
 async function metaCall(action,body){const ss=(await RF.sb.auth.getSession()).data.session;if(!ss)throw new Error('Sua sessão expirou. Entre de novo.');
   let r;try{r=await fetch(FN_URL+'/astraads-meta',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+ss.access_token,apikey:ASTRA.supabaseKey},body:JSON.stringify({action,ws:WSK,...(body||{})})})}
   catch(e){throw new Error('Sem conexão com o servidor. Confira sua internet e tente de novo.')}
-  let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||'Não foi possível concluir agora. Tente de novo.');return j}
+  let j={};try{j=await r.json()}catch(e){}if(!r.ok){const er=new Error(j.error||'Não foi possível concluir agora. Tente de novo.');er.reconnect=!!j.reconnect;throw er}return j}
 async function reportCall(){const ss=(await RF.sb.auth.getSession()).data.session;if(!ss)throw new Error('Sua sessão expirou. Entre de novo.');
   let r;try{r=await fetch(FN_URL+'/astraads-report',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+ss.access_token,apikey:ASTRA.supabaseKey},body:JSON.stringify({ws:WSK})})}
   catch(e){throw new Error('Sem conexão com o servidor. Confira sua internet e tente de novo.')}
-  let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||'Não foi possível concluir agora. Tente de novo.');return j}
+  let j={};try{j=await r.json()}catch(e){}if(!r.ok){const er=new Error(j.error||'Não foi possível concluir agora. Tente de novo.');er.reconnect=!!j.reconnect;throw er}return j}
 async function rfRefresh(){await RF.load();loadReal();render(true)}
 const capiOf=o=>RF&&(RF.capi||[]).filter(c=>c.event_id===o.platKey+'.'+o.id);
 function rfCapiPill(o){const ev=capiOf(o);if(!ev.length)return `<span class="pill p-mut">${['aprovada','pendente'].includes(o.status)?(RF.pixels.length?'Não enviado':'Sem pixel'):'Não se aplica'}</span>`;
@@ -2563,6 +2571,7 @@ function rfAct(a,t){
     case 'bq':{const b=S.bed;if(!b)return true;const v=Math.round(b.cur*(1+(+t.dataset.p)/100));const i=$('#bval');if(i){i.value=String(v)}bPrev();return true}
     case 'bsave':bSave(t);return true;
     case 'mstat':statusModal(t.dataset.l,t.dataset.id);return true;
+    case 'mdel':delModal(t.dataset.l,t.dataset.id);return true;
     case 'ssave':sSave(t);return true;
     case 'pushoff':pushOff();return true;
     case 'pushtest':t.disabled=true;metaCall('push_test').then(j=>toast(j.sent?'Notificação de teste enviada':'Não chegou',j.sent?'Deve aparecer em alguns segundos.':'Desative e ative de novo neste aparelho.',j.sent?icon.check:icon.warn)).catch(e=>toast('Não foi possível enviar',esc(e.message),icon.warn)).finally(()=>{t.disabled=false});return true;
