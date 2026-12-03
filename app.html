@@ -114,6 +114,9 @@ h3{font:600 15px/1.35 var(--disp);margin:0}
 .ring{position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--a),transparent 0 55%,rgba(221,214,254,.9) 72%,#D4D4D4 82%,transparent 94%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:spin 5s linear infinite;pointer-events:none}
 @keyframes spin{to{--a:360deg}}
 .up{color:var(--pos)}.dn{color:var(--neg)}
+.seg2{display:inline-flex;padding:4px;gap:4px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}.seg2 button{border:0;background:none;color:var(--muted);font:inherit;font-size:13.5px;font-weight:600;padding:7px 14px;border-radius:9px;cursor:pointer}.seg2 button[aria-pressed=true]{background:#A3E635;color:#0A0A0A}
+.pchip{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);font:inherit;font-size:13px;font-weight:500;cursor:pointer}.pchip svg{width:14px;height:14px}.pchip[aria-pressed=true]{border-color:rgba(163,230,53,.45);background:rgba(163,230,53,.12);color:#fff}.pchip[aria-pressed=true] svg{color:#A3E635}
+.npv{display:flex;gap:10px;align-items:flex-start;max-width:380px;padding:11px 12px;border-radius:18px;background:rgba(40,40,40,.78);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 30px rgba(0,0,0,.35)}.npv img{width:36px;height:36px;border-radius:9px;flex:none}.npv>div{min-width:0;flex:1}.npt{display:flex;justify-content:space-between;font-size:12px;color:#a3a3a3}.npt b{font-weight:600;color:#d4d4d4}.npti{display:block;font-size:14px;line-height:1.3;color:#fff;margin-top:1px}.npb{font-size:13.5px;line-height:1.35;color:#e5e5e5}
 .tabbar{display:none}
 @media (max-width:900px){
 :root{--tbh:64px}
@@ -1199,7 +1202,7 @@ import {
   verifyWebhook, parseKiwify, parseHotmart, parseGeneric, parseCakto, parseWiapy, parseWiven, buildEvent, sendToMeta,
   importKey, encrypt, decrypt, sha256, normalize, hmacHex,
 } from './astraads.ts';
-import { sendPush } from './push.ts';
+import { sendPush, saleMsg, fmtOf } from './push.ts';
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 // Chave AES-256 guardada no Vault do Supabase; só a service role consegue ler
@@ -1268,34 +1271,33 @@ async function profitToday(ws: string, extra = 0) {
 async function notify(ws: string, platform: string, order: any, wasApproved = false) {
   if (!VAPID || !['approved', 'pending'].includes(order.status)) return;
   const pending = order.status === 'pending';
+  let q = db.from('rf_push_subs').select('id, endpoint, p256dh, auth, fun, fmt').eq('workspace_key', ws);
+  if (pending) q = q.eq('pix', true);
   // lucro do dia calculado em paralelo com a busca dos celulares
   const profitJob = pending ? null : profitToday(ws, wasApproved ? 0 : Number(order.value || 0)).catch(() => null);
-  let q = db.from('rf_push_subs').select('id, endpoint, p256dh, auth, fun').eq('workspace_key', ws);
-  if (pending) q = q.eq('pix', true);
   const { data: subs } = await q.limit(20);
   if (!subs?.length) return;
-  const isPix = /pix/i.test(String(order.method || ''));
-  const where = `${order.product_name || 'Produto'} · ${PNAME[platform] || platform}`;
-  const base = {
-    title: pending ? `${isPix ? 'Pix gerado' : 'Pagamento pendente'} · ${brl(order.value)}` : `Venda aprovada · ${brl(order.value)}`,
-    body: `${where}${pending ? ' · aguardando pagamento' : ''}`,
-    tag: platform + '.' + order.order_id, kind: pending ? 'pix' : 'sale', url: '/app#vendas',
-  };
-  const send = (list: any[], msg: any) => Promise.all(list.map(async (s: any) => {
+  const all = subs.map((s: any) => ({ s, f: fmtOf(s), fun: s.fun !== false }));
+  // Nome da campanha: vem da UTM da venda ou, se a plataforma não mandou, da visita (sck)
+  let campaign = String(order.utm?.utm_campaign || '').split('|')[0].trim() || null;
+  if (!campaign && order.sck && all.some((x) => x.f.campaign)) {
     try {
+      const { data: ses } = await db.from('rf_sessions').select('utm').eq('workspace_key', ws).eq('vid', order.sck).maybeSingle();
+      campaign = String((ses as any)?.utm?.utm_campaign || '').split('|')[0].trim() || null;
+    } catch { /* sem campanha */ }
+  }
+  const info = { value: Number(order.value || 0), product: order.product_name, platform: PNAME[platform] || platform, campaign, pix: /pix/i.test(String(order.method || '')), pending };
+  const extra = { tag: platform + '.' + order.order_id, kind: pending ? 'pix' : 'sale', url: '/app#vendas' };
+  const send = (list: typeof all, profit: number | null) => Promise.all(list.map(async ({ s, f, fun }) => {
+    try {
+      const msg = { ...saleMsg({ ...info, profit }, f, fun, FUN[Math.floor(Math.random() * FUN.length)]), ...extra };
       const st = await sendPush(s, msg, VAPID);
       if (st === 404 || st === 410) await db.from('rf_push_subs').delete().eq('id', s.id); // celular desinscrito
     } catch { /* um celular com problema não atrapalha os outros */ }
   }));
-  // Quem não usa as mensagens divertidas recebe na hora; quem usa espera só o cálculo do lucro (no máximo ~1 s)
-  const funSubs = pending ? [] : subs.filter((s: any) => s.fun), plain = subs.filter((s: any) => !funSubs.includes(s));
-  const jobs = [send(plain, base)];
-  if (funSubs.length) jobs.push((async () => {
-    const p = await profitJob; // a venda que chegou agora já entra na conta
-    const msg = p != null && p > 0 ? { ...base, title: `💸 +${brl(order.value)} · lucro hoje ${brl(p)}`, body: `${FUN[Math.floor(Math.random() * FUN.length)]}\n${where}` } : base;
-    await send(funSubs, msg);
-  })());
-  await Promise.all(jobs);
+  // Quem não quer lucro do dia nem frase criativa recebe na hora; os outros esperam só o cálculo do lucro (~1 s)
+  const wait = pending ? [] : all.filter((x) => x.fun || x.f.profit), now = all.filter((x) => !wait.includes(x));
+  await Promise.all([send(now, null), wait.length ? profitJob!.then((p) => send(wait, p)) : null]);
 }
 
 async function handle(ws: string, platform: string, order: any) {
@@ -2775,6 +2777,8 @@ function rfAct(a,t){
     case 'pushban':store.set('pushBanOff',true);pushPaint();return true;
     case 'rhour':{const h=+t.dataset.h;PUSH.hours=PUSH.hours.includes(h)?PUSH.hours.filter(x=>x!==h):[...PUSH.hours,h].sort((a,b)=>a-b);pushPrefSave();return true}
     case 'pushfun':PUSH.fun=!PUSH.fun;pushPrefSave();return true;
+    case 'pstyle':PUSH.fmt=pfmt();PUSH.fun=t.dataset.v==='1';pushPrefSave();return true;
+    case 'pfmt':{const f=pfmt();f[t.dataset.k]=!f[t.dataset.k];PUSH.fmt=f;pushPrefSave();return true}
     case 'reportnow':t.disabled=true;t.innerHTML='<span class="spin"></span>Enviando';reportCall().then(j=>toast('Relatório enviado','Deve chegar no celular em alguns segundos.',icon.check)).catch(e=>toast('Não foi possível enviar',esc(e.message),icon.warn)).finally(()=>{t.disabled=false;t.textContent='Receber relatório agora'});return true;
     case 'fbstart':openOv(rfFbModal('load'),true);metaCall('config').then(c=>{if(ov.classList.contains('open'))ov.innerHTML=rfFbModal(c.oauth?'on':'off')}).catch(e=>{ov.innerHTML=rfFbModal('off')});return true;
     case 'int':if(t.dataset.id!=='meta')return false;if(metaOn())location.hash='meta';else rfAct('fbstart',t);return true;
@@ -2848,7 +2852,13 @@ if(RF){V.meta=rfMetaView;V.pixels=rfPixelsView}
 
 /* ----- app no celular e notificações ----- */
 const VAPID_PUB='BMI3HRYC_Bop5iu_E6kTt4tyGOnrLSTvbNwUJqcpF1yosfY-P7hKHmq1JErm26N7fB9EMz7VmkArIFvsSvy1a3c';
-const PUSH={st:'?',ip:null,hours:[9,12,15,18,21,23],fun:true};
+const PUSH={st:'?',ip:null,hours:[9,12,15,18,21,23],fun:true,fmt:null};
+const PFMT_DEF=()=>({value:true,product:true,platform:true,campaign:false,profit:PUSH.fun!==false});const pfmt=()=>({...PFMT_DEF(),...(PUSH.fmt||{})});
+const PFMT_OPTS=[['value','Valor da venda'],['product','Nome do produto'],['platform','Plataforma'],['campaign','Campanha'],['profit','Lucro do dia']];
+function pushPreview(){const f=pfmt(),fun=PUSH.fun!==false,v='R$ 97,00',p='R$ 350,00';let t;
+  if(fun)t=`💸 ${f.value?'+'+v:'Nova venda!'}${f.profit?' · lucro hoje '+p:''}`;else t=`Venda aprovada${f.value?' · '+v:''}${f.profit?' · lucro hoje '+p:''}`;
+  const info=[f.product&&'Cantigas do Xirê',f.platform&&'Wiven',f.campaign&&'XIRÊ · ABO'].filter(Boolean).join(' · ');const b=[fun?'QUE ISSO MEU PATRÃO, JÁ COMPROU A VIAGEM PRA DUBAI?? ✈️':'',info].filter(Boolean).join('<br>')||'Toque para ver a venda';
+  return `<div class="npv"><img src="/icon-192-v3.png" alt=""><div><div class="npt"><b>Astra Ads</b><span>agora</span></div><b class="npti">${esc(t)}</b><div class="npb">${b}</div></div></div>`}
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isPhone=()=>/android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent)||isIOS();
@@ -2862,8 +2872,8 @@ async function pushCheck(){try{
     const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
     if(sub&&Notification.permission==='granted'){PUSH.st='on';await pushSave(sub).catch(()=>{});await pushPrefs(sub).catch(()=>{})}else PUSH.st='off'}
   catch(e){PUSH.st='nosup'}finally{pushPaint()}}
-async function pushPrefs(sub){const r=await RF.sb.from('rf_push_subs').select('report_hours,fun').eq('endpoint',sub.endpoint).maybeSingle();if(r&&r.data){if(Array.isArray(r.data.report_hours))PUSH.hours=r.data.report_hours.map(Number);PUSH.fun=r.data.fun!==false}}
-async function pushPrefSave(){pushPaint();const r=await RF.sb.from('rf_push_subs').update({report_hours:PUSH.hours,fun:PUSH.fun}).eq('user_id',RF.user.id);if(r&&r.error)toast('Não foi possível salvar',esc(r.error.message),icon.warn)}
+async function pushPrefs(sub){const r=await RF.sb.from('rf_push_subs').select('report_hours,fun,fmt').eq('endpoint',sub.endpoint).maybeSingle();if(r&&r.data){if(Array.isArray(r.data.report_hours))PUSH.hours=r.data.report_hours.map(Number);PUSH.fun=r.data.fun!==false;PUSH.fmt=r.data.fmt||null}}
+async function pushPrefSave(){pushPaint();const r=await RF.sb.from('rf_push_subs').update({report_hours:PUSH.hours,fun:PUSH.fun,fmt:pfmt()}).eq('user_id',RF.user.id);if(r&&r.error)toast('Não foi possível salvar',esc(r.error.message),icon.warn)}
 async function pushSave(sub){const j=sub.toJSON();const r=await RF.sb.from('rf_push_subs').upsert({workspace_key:WSK,user_id:RF.user.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,device:devName()},{onConflict:'endpoint'});if(r.error)throw r.error}
 async function pushOn(t){
   if(PUSH.st==='ios'){openOv(iosHow(),true);return}
@@ -2915,7 +2925,7 @@ function pushBlock(compact){const st=PUSH.st;
     <div class="row" style="gap:8px;margin-top:8px"><button class="btn sm" data-act="reportnow">Receber relatório agora</button></div></div>
     <div style="margin-top:12px"><b style="font-weight:550">Som de venda</b><div class="sm mut" style="margin:2px 0 8px">${/iPhone|iPad|iPod/.test(navigator.userAgent)?'Dá para usar a caixa registradora no iPhone: vira um toque pelo GarageBand (grátis) e você escolhe em Alertas Padrão.':'Coloque o som de caixa registradora nas notificações do Astra Ads (leva 1 minuto).'}</div>
     <div class="row" style="gap:8px"><a class="btn sm pri" href="/caixa-registradora.mp3" download="caixa-registradora.mp3">Baixar o som</a><button class="btn sm" data-act="somhow">Como colocar</button></div></div>
-    <div class="row" style="justify-content:space-between;flex-wrap:nowrap;margin-top:12px;gap:12px"><div><b style="font-weight:550">Mensagens divertidas</b><div class="sm mut">Quando cai venda e o dia está no lucro: “QUE ISSO MEU PATRÃO, JÁ COMPROU A VIAGEM PRA DUBAI??”</div></div><button class="sw" role="switch" aria-checked="${PUSH.fun}" data-act="pushfun" aria-label="Mensagens divertidas"></button></div>`;
+    <div style="margin-top:14px"><b style="font-weight:550">Como a notificação chega</b><div class="sm mut" style="margin:2px 0 8px">Você escolhe o estilo e o que aparece em cada venda.</div><div class="seg2" role="group" aria-label="Estilo da mensagem"><button data-act="pstyle" data-v="1" aria-pressed="${PUSH.fun!==false}">🎉 Criativa</button><button data-act="pstyle" data-v="0" aria-pressed="${PUSH.fun===false}">Simples</button></div><div class="sm mut" style="margin:6px 0 10px">${PUSH.fun!==false?'Frase divertida quando a venda cai e o dia está no lucro.':'Só as informações, sem frase.'}</div><div class="row" style="gap:6px;flex-wrap:wrap">${PFMT_OPTS.map(([k,l])=>{const on=pfmt()[k];return `<button class="pchip" data-act="pfmt" data-k="${k}" aria-pressed="${on}">${on?icon.check:''}${l}</button>`}).join('')}</div><div class="sm mut" style="margin:12px 0 6px">Prévia</div>${pushPreview()}</div>`;
   return `<div class="${compact?'sec':''}" id="pushBox"><b style="font-weight:550">Notificações no celular</b><div class="sm mut" style="margin:4px 0 8px">${txt}</div><div class="row" style="gap:8px">${btns}${PUSH.ip&&!isApp()?`<button class="btn sm" data-act="pwainstall">Instalar app</button>`:''}</div>${extra}</div>`}
 function pushPaint(){const b=$('#pushBox');if(b)b.outerHTML=pushBlock(b.classList.contains('sec'));const ban=$('#pushBan');if(ban)ban.outerHTML=pushBanner()}
 function pushBanner(){if(!isPhone()||PUSH.st==='on'||PUSH.st==='?'||store.get('pushBanOff',false))return '<div id="pushBan"></div>';
