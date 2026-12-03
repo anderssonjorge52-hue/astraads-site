@@ -566,7 +566,7 @@ body{background:#000}
   }
 })();
 </script>
-<script type="text/plain" id="src-tracker">/*! Astra Ads Pixel v2.3 — rastreamento first-party para Meta Ads, sem dependências
+<script type="text/plain" id="src-tracker">/*! Astra Ads Pixel v2.4 — rastreamento first-party para Meta Ads, sem dependências
  *  <script src="https://SEU-DOMINIO/r.js" data-ws="SUA_CHAVE" async><\/script>
  *  Opções no próprio <script>:
  *    data-pixel-id="123..."   pixel desta oferta (o painel entrega o código pronto em "Pixels e CAPI").
@@ -645,10 +645,16 @@ body{background:#000}
   if (st.last && now - st.last.ts > WINDOW) st.last = null;
 
   // Cookies da Meta: respeita os do Pixel; renova o _fbc a cada novo fbclid
-  var fbc = getC('_fbc'), fbp = getC('_fbp');
-  if (touch.fbclid && fbc.split('.').pop() !== touch.fbclid) { fbc = 'fb.1.' + now + '.' + touch.fbclid; setC('_fbc', fbc, WINDOW); }
-  if (!fbp) { fbp = 'fb.1.' + now + '.' + Math.floor(1e9 + Math.random() * 9e9); setC('_fbp', fbp, YEAR); }
-  st.vid = vid; st.fbc = fbc || st.fbc || ''; st.fbp = fbp;
+  // Se o Safari apagou o cookie mas o armazenamento local ainda tem, recupera
+  var fbc = getC('_fbc') || st.fbc || '', fbp = getC('_fbp') || st.fbp || '';
+  if (touch.fbclid && fbc.split('.').pop() !== touch.fbclid) fbc = 'fb.1.' + now + '.' + touch.fbclid;
+  if (!fbp) fbp = 'fb.1.' + now + '.' + Math.floor(1e9 + Math.random() * 9e9);
+  // Safari/iPhone apaga cookies criados por script em 7 dias (24 h quando a pessoa chega por anúncio).
+  // Regrava tudo a cada visita: o prazo recomeça a contar e o clique do anúncio não se perde.
+  var fbcAge = now - (+String(fbc).split('.')[2] || 0);
+  if (fbc && fbcAge < WINDOW) setC('_fbc', fbc, WINDOW - fbcAge); else fbc = '';
+  setC('_fbp', fbp, YEAR);
+  st.vid = vid; st.fbc = fbc; st.fbp = fbp;
   setC('_rs_vid', vid, YEAR);
   if (st.last) setC('_rs_a', JSON.stringify(st.last), WINDOW);
   setL('_rs', st);
@@ -1251,6 +1257,24 @@ async function handle(ws: string, platform: string, order: any) {
   if (!session && ck.fbp) {
     ({ data: session } = await db.from('rf_sessions').select('*').eq('workspace_key', ws).eq('fbp', String(ck.fbp))
       .order('seen_at', { ascending: false }).limit(1).maybeSingle());
+  }
+  // Sem o clique do anúncio (Safari apagou os cookies, outro aparelho, checkout que não repassa o código):
+  // 1) mesma pessoa (e-mail) numa compra/Pix anterior; 2) mesmo IP e navegador nas últimas 48 h.
+  if (!session?.fbc) {
+    const since = new Date(Date.now() - 90 * 864e5).toISOString();
+    let old: any = null;
+    const em = order.customer?.email ? await sha256(normalize.em(order.customer.email)) : null;
+    if (em) {
+      const { data: po } = await db.from('rf_orders').select('vid').eq('workspace_key', ws).eq('email_hash', em).neq('order_id', order.order_id).not('vid', 'is', null).order('created_at', { ascending: false }).limit(10);
+      const vids = [...new Set((po ?? []).map((x: any) => x.vid))];
+      if (vids.length) ({ data: old } = await db.from('rf_sessions').select('*').eq('workspace_key', ws).in('vid', vids).not('fbc', 'is', null).gte('seen_at', since).order('seen_at', { ascending: false }).limit(1).maybeSingle());
+    }
+    if (!old && ck.ip) {
+      let q = db.from('rf_sessions').select('*').eq('workspace_key', ws).eq('ip', String(ck.ip)).not('fbc', 'is', null).gte('seen_at', new Date(Date.now() - 48 * 3600e3).toISOString());
+      if (ck.ua) q = q.eq('ua', String(ck.ua));
+      ({ data: old } = await q.order('seen_at', { ascending: false }).limit(1).maybeSingle());
+    }
+    if (old) session = session ? { ...session, fbc: old.fbc, last: session.last ?? old.last, first: session.first ?? old.first, pixel_id: session.pixel_id ?? old.pixel_id } : old;
   }
   if (ck.fbc || ck.fbp || ck.ip || ck.ua) session = { ...(session || {}), fbc: session?.fbc || ck.fbc, fbp: session?.fbp || ck.fbp, ip: session?.ip || ck.ip, ua: session?.ua || ck.ua };
 

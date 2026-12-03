@@ -1,4 +1,4 @@
-/*! Astra Ads Pixel v2.3 — rastreamento first-party para Meta Ads, sem dependências
+/*! Astra Ads Pixel v2.4 — rastreamento first-party para Meta Ads, sem dependências
  *  <script src="https://SEU-DOMINIO/r.js" data-ws="SUA_CHAVE" async></script>
  *  Opções no próprio <script>:
  *    data-pixel-id="123..."   pixel desta oferta (o painel entrega o código pronto em "Pixels e CAPI").
@@ -77,10 +77,16 @@
   if (st.last && now - st.last.ts > WINDOW) st.last = null;
 
   // Cookies da Meta: respeita os do Pixel; renova o _fbc a cada novo fbclid
-  var fbc = getC('_fbc'), fbp = getC('_fbp');
-  if (touch.fbclid && fbc.split('.').pop() !== touch.fbclid) { fbc = 'fb.1.' + now + '.' + touch.fbclid; setC('_fbc', fbc, WINDOW); }
-  if (!fbp) { fbp = 'fb.1.' + now + '.' + Math.floor(1e9 + Math.random() * 9e9); setC('_fbp', fbp, YEAR); }
-  st.vid = vid; st.fbc = fbc || st.fbc || ''; st.fbp = fbp;
+  // Se o Safari apagou o cookie mas o armazenamento local ainda tem, recupera
+  var fbc = getC('_fbc') || st.fbc || '', fbp = getC('_fbp') || st.fbp || '';
+  if (touch.fbclid && fbc.split('.').pop() !== touch.fbclid) fbc = 'fb.1.' + now + '.' + touch.fbclid;
+  if (!fbp) fbp = 'fb.1.' + now + '.' + Math.floor(1e9 + Math.random() * 9e9);
+  // Safari/iPhone apaga cookies criados por script em 7 dias (24 h quando a pessoa chega por anúncio).
+  // Regrava tudo a cada visita: o prazo recomeça a contar e o clique do anúncio não se perde.
+  var fbcAge = now - (+String(fbc).split('.')[2] || 0);
+  if (fbc && fbcAge < WINDOW) setC('_fbc', fbc, WINDOW - fbcAge); else fbc = '';
+  setC('_fbp', fbp, YEAR);
+  st.vid = vid; st.fbc = fbc; st.fbp = fbp;
   setC('_rs_vid', vid, YEAR);
   if (st.last) setC('_rs_a', JSON.stringify(st.last), WINDOW);
   setL('_rs', st);
