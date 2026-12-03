@@ -1,4 +1,4 @@
-/*! Astra Ads Pixel v2.6 — rastreamento first-party para Meta Ads, sem dependências
+/*! Astra Ads Pixel v2.7 — rastreamento first-party para Meta Ads, sem dependências
  *  <script src="https://SEU-DOMINIO/r.js" data-ws="SUA_CHAVE" async></script>
  *  Opções no próprio <script>:
  *    data-pixel-id="123..."   pixel desta oferta (o painel entrega o código pronto em "Pixels e CAPI").
@@ -222,13 +222,20 @@
     function go() { if (ran || hiddenNow()) return; ran = true; d.removeEventListener('visibilitychange', go); d.removeEventListener('prerenderingchange', go); fn(); }
     d.addEventListener('visibilitychange', go); d.addEventListener('prerenderingchange', go);
   }
-  function pvStart() { pv = { id: uid(), path: location.pathname, vh: w.innerHeight || 700, vw: w.innerWidth || 390, t0: Date.now(), last: Date.now(), maxB: (w.innerHeight || 700), ms: [], clicks: [] }; }
+  // Tamanho da tela em pixels CSS. Alguns navegadores de app (Facebook/Instagram no Android) informam em pixels físicos (3x maior).
+  function vp() {
+    var de = d.documentElement, iw = w.innerWidth || 0, ih = w.innerHeight || 0, sw = (w.screen && w.screen.width) || 0, r = w.devicePixelRatio || 1;
+    if (de && de.clientWidth && iw > de.clientWidth * 1.4) { var k = iw / de.clientWidth; iw = de.clientWidth; ih = Math.round(ih / k); }
+    if (sw && r > 1.3 && iw > sw * 1.4) { iw = Math.round(iw / r); ih = Math.round(ih / r); }
+    return [iw || 390, ih || 700];
+  }
+  function pvStart() { var v = vp(); pv = { id: uid(), path: location.pathname, vh: v[1], vw: v[0], t0: Date.now(), last: Date.now(), maxB: (w.innerHeight || 700), ms: [], clicks: [] }; }
   function pvTick() {
     if (!pv) return;
     var t = Date.now(), dt = Math.min(t - pv.last, 2000); pv.last = t;
     if (d.hidden) return;
     // Logo que abre, alguns apps ainda não sabem o tamanho da tela: ajusta nos primeiros segundos
-    var ih = w.innerHeight, iw = w.innerWidth;
+    var v = vp(), iw = v[0], ih = v[1];
     if (t - pv.t0 < 4000 && ih > 200 && (Math.abs(ih - pv.vh) > 80 || Math.abs(iw - pv.vw) > 40)) { pv.vh = ih; pv.vw = iw; if (pv.maxB < ih) pv.maxB = ih; }
     var y = scrollY(), f = Math.min(40, Math.floor((y + pv.vh / 2) / pv.vh));
     pv.ms[f] = (pv.ms[f] || 0) + dt;
@@ -253,7 +260,8 @@
       var el = e.target.closest('a,button,[role=button],input[type=submit],input[type=button]') || e.target;
       var label = (el.innerText || el.value || el.getAttribute('aria-label') || el.getAttribute('alt') || el.tagName || '').replace(/\s+/g, ' ').trim().slice(0, 40);
       var ck = 0; try { ck = el.href && kind(new URL(el.href)) === 'checkout' ? 1 : 0; } catch (x) {}
-      pv.clicks.push([Math.round(e.clientX / pv.vw * 1000) / 1000, Math.round(scrollY() + e.clientY), label, ck, el.tagName === 'A' || el.tagName === 'BUTTON' || el.getAttribute('role') === 'button' ? 1 : 0]);
+      if (!e.clientX && !e.clientY) return; // clique feito por código, não pelo dedo
+      pv.clicks.push([Math.round(Math.min(1, e.clientX / pv.vw) * 1000) / 1000, Math.round(scrollY() + e.clientY), label, ck, el.tagName === 'A' || el.tagName === 'BUTTON' || el.getAttribute('role') === 'button' ? 1 : 0]);
     }, true);
     d.addEventListener('visibilitychange', function () { if (d.hidden) pvSend(); });
     w.addEventListener('pagehide', pvSend);
@@ -312,5 +320,5 @@
     if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
   });
 
-  w.astraads = { v: '2.6', vid: vid, track: track, decorate: decorate, params: params, flush: flush };
+  w.astraads = { v: '2.7', vid: vid, track: track, decorate: decorate, params: params, flush: flush };
 })(window, document, navigator);

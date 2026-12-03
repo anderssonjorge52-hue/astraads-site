@@ -404,12 +404,12 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
 /* ===== Páginas de venda ===== */
 .pgf{padding:16px}.pgfh{display:flex;align-items:center;gap:12px;margin-bottom:14px}.pgi{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:rgba(163,230,53,.12);color:#A3E635;flex:none}
 .pgk{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#A3E635}
-.pgcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
-.pgc{all:unset;cursor:pointer;display:flex;flex-direction:column;border-radius:16px;border:1px solid #1F1F1F;background:#0E0E0E;overflow:hidden;transition:border-color .15s,transform .15s}
+.pgcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,640px),1fr));gap:14px}
+.pgc{all:unset;cursor:pointer;display:grid;grid-template-columns:250px minmax(0,1fr);border-radius:16px;border:1px solid #1F1F1F;background:#0E0E0E;overflow:hidden;transition:border-color .15s,transform .15s}
 .pgc:hover{border-color:rgba(163,230,53,.5);transform:translateY(-2px)}
-.pgth{position:relative;height:190px;overflow:hidden;background:#161616;border-bottom:1px solid #1F1F1F}.pgth::after{content:'';position:absolute;inset:auto 0 0 0;height:70px;background:linear-gradient(transparent,#0E0E0E)}.pgthumb{position:absolute;top:0;left:50%;width:390px;height:900px;border:0;transform:translateX(-50%) scale(.92);transform-origin:top center;pointer-events:none;background:#fff}
-.pgth .pill{position:absolute;top:10px;left:10px;z-index:2;box-shadow:0 4px 14px rgba(0,0,0,.4)}.pgshot{position:absolute;left:12px;right:12px;bottom:10px;font-weight:600;font-size:13px;color:rgba(255,255,255,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pgb{padding:12px 16px 16px;display:flex;flex-direction:column;gap:2px}.pgbt{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.pgbt b{font-size:16px}.pgtt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pgfun{display:flex;align-items:stretch;gap:4px;margin-top:12px}.pgfun>i{align-self:center;color:var(--faint);font-style:normal;font-size:14px}.pgstep{flex:1;min-width:0;background:#141414;border:1px solid #1F1F1F;border-radius:11px;padding:8px 9px}.pgstep small{display:block;font-size:10.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pgstep b{display:block;font-size:17px;font-variant-numeric:tabular-nums;margin-top:2px}.pgstep span{font-size:11px;color:#A3E635;font-weight:600}.pgsparkw{margin-top:12px}.pgspark{display:block;width:100%;height:44px;margin-top:4px}
+.pgth{position:relative;min-height:236px;overflow:hidden;background:#161616;border-right:1px solid #1F1F1F}.pgth::after{content:'';position:absolute;inset:auto 0 0 0;height:60px;background:linear-gradient(transparent,#0E0E0E)}.pgthumb{position:absolute;top:0;left:0;width:390px;height:1000px;border:0;transform:scale(.641);transform-origin:0 0;pointer-events:none;background:#fff}
+.pgth .pill{position:absolute;bottom:12px;left:12px;z-index:2;box-shadow:0 4px 14px rgba(0,0,0,.4)}.pgshot{position:absolute;left:12px;right:12px;bottom:10px;font-weight:600;font-size:13px;color:rgba(255,255,255,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pgb{padding:16px 18px 16px;display:flex;flex-direction:column;gap:2px}.pgbt{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.pgbt b{font-size:16px}.pgtt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pgfun{display:flex;align-items:stretch;gap:4px;margin-top:12px}.pgfun>i{align-self:center;color:var(--faint);font-style:normal;font-size:14px}.pgstep{flex:1;min-width:0;background:#141414;border:1px solid #1F1F1F;border-radius:11px;padding:8px 9px}.pgstep small{display:block;font-size:10.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pgstep b{display:block;font-size:17px;font-variant-numeric:tabular-nums;margin-top:2px}.pgstep span{font-size:11px;color:#A3E635;font-weight:600}.pgsparkw{margin-top:12px}.pgspark{display:block;width:100%;height:44px;margin-top:4px}
 .pgm{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.pgm small{display:block;font-size:11px;color:var(--faint)}.pgm b{font-size:17px;font-variant-numeric:tabular-nums}
 .pgbar{height:5px;border-radius:9px;background:rgba(255,255,255,.07);margin-top:10px;overflow:hidden}.pgbar i{display:block;height:100%;border-radius:9px;background:#A3E635}
 .pglink{font-size:12.5px;font-weight:600;color:#A3E635;white-space:nowrap}
@@ -434,6 +434,8 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
 .pgret{position:relative}.pgret svg{width:100%;height:240px;display:block}.pgret .ax{fill:var(--faint);font-size:11px}.pgret .pv{fill:#ECFCCB;font-size:11px;font-weight:700}.pgret .hz{cursor:crosshair}.pgret .hz:hover{fill:rgba(255,255,255,.04)}
 .pgtip{position:absolute;width:180px;padding:10px 12px;border-radius:12px;background:#121212;border:1px solid #2A2A2A;box-shadow:0 20px 40px -16px #000;font-size:12.5px;pointer-events:none}.pgtip div{display:flex;justify-content:space-between;margin-top:4px;color:var(--muted)}.pgtip div b{color:var(--ink)}
 .pgbars{display:flex;align-items:flex-end;gap:5px;height:130px;padding-top:6px}.pgbars>div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}.pgbars i{display:block;width:100%;border-radius:5px 5px 2px 2px;min-height:2px}.pgbars small{font-size:10.5px;color:var(--faint)}
+.pgstep b{font-size:19px}
+@media (max-width:700px){.pgc{grid-template-columns:1fr}.pgth{min-height:190px;border-right:0;border-bottom:1px solid #1F1F1F}.pgthumb{left:50%;transform:translateX(-50%) scale(.9);transform-origin:top center}}
 @media (max-width:900px){.pgheat{grid-template-columns:1fr}.pgside{position:static}.pgscreen{margin:0 auto}.pgrail{display:none}.pgfun{flex-wrap:wrap}.pgfun>i{display:none}.pgstep{flex:1 1 40%}}
 /* ===== Tema Neon: preto + verde-limão ===== */
 body{font-family:"Poppins",system-ui,sans-serif;font-feature-settings:"tnum" 1,"cv11" 1;-webkit-font-smoothing:antialiased;letter-spacing:-.003em}
@@ -566,7 +568,7 @@ body{background:#000}
   }
 })();
 </script>
-<script type="text/plain" id="src-tracker">/*! Astra Ads Pixel v2.6 — rastreamento first-party para Meta Ads, sem dependências
+<script type="text/plain" id="src-tracker">/*! Astra Ads Pixel v2.7 — rastreamento first-party para Meta Ads, sem dependências
  *  <script src="https://SEU-DOMINIO/r.js" data-ws="SUA_CHAVE" async><\/script>
  *  Opções no próprio <script>:
  *    data-pixel-id="123..."   pixel desta oferta (o painel entrega o código pronto em "Pixels e CAPI").
@@ -790,13 +792,20 @@ body{background:#000}
     function go() { if (ran || hiddenNow()) return; ran = true; d.removeEventListener('visibilitychange', go); d.removeEventListener('prerenderingchange', go); fn(); }
     d.addEventListener('visibilitychange', go); d.addEventListener('prerenderingchange', go);
   }
-  function pvStart() { pv = { id: uid(), path: location.pathname, vh: w.innerHeight || 700, vw: w.innerWidth || 390, t0: Date.now(), last: Date.now(), maxB: (w.innerHeight || 700), ms: [], clicks: [] }; }
+  // Tamanho da tela em pixels CSS. Alguns navegadores de app (Facebook/Instagram no Android) informam em pixels físicos (3x maior).
+  function vp() {
+    var de = d.documentElement, iw = w.innerWidth || 0, ih = w.innerHeight || 0, sw = (w.screen && w.screen.width) || 0, r = w.devicePixelRatio || 1;
+    if (de && de.clientWidth && iw > de.clientWidth * 1.4) { var k = iw / de.clientWidth; iw = de.clientWidth; ih = Math.round(ih / k); }
+    if (sw && r > 1.3 && iw > sw * 1.4) { iw = Math.round(iw / r); ih = Math.round(ih / r); }
+    return [iw || 390, ih || 700];
+  }
+  function pvStart() { var v = vp(); pv = { id: uid(), path: location.pathname, vh: v[1], vw: v[0], t0: Date.now(), last: Date.now(), maxB: (w.innerHeight || 700), ms: [], clicks: [] }; }
   function pvTick() {
     if (!pv) return;
     var t = Date.now(), dt = Math.min(t - pv.last, 2000); pv.last = t;
     if (d.hidden) return;
     // Logo que abre, alguns apps ainda não sabem o tamanho da tela: ajusta nos primeiros segundos
-    var ih = w.innerHeight, iw = w.innerWidth;
+    var v = vp(), iw = v[0], ih = v[1];
     if (t - pv.t0 < 4000 && ih > 200 && (Math.abs(ih - pv.vh) > 80 || Math.abs(iw - pv.vw) > 40)) { pv.vh = ih; pv.vw = iw; if (pv.maxB < ih) pv.maxB = ih; }
     var y = scrollY(), f = Math.min(40, Math.floor((y + pv.vh / 2) / pv.vh));
     pv.ms[f] = (pv.ms[f] || 0) + dt;
@@ -821,7 +830,8 @@ body{background:#000}
       var el = e.target.closest('a,button,[role=button],input[type=submit],input[type=button]') || e.target;
       var label = (el.innerText || el.value || el.getAttribute('aria-label') || el.getAttribute('alt') || el.tagName || '').replace(/\s+/g, ' ').trim().slice(0, 40);
       var ck = 0; try { ck = el.href && kind(new URL(el.href)) === 'checkout' ? 1 : 0; } catch (x) {}
-      pv.clicks.push([Math.round(e.clientX / pv.vw * 1000) / 1000, Math.round(scrollY() + e.clientY), label, ck, el.tagName === 'A' || el.tagName === 'BUTTON' || el.getAttribute('role') === 'button' ? 1 : 0]);
+      if (!e.clientX && !e.clientY) return; // clique feito por código, não pelo dedo
+      pv.clicks.push([Math.round(Math.min(1, e.clientX / pv.vw) * 1000) / 1000, Math.round(scrollY() + e.clientY), label, ck, el.tagName === 'A' || el.tagName === 'BUTTON' || el.getAttribute('role') === 'button' ? 1 : 0]);
     }, true);
     d.addEventListener('visibilitychange', function () { if (d.hidden) pvSend(); });
     w.addEventListener('pagehide', pvSend);
@@ -880,7 +890,7 @@ body{background:#000}
     if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
   });
 
-  w.astraads = { v: '2.6', vid: vid, track: track, decorate: decorate, params: params, flush: flush };
+  w.astraads = { v: '2.7', vid: vid, track: track, decorate: decorate, params: params, flush: flush };
 })(window, document, navigator);
 </script>
 <script type="text/plain" id="src-lib">// supabase/functions/_shared/astraads.ts
@@ -1401,7 +1411,8 @@ async function savePage(e: any, ua: string | null) {
     .filter((c: any) => Array.isArray(c) && c.length >= 2)
     .map((c: any) => [Math.max(0, Math.min(1, Number(c[0]) || 0)), num(c[1], 200000) ?? 0, String(c[2] ?? '').slice(0, 40), c[3] ? 1 : 0, c[4] ? 1 : 0]);
   const ms = (Array.isArray(x.ms) ? x.ms : []).slice(0, 41).map((v: unknown) => num(v, 3600000) ?? 0);
-  const mobile = vw > 0 ? vw < 768 : /Mobi|Android|iPhone/i.test(ua || '');
+  // Celular pelo navegador (alguns apps informam a largura em pixels físicos, então não dá para confiar só nela)
+  const mobile = /Mobi|Android|iPhone|iPad|iPod/i.test(ua || '') || (vw > 0 && vw < 768);
   await db.from('rf_page_views').upsert({
     workspace_key: e.ws, pv_id: x.pv, vid: e.vid, host: String(x.host || '').toLowerCase().replace(/^www\./, '').slice(0, 120),
     path: String(x.path || '/').split('?')[0].slice(0, 300) || '/', dev: mobile ? 'm' : 'd', vw, vh: num(x.vh, 10000), dh: num(x.dh, 300000),
@@ -2195,8 +2206,12 @@ function rfCamp(){const c=S.camp,b=bounds(S.period);c.sel=c.sel||{acc:[],camp:[]
 // ---------- Páginas de venda: funis, mapa de calor por dobra e desempenho (retenção x compra) ----------
 S.pg=S.pg||{host:null,path:null,tab:'calor',dev:'all',heat:'cliques',fold:0,data:null,loading:false,err:'',t:0};
 async function pgLoad(force){const g=S.pg;if(!RF||g.loading)return;if((g.data||g.err)&&!force&&Date.now()-g.t<120e3)return;
-  g.loading=true;g.err='';try{g.data=(await RF.loadPages(31))||[];g.t=Date.now()}catch(e){const m=String(e&&e.message||e);g.err=/rf_page_views|relation|schema cache|does not exist/i.test(m)?'As Páginas de venda estão sendo ativadas no servidor. Volte em instantes.':m;g.data=null;g.t=Date.now()}g.loading=false;if(route==='paginas')render(true)}
+  g.loading=true;g.err='';try{g.data=((await RF.loadPages(31))||[]).map(pgFix);g.t=Date.now()}catch(e){const m=String(e&&e.message||e);g.err=/rf_page_views|relation|schema cache|does not exist/i.test(m)?'As Páginas de venda estão sendo ativadas no servidor. Volte em instantes.':m;g.data=null;g.t=Date.now()}g.loading=false;if(route==='paginas')render(true)}
 const PG_MIN=200;
+// Visitas antigas de celulares que informaram a tela em pixels físicos (ex.: 1222 em vez de 407): volta para pixels CSS
+function pgFix(r){if(!(r.vw>800&&r.vh>r.vw*1.25))return r;const ks=[2,2.25,2.5,2.625,2.75,3,3.5,4];let k=3,best=1e9;ks.forEach(x=>{const d=Math.abs(r.vw/x-400);if(d<best){best=d;k=x}});
+  const vhc=Math.round(r.vh/k),fm=[];(r.fold_ms||[]).forEach((ms,i)=>{const n=Math.max(1,Math.round(k));for(let j=0;j<n;j++){const q=i*n+j;fm[q]=(fm[q]||0)+(+ms||0)/n}});
+  return {...r,dev:'m',vw:Math.round(r.vw/k),vh:vhc,max_b:Math.max(vhc,(r.max_b||r.vh)-r.vh+vhc),fold_ms:fm.map(x=>Math.round(x||0)),clicks:(r.clicks||[]).filter(c=>c[0]||c[1]).map(c=>[Math.min(1,c[0]*k),c[1],c[2],c[3],c[4]])}}
 // Visita de verdade = ficou pelo menos 1 s na tela (o app do Facebook/Instagram pré-carrega páginas que a pessoa nem abriu)
 const pgVis=r=>(r.fold_ms||[]).reduce((t,x)=>t+(+x||0),0);
 const PG_HIDE=/(^|\.)lovableproject\.com$|^id-preview--|^preview--|(^|\.)lovable\.dev$|^localhost$|^127\.|(^|\.)astraads\.online$|(^|\.)webcontainer/i;
@@ -2297,7 +2312,7 @@ V.paginas.after=()=>{pgLoad();const g=S.pg;
       [.75,.5,.25].forEach(th=>{let i=0;while(i<F&&reachAt(i)>=th)i++;if(i>=F)return;const y=i*FH;ctx.setLineDash([6,5]);ctx.strokeStyle='rgba(10,10,10,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();ctx.setLineDash([]);
         const tx=Math.round(th*100)+'% chegam até aqui';ctx.font='600 12px "Poppins",sans-serif';const tw=ctx.measureText(tx).width+16;ctx.fillStyle='rgba(10,10,10,.88)';ctx.beginPath();ctx.roundRect?ctx.roundRect(W-tw-8,y-12,tw,24,12):ctx.rect(W-tw-8,y-12,tw,24);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(tx,W-tw,y+4)})}
     else{const off=document.createElement('canvas');off.width=W;off.height=H;const o=off.getContext('2d');const R=Math.max(14,W/18);
-      pp.forEach(r=>{const s=W/(r.vw||390);(r.clicks||[]).forEach(cl=>{const x=cl[0]*W,y=cl[1]*s;if(y>H)return;const gr=o.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,'rgba(0,0,0,.35)');gr.addColorStop(1,'rgba(0,0,0,0)');o.fillStyle=gr;o.fillRect(x-R,y-R,2*R,2*R)})});
+      pp.forEach(r=>{const s=W/(r.vw||390);(r.clicks||[]).forEach(cl=>{if(!cl[0]&&!cl[1])return;const x=cl[0]*W,y=cl[1]*s;if(y>H)return;const gr=o.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,'rgba(0,0,0,.35)');gr.addColorStop(1,'rgba(0,0,0,0)');o.fillStyle=gr;o.fillRect(x-R,y-R,2*R,2*R)})});
       // véu leve para as manchas aparecerem; atenção (tempo) numa faixa fina na lateral
       ctx.fillStyle='rgba(10,10,10,.16)';ctx.fillRect(0,0,W,H);
       const maxT=Math.max(1,...Array.from({length:F},(_,i)=>pp.reduce((t,r)=>t+((r.fold_ms||[])[i]||0),0)));
