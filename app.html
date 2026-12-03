@@ -963,6 +963,7 @@ export async function verifyWebhook(platform: string, req: Request, rawBody: str
     try { return safeEqual(JSON.parse(rawBody)?.secret, secret); } catch { return false; }
   }
   if (platform === 'wiapy') return safeEqual((req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim(), secret);
+  if (platform === 'wiven') { try { return safeEqual(JSON.parse(rawBody)?.token, secret); } catch { return false; } } // "token" no corpo
   return safeEqual(req.headers.get('x-astraads-signature'), await hmacHex('SHA-256', secret, rawBody));
 }
 
@@ -1050,6 +1051,36 @@ export function parseWiapy(b: any) {
   };
 }
 
+// Wiven: valores em reais; pedido em orderId; rastreio (sck, fbp, fbc, UTMs) em transaction.trackProps
+// Eventos de sessão do checkout (SESSION_*) não são venda e ficam de fora.
+const WIVEN: Record<string, string> = {
+  PENDING: 'pending', WAITING_PAYMENT: 'pending', PROCESSING: 'pending', CREATED: 'pending',
+  PAID: 'approved', APPROVED: 'approved', COMPLETED: 'approved', AUTHORIZED: 'approved', CONFIRMED: 'approved', SUCCEEDED: 'approved',
+  REFUSED: 'refused', DECLINED: 'refused', FAILED: 'refused', CANCELED: 'refused', CANCELLED: 'refused',
+  EXPIRED: 'expired', REFUNDED: 'refunded', PARTIALLY_REFUNDED: 'refunded', CHARGEBACK: 'chargeback', CHARGED_BACK: 'chargeback', CHARGEDBACK: 'chargeback',
+};
+const WIVEN_EVENT: Record<string, string> = {
+  TRANSACTION_PAID: 'approved', TRANSACTION_APPROVED: 'approved', ORDER_PAID: 'approved', TRANSACTION_REFUSED: 'refused',
+  TRANSACTION_EXPIRED: 'expired', TRANSACTION_REFUNDED: 'refunded', TRANSACTION_CHARGEBACK: 'chargeback', TRANSACTION_CREATED: 'pending',
+};
+export function parseWiven(b: any) {
+  const t = b.transaction || b.data?.transaction;
+  const oid = b.orderId || b.data?.orderId || t?.orderId;
+  if (!t || !oid) return { platform: 'wiven', order_id: '', status: 'ignored' }; // sessão de checkout, carrinho etc.
+  const st = String(t.status || '').toUpperCase(), ev = String(b.event || '').toUpperCase();
+  let status = WIVEN[st] ?? WIVEN_EVENT[ev] ?? 'ignored';
+  if (t.payedAt && (status === 'pending' || status === 'ignored')) status = 'approved';
+  const c = b.client || b.data?.client || {}, tp = t.trackProps || b.trackProps || {}, item = (b.orderItems || [])[0] || {};
+  return {
+    platform: 'wiven', order_id: String(oid), status,
+    method: t.paymentMethod || null, value: Number(t.amount ?? t.chargeAmount ?? 0), currency: t.currency || 'BRL',
+    product_id: String(item.product?.id ?? ''), product_name: item.product?.name || '',
+    customer: { email: c.email, phone: c.phone, name: c.name },
+    sck: tp.sck || tp.src || null, utm: pick(tp, UTM), click: { fbc: tp.fbc || null, fbp: tp.fbp || null, ip: tp.ip || null, ua: tp.user_agent || tp.userAgent || null },
+    time: brTime(status === 'approved' ? (t.payedAt || t.updatedAt || t.createdAt) : t.createdAt),
+  };
+}
+
 // ---------- evento para a Meta ----------
 export function metaEventName(status: string, opts: { pendingAsPurchase?: boolean } = {}): string | null {
   if (status === 'approved') return 'Purchase';
@@ -1103,7 +1134,7 @@ export async function sendToMeta(pixelId: string, token: string, events: any[], 
 // Fluxo: valida assinatura → lê o pedido → junta com a visita (sck) → grava cifrado → envia à Meta uma única vez.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import {
-  verifyWebhook, parseKiwify, parseHotmart, parseGeneric, parseCakto, parseWiapy, buildEvent, sendToMeta,
+  verifyWebhook, parseKiwify, parseHotmart, parseGeneric, parseCakto, parseWiapy, parseWiven, buildEvent, sendToMeta,
   importKey, encrypt, decrypt, sha256, normalize, hmacHex,
 } from './astraads.ts';
 import { sendPush } from './push.ts';
@@ -1114,10 +1145,11 @@ const { data: pii } = await db.rpc('rf_pii_key');
 const KEY = await importKey(pii);
 const GRAPH = Deno.env.get('META_GRAPH_VERSION') ?? 'v25.0'; // mantenha na versão vigente da Graph API
 const APP_SECRET = Deno.env.get('META_APP_SECRET') ?? '';
-const PARSERS: Record<string, (b: any) => any> = { kiwify: parseKiwify, hotmart: parseHotmart, cakto: parseCakto, wiapy: parseWiapy, webhook: parseGeneric };
+const PARSERS: Record<string, (b: any) => any> = { kiwify: parseKiwify, hotmart: parseHotmart, cakto: parseCakto, wiapy: parseWiapy, wiven: parseWiven, webhook: parseGeneric };
 const { data: vapidRaw } = await db.rpc('rf_vapid');
 const VAPID = vapidRaw ? JSON.parse(vapidRaw) : null;
-const CAPTURE = new Set(['wiven']); // formato ainda não documentado: guarda cifrado para montarmos a leitura
+const CAPTURE = new Set<string>([]);
+const CAPTURE_UNKNOWN = new Set(['wiven']); // formato ainda não documentado: guarda cifrado para montarmos a leitura
 
 // Registro de cada entrega (sem dados pessoais) para o painel mostrar o último webhook de cada plataforma
 async function log(ws: string, platform: string, result: string, order_id: string | null = null, body_enc: string | null = null) {
@@ -1288,7 +1320,9 @@ Deno.serve(async (req: Request) => {
   for (const order of orders) {
     try { results.push(await handle(ws, platform, order)); }
     catch { await log(ws, platform, 'erro ao gravar', order.order_id || null); return new Response('db error', { status: 500 }); } // a plataforma reenvia
-    await log(ws, platform, results[results.length - 1], order.order_id || null);
+    // Status de transação ainda desconhecido: guarda o aviso cifrado para ajustar a leitura (sem dados de sessão/senha)
+    const unk = order.status === 'ignored' && order.order_id && CAPTURE_UNKNOWN.has(platform);
+    await log(ws, platform, unk ? 'ignorado · status novo, guardado para leitura' : results[results.length - 1], order.order_id || null, unk ? await encrypt(KEY, raw.slice(0, 100000)) : null);
   }
   return Response.json({ ok: true, results });
 });
@@ -2213,7 +2247,7 @@ const capiPill=o=>{if(o.real)return rfCapiPill(o);const e=capiEvent(o);if(!e)ret
 V.vendas=()=>{const f=S.sales,b=bounds(S.period);let os=ORDERS.filter(o=>inB(o,b));
   const counts={todas:os.length};Object.keys(ST).forEach(k=>counts[k]=os.filter(o=>o.status===k).length);
   if(f.st!=='todas')os=os.filter(o=>o.status===f.st);if(f.plat!=='todas')os=os.filter(o=>o.plat===f.plat);
-  if(f.q){const q=strip(f.q.toLowerCase());os=os.filter(o=>strip([o.id,o.cust.fn,o.cust.ln,o.cust.em,PROD[o.prod].name,o.ad?o.ad.camp.name:'orgânico'].join(' ').toLowerCase()).includes(q))}
+  if(f.q){const q=strip(f.q.toLowerCase());os=os.filter(o=>strip([o.id,o.cust.fn,o.cust.ln,o.cust.em,o.cust.ph||'',PROD[o.prod].name,o.ad?o.ad.camp.name:'orgânico'].join(' ').toLowerCase()).includes(q))}
   const per=25,pages=Math.max(1,Math.ceil(os.length/per));f.page=Math.min(f.page,pages-1);const pg=os.slice(f.page*per,f.page*per+per);
   const tot=os.filter(o=>o.status==='aprovada').reduce((a,o)=>a+o.val,0);S.fresh=0;$('#newCount').hidden=true;
   return `<h1><span class="gt">${n0(os.length)}</span> ${os.length===1?'venda':'vendas'} ${PLABEL[S.period]}</h1>
@@ -2223,11 +2257,31 @@ V.vendas=()=>{const f=S.sales,b=bounds(S.period);let os=ORDERS.filter(o=>inB(o,b
     <select class="in" id="splat" style="flex:1 1 200px;max-width:280px" aria-label="Plataforma"><option value="todas">Todas as plataformas</option>${Object.keys(PLATS).map(p=>`<option ${f.plat===p?'selected':''}>${p}</option>`).join('')}</select></div>
   <div class="card np"><div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Cliente</th><th>Produto</th><th>Origem</th><th>Pagamento</th><th>Status</th><th>API de Conversões</th><th class="n">Valor</th></tr></thead>
     <tbody>${pg.length?pg.map(o=>`<tr class="click" data-act="order" data-id="${o.n}" tabindex="0"><td data-l="Data" class="num">${fmtT(o.ts)}</td>
-      <td data-l="Cliente" style="white-space:nowrap">${o.real?`<span class="sm mut">${icon.lock} Dados cifrados</span>`:`<b style="font-weight:550">${esc(o.cust.fn+' '+o.cust.ln)}</b><div class="fa sm">${esc(o.cust.em)}</div>`}</td>
+      <td data-l="Cliente" style="white-space:nowrap">${o.real?custCell(o):`<b style="font-weight:550">${esc(o.cust.fn+' '+o.cust.ln)}</b><div class="fa sm">${esc(o.cust.em)}</div>`}</td>
       <td data-l="Produto" style="white-space:nowrap">${esc(PROD[o.prod].name)}<div class="fa sm">${esc(o.plat)} · ${esc(o.id)}</div></td>
       <td data-l="Origem" style="max-width:260px">${o.ad?`<span class="pill p-blue">Meta</span> <span class="sm">${esc(o.ad.camp.name.slice(0,32))}${o.ad.camp.name.length>32?'…':''}</span>`:'<span class="pill p-mut">Orgânico</span>'}</td>
       <td data-l="Pagamento">${esc(o.method)}</td><td data-l="Status">${stPill(o.status)}</td><td data-l="CAPI">${capiPill(o)}</td><td data-l="Valor" class="n">${brl(o.val)}</td></tr>`).join(''):`<tr><td colspan="8" class="empty">${RF&&!ORDERS.length?'Nenhuma venda recebida ainda. Conecte sua plataforma em Integrações.':'Nenhuma venda com esses filtros.'}</td></tr>`}</tbody></table></div></div>
   <div class="pag"><span>${os.length?`${f.page*per+1}–${Math.min(os.length,(f.page+1)*per)} de ${n0(os.length)}`:''}</span><button class="btn sm" data-act="pg" data-d="-1" ${f.page===0?'disabled':''}>Anterior</button><button class="btn sm" data-act="pg" data-d="1" ${f.page>=pages-1?'disabled':''}>Próxima</button></div>`};
+V.vendas.after=()=>{custLoad()};
+// ---------- Dados do cliente (decifrados no servidor só para quem é da empresa) ----------
+const CUST={};let custBusy=false;
+const custKey=o=>o.platKey+':'+o.id;
+function custApply(o){const x=CUST[custKey(o)];if(!x)return false;const p=String(x.name||'').trim().split(/\s+/);o.cust={fn:p[0]||'',ln:p.slice(1).join(' '),em:x.email||'',ph:x.phone||'',full:String(x.name||'').trim()};o.custOk=true;return true}
+async function custLoad(){if(!RF||custBusy)return;const real=ORDERS.filter(o=>o.real);real.forEach(custApply);
+  const miss=real.filter(o=>!o.custOk).map(custKey);if(!miss.length)return;custBusy=true;
+  try{for(let i=0;i<miss.length&&i<1500;i+=300){const j=await metaCall('customers',{keys:miss.slice(i,i+300)});Object.assign(CUST,j.customers||{});miss.slice(i,i+300).forEach(k=>{if(!CUST[k])CUST[k]={name:'',email:'',phone:''}})}
+    real.forEach(custApply);if(route==='vendas'&&!document.querySelector('.drawer'))render(true)}
+  catch(e){}finally{custBusy=false}}
+const phFmt=v=>{let d=String(v||'').replace(/\D/g,'');if(!d)return '';if(d.length===10||d.length===11)d='55'+d;const m=d.match(/^55(\d\d)(\d{4,5})(\d{4})$/);return m?`(${m[1]}) ${m[2]}-${m[3]}`:'+'+d};
+const waUrl=v=>{let d=String(v||'').replace(/\D/g,'');if(d.length===10||d.length===11)d='55'+d;return d?'https://wa.me/'+d:''};
+function custCell(o){if(!o.custOk)return `<span class="sm mut">${CUST.__err?'—':'Carregando…'}</span>`;const c=o.cust;
+  if(!c.full&&!c.em&&!c.ph)return '<span class="sm mut">Sem dados do cliente</span>';
+  return `<b style="font-weight:550">${esc(c.full||c.em)}</b><div class="fa sm">${esc(c.em&&c.full?c.em:phFmt(c.ph))}</div>`}
+function custCard(o){const c=o.cust||{},wa=waUrl(c.ph);return `<div class="card"><h3>Cliente</h3>${!o.custOk?'<p class="sm mut mt">Carregando…</p>':(!c.full&&!c.em&&!c.ph)?'<p class="sm mut mt">A plataforma não mandou dados do cliente nesta venda.</p>':`<dl class="kv mt">
+      <dt>Nome</dt><dd>${esc(c.full||'—')}</dd>
+      <dt>E-mail</dt><dd>${c.em?`<a href="mailto:${esc(c.em)}">${esc(c.em)}</a> <button class="lnk" style="display:inline" data-act="ccopy" data-v="${esc(c.em)}">copiar</button>`:'—'}</dd>
+      <dt>Telefone</dt><dd>${c.ph?`${esc(phFmt(c.ph))} <button class="lnk" style="display:inline" data-act="ccopy" data-v="${esc(String(c.ph).replace(/\D/g,''))}">copiar</button>`:'—'}</dd></dl>
+      ${wa?`<div class="row mt" style="gap:8px"><a class="btn sm pri" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>${c.em?`<a class="btn sm" href="mailto:${esc(c.em)}">E-mail</a>`:''}</div>`:''}`}</div>`}
 function orderDrawer(o){const c=o.cust,t=+o.ts,ad=o.ad,evName=capiEvent(o),pend=o.status==='pendente'||o.status==='expirada';
   const steps=ad?[[icon.click,'Clique no anúncio',`fbclid capturado · ${esc(o.plac)}`,t-26*6e4],[icon.page,'PageView na página de vendas','Script Astra Ads · cookies _fbc e _fbp · código do visitante '+esc(o.vid),t-25.5*6e4],[icon.cart,'InitiateCheckout',`Checkout ${esc(o.plat)} com utm_* e sck · Pixel + API com o mesmo event_id`,t-9*6e4]]:[[icon.page,'Visita sem parâmetros de anúncio','Origem direta ou orgânica',t-14*6e4],[icon.cart,'InitiateCheckout',esc(o.plat),t-8*6e4]];
   if(o.method==='Pix')steps.push([icon.pix,'Pix gerado','Webhook com assinatura válida · AddPaymentInfo enviado',pend?t:t-6*6e4]);
@@ -2563,7 +2617,7 @@ function rfOrderDrawer(o){const u=o.utm||{},ev=capiOf(o),e=ev[0];const resp=e&&e
   <div class="db">
     <div class="card"><h3>Atribuição</h3><dl class="kv mt">${o.ad?`<dt>Campanha no Facebook</dt><dd>${esc(o.ad.camp.name)}</dd>`:''}${kv.length?kv.map(([k,l])=>`<dt>${l}</dt><dd class="mono" style="word-break:break-all">${esc(u[k])}</dd>`).join(''):'<dt>Origem</dt><dd>Sem UTMs nesta venda (direto, orgânico ou script não instalado na página).</dd>'}
       ${o.vid?`<dt>Código do visitante</dt><dd class="mono">${esc(o.vid)}</dd>`:''}<dt>Lucro desta venda</dt><dd class="num">${o.status==='aprovada'?brl(netOf(o)):'—'} <span class="fa sm">após taxa ${brl(feeOf(o))} e impostos</span></dd></dl></div>
-    <div class="card"><h3>Comprador</h3><p class="sm mut" style="margin:8px 0 0">${icon.lock} Nome, e-mail e telefone ficam cifrados com AES-256-GCM no banco. Para a Meta vão só os hashes SHA-256.</p></div>
+    ${custCard(o)}
     <div class="card"><div class="ch" style="margin-bottom:8px"><h3>API de Conversões</h3><div class="r">${rfCapiPill(o)}</div></div>
       ${e?`<p class="sm mut" style="margin:0 0 10px">${esc(e.event_name)} · ${e.sent_at?'enviado em '+fmtT(new Date(e.sent_at)):'registrado em '+fmtT(new Date(e.created_at))}</p>
       ${resp?`<p class="sm mut" style="margin:12px 0 6px">Resposta da Meta${meta?' · events_received: '+esc(resp.events_received):''}</p><pre class="pre" style="max-height:200px">${hlJson(JSON.stringify(resp,null,2))}</pre>`:''}`
@@ -2617,7 +2671,7 @@ function rfAct(a,t){
     case 'rfdisc':t.disabled=true;t.innerHTML='<span class="spin"></span>Desconectando';metaCall('disconnect').then(async()=>{closeOv();RF.found=undefined;await rfRefresh();toast('Facebook desconectado','',icon.info)}).catch(e=>{t.disabled=false;t.textContent='Tentar de novo';$('#derr').innerHTML=`<div class="alert a-warn mt">${icon.warn}<div>${esc(e.message)}</div></div>`});return true;
     case 'accsync':{const id=t.dataset.id,m=RF.meta.find(x=>x.ad_account_id===id);if(!m)return true;const v=!m.sync;t.setAttribute('aria-checked',v);m.sync=v;loadReal();metaCall('account_toggle',{ad_account_id:id,sync:v}).then(()=>{if(v)metaCall('sync').then(()=>rfRefresh()).catch(()=>{})}).catch(e=>{m.sync=!v;t.setAttribute('aria-checked',!v);toast('Não foi possível mudar',esc(e.message),icon.warn)});return true}
     case 'toggle':return true;
-    case 'order':{const o=ORDERS.find(x=>x.n===+t.dataset.id);if(o)openOv(rfOrderDrawer(o));return true}
+    case 'order':{const o=ORDERS.find(x=>x.n===+t.dataset.id);if(o){openOv(rfOrderDrawer(o));if(!o.custOk)custLoad().then(()=>{if(o.custOk&&document.querySelector('.drawer'))openOv(rfOrderDrawer(o))})}return true}
     case 'addpixel':openOv(pixelForm(),true);setTimeout(()=>$('#pid')&&$('#pid').focus(),40);return true;
     case 'rfpxpre':openOv(pixelForm({id:t.dataset.id,name:t.dataset.name}),true);setTimeout(()=>$('#ptk')&&$('#ptk').focus(),40);return true;
     case 'rfpxsave':{const id=$('#pid').value.replace(/\s/g,''),tk=$('#ptk').value.trim(),nm=$('#pn').value.trim(),tc=$('#ptc').value.trim().toUpperCase();const errs=[];
@@ -2808,7 +2862,7 @@ document.addEventListener('click',e=>{
   if(RF&&rfAct(a,t))return;
   switch(a){
     case 'close':closeOv();break;
-    case 'logout':if(RF){t.disabled=true;RF.sb.auth.signOut().finally(()=>location.replace('./#entrar'))}break;case 'copy':copy(t.dataset.t,t);break;
+    case 'logout':if(RF){t.disabled=true;RF.sb.auth.signOut().finally(()=>location.replace('./#entrar'))}break;case 'copy':copy(t.dataset.t,t);break;case 'ccopy':try{navigator.clipboard.writeText(t.dataset.v);toast('Copiado','',icon.check)}catch(e){}break;
     case 'sndpop':sndPop($('#sndPop').hidden);break;
     case 'sndon':S.sound.on=!S.sound.on;store.set('sound',S.sound);sndUI();if(S.sound.on)playSound(S.sound.kind,true);break;
     case 'sndkind':S.sound.kind=t.dataset.v;store.set('sound',S.sound);sndUI();playSound(S.sound.kind,true);break;
