@@ -200,7 +200,7 @@ th .ar{font-size:10px;margin-left:4px;color:var(--v3)}
 .tbx .nm .lnk,.tbx .nm b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
 .ck{width:16px;height:16px;accent-color:#A3E635;cursor:pointer}
 .bulk{display:inline-flex;gap:6px;margin-left:6px}.bulk .bdel{color:#F87171;border-color:rgba(239,68,68,.35)}.bulk .bdel:hover{background:rgba(239,68,68,.12)}.bkl{margin:6px 0 0;padding-left:18px;font-size:13.5px;line-height:1.6}.phj{font-style:normal;color:#FCD34D}
-.stc{display:flex;align-items:center;gap:8px}.tdel{all:unset;cursor:pointer;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;color:var(--faint);opacity:.55}.tdel:hover{opacity:1;color:#F87171;background:rgba(239,68,68,.12)}
+.stc{display:flex;align-items:center;gap:8px}.tdel{all:unset;cursor:pointer;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;color:var(--faint);opacity:.55}.tdel:hover{opacity:1;color:#F87171;background:rgba(239,68,68,.12)}.tam:hover{color:var(--accent,#A3E635);background:rgba(163,230,53,.12)}
 .num.up{color:var(--pos)}
 @media (max-width:900px){.cfil{grid-template-columns:1fr 1fr}.ctabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tbx{overflow:auto;max-height:calc(100dvh - 300px);min-height:260px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-color:rgba(190,242,100,.45) transparent}
@@ -1804,6 +1804,15 @@ function statusModal(level,id){const e=entOf(level,id);if(!e)return;const on=e.s
 async function sSave(t){const s2=S.sed;if(!s2)return;t.disabled=true;t.innerHTML='<span class="spin"></span>Salvando';
   try{await metaCall('meta_edit',{level:LVM[s2.level],id:s2.id,status:s2.to});store.set('editOk',true);const e=entOf(s2.level,s2.id);if(e){e.st=s2.to;e.chg=DAYS-1}if(s2.to==='DELETED'){const k={camp:'camp',adset:'adset',ad:'ad'}[s2.level];S.camp.sel[k]=(S.camp.sel[k]||[]).filter(x=>x!==String(s2.id))}syncEnt(s2.level,s2.id,{effective_status:s2.to,status:s2.to});closeOv();render(true);toast(s2.to==='ACTIVE'?'Ativado na Meta':s2.to==='DELETED'?'Excluído na Meta':'Pausado na Meta',esc(e?e.name:''),icon.check)}
   catch(err){editErr(err);t.disabled=false;t.textContent=s2.to==='ACTIVE'?'Ativar':s2.to==='DELETED'?'Excluir de vez':'Pausar'}}
+// Link do Gerenciador de Anúncios já com a conta e os itens selecionados
+function amUrl(lv,list){const L=(list||[]).filter(Boolean);if(!L.length)return 'https://adsmanager.facebook.com/adsmanager/manage/campaigns';
+  const accOf=e=>String(lv==='acc'?e.id:(e.acc||(e.camp&&e.camp.acc)||'')).replace(/^act_/,'');
+  const acc=accOf(L[0]),same=L.filter(e=>accOf(e)===acc),ids=same.map(e=>e.id).filter(id=>/^\d+$/.test(String(id))).join(',');
+  const b='https://adsmanager.facebook.com/adsmanager/manage/',q='?act='+acc;
+  if(lv==='acc'||!ids)return b+'campaigns'+q;
+  if(lv==='camp')return b+'campaigns'+q+'&selected_campaign_ids='+ids;
+  if(lv==='adset')return b+'adsets'+q+'&selected_adset_ids='+ids;
+  return b+'ads'+q+'&selected_ad_ids='+ids}
 function bulkModal(to){const c=S.camp,lv=c.level,k=lv;const ids=c.sel[k].filter(id=>{const e=entOf(lv,id);return e&&/^\d+$/.test(String(id))&&(to==='DELETED'||e.st!==to)});
   const W={camp:['campanha','campanhas'],adset:['conjunto','conjuntos'],ad:['anúncio','anúncios']}[lv];const n=ids.length;
   if(!n){toast(to==='ACTIVE'?'Já estão ativos':'Já estão pausados','Nada para mudar nos itens marcados.',icon.info);return}
@@ -2121,7 +2130,7 @@ function rfCamp(){const c=S.camp,b=bounds(S.period);c.sel=c.sel||{acc:[],camp:[]
       const pz=c.level!=='acc'&&!r.e.run&&r.e.chg===DAYS-1&&/PAUSED/.test(r.e.st||'')?' · <i class="phj">pausada hoje</i>':'';
       return `<td class="nm c1">${nm}<span>${sub}${pz}</span></td>`}
     case 'status':{const x=STN[r.e.st];const can=realId(r.e)&&(r.e.st==='ACTIVE'||r.e.st==='PAUSED');
-      return `<td><div class="stc">${can?`<button class="sw" role="switch" aria-checked="${r.e.st==='ACTIVE'}" aria-label="${r.e.st==='ACTIVE'?'Pausar':'Ativar'} ${esc(r.e.name)}" data-act="mstat" data-l="${c.level}" data-id="${esc(r.e.id)}" title="${r.e.st==='ACTIVE'?'Ativa · clique para pausar':'Pausada · clique para ativar'}"></button>`:(x?`<span class="pill ${x[1]}">${x[0]}</span>`:'<span class="mut">—</span>')}${realId(r.e)?`<button class="tdel" data-act="mdel" data-l="${c.level}" data-id="${esc(r.e.id)}" title="Excluir na Meta" aria-label="Excluir ${esc(r.e.name)}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>`:''}</div></td>`}
+      return `<td><div class="stc">${can?`<button class="sw" role="switch" aria-checked="${r.e.st==='ACTIVE'}" aria-label="${r.e.st==='ACTIVE'?'Pausar':'Ativar'} ${esc(r.e.name)}" data-act="mstat" data-l="${c.level}" data-id="${esc(r.e.id)}" title="${r.e.st==='ACTIVE'?'Ativa · clique para pausar':'Pausada · clique para ativar'}"></button>`:(x?`<span class="pill ${x[1]}">${x[0]}</span>`:'<span class="mut">—</span>')}${realId(r.e)?`<button class="tdel" data-act="mdel" data-l="${c.level}" data-id="${esc(r.e.id)}" title="Excluir na Meta" aria-label="Excluir ${esc(r.e.name)}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>`:''}${(c.level==='acc'||realId(r.e))?`<a class="tdel tam" href="${esc(amUrl(c.level,[r.e]))}" target="_blank" rel="noopener" title="Abrir no Gerenciador de Anúncios" aria-label="Abrir ${esc(r.e.name)} no Gerenciador de Anúncios"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>`:''}</div></td>`}
     case 'budget':return `<td class="n">${c.level==='acc'?(r.budget?brl0(r.budget):'—'):budgetCell(r.e,c.level)}</td>`;
     case 'spend':return `<td class="n">${brl(r.spend)}</td>`;case 'rev':return `<td class="n">${brl(r.rev)}</td>`;case 'profit':return `<td class="n">${money(r.profit)}</td>`;
     case 'roas':return `<td class="n">${r.spend?`<span class="num ${r.roas>=1?'up':'dn'}">${x2(r.roas)}</span>`:'—'}</td>`;case 'roi':return r.spend?P(r.roi):'<td class="n">—</td>';case 'margin':return r.rev?P(r.margin):'<td class="n">—</td>';
@@ -2155,6 +2164,7 @@ function rfCamp(){const c=S.camp,b=bounds(S.period);c.sel=c.sel||{acc:[],camp:[]
       ${untr?`<span class="pill p-warn" title="Vendas aprovadas no período sem campanha identificada (sem UTM)">${untr} ${untr>1?'vendas não trackeadas':'venda não trackeada'}</span>`:''}
       ${selN?`<span class="pill p-v">${selN} ${selN>1?'selecionados':'selecionado'}</span><button class="lnk" style="display:inline;font-size:13px" data-act="cselclr">Limpar seleção</button>`:''}
       ${bulk.length&&S.canEdit!==false?`<span class="bulk"><button class="btn sm" data-act="cbulk" data-to="PAUSED">${icon.pause||''}Pausar ${bulk.length}</button><button class="btn sm" data-act="cbulk" data-to="ACTIVE">Ativar ${bulk.length}</button><button class="btn sm bdel" data-act="cbulk" data-to="DELETED">Excluir ${bulk.length}</button></span>`:''}
+      ${bulk.length?`<a class="btn sm" href="${esc(amUrl(c.level,bulk.map(id=>entOf(c.level,id)).filter(Boolean)))}" target="_blank" rel="noopener" title="Abre as selecionadas no Gerenciador de Anúncios">Abrir no Gerenciador ↗</a>`:''}
       <span class="fa sm" style="margin-left:auto">${syncLabel()}</span>${metaOn()?`<button class="btn sm pri" data-act="fbsync" ${S.syncing?'disabled':''}>${S.syncing?'<span class="spin"></span>Atualizando':'Atualizar'}</button>`:''}</div>
     ${c.colsOpen?`<div class="row" style="gap:6px;flex-wrap:wrap;padding:0 16px 12px">${RCOLS.map(([k,l])=>`<button class="btn sm" data-act="ccol" data-k="${k}" aria-pressed="${c.cols.includes(k)}" title="${esc(RTIP[k]||'')}" style="${c.cols.includes(k)?'background:#A3E635;color:#0A0A0A;border-color:transparent':''}">${l}</button>`).join('')}<button class="btn sm" data-act="ccolreset">Padrão</button></div>`:''}
     <div class="cfil">
