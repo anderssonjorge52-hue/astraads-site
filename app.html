@@ -2904,7 +2904,16 @@ function somHowIos(){return `<div class="modal" role="dialog" aria-modal="true" 
   <li><span>Toque na setinha ▾ › <b>Minhas Músicas</b>. Segure a música › <b>Compartilhar</b> › <b>Toque</b> › <b>Exportar</b></span></li>
   <li><span>Em <b>Ajustes › Sons e Tato › Alertas Padrão</b>, escolha o toque novo</span></li></ol>
   <p class="hint">Atenção: o som de Alertas Padrão vale também para outros apps que usam o som padrão do iPhone. Depois, toque em Enviar teste para ouvir.</p></div><div class="mf"><button class="btn pri" data-act="close">Entendi</button></div></div>`}
-function somHow(){if(/iPhone|iPad|iPod/.test(navigator.userAgent))return somHowIos();const app=isApp();return `<div class="modal" role="dialog" aria-modal="true" aria-label="Som de venda"><div class="dh" style="border-radius:24px 24px 0 0"><h2>Som de caixa registradora</h2><button class="x" data-act="close" aria-label="Fechar">${icon.x}</button></div><div class="db">
+function somHowPc(){return `<div class="modal" role="dialog" aria-modal="true" aria-label="Som de venda no computador"><div class="dh" style="border-radius:24px 24px 0 0"><h2>Som de venda no computador</h2><button class="x" data-act="close" aria-label="Fechar">${icon.x}</button></div><div class="mb">
+  <p><b>Com a aba do Astra Ads aberta</b> (mesmo atrás de outras abas ou minimizada), o som de caixa registradora toca sozinho a cada venda.</p>
+  <p style="margin-top:12px"><b>Com a aba fechada</b>, nenhum site consegue tocar som próprio: quem toca é o Windows, junto com a notificação. Para ser a caixa registradora:</p>
+  <ol class="steps"><li><span>Ative as notificações <b>neste computador</b> no botão 🔊 (cada aparelho ativa o seu)</span></li>
+  <li><span><a href="/caixa-registradora.wav" download="caixa-registradora.wav"><b>Baixe o som (.wav)</b></a> e guarde em <b>Documentos</b></span></li>
+  <li><span>Aperte <b>Windows + R</b>, digite <b>mmsys.cpl</b> e Enter. Na aba <b>Sons</b>, procure <b>Notificação</b>, clique em <b>Procurar</b>, escolha o arquivo e <b>OK</b></span></li>
+  <li><span>No Chrome, em <b>Configurações › Sistema</b>, ligue <b>Continuar executando apps em segundo plano</b> (assim a notificação chega com o Chrome fechado)</span></li>
+  <li><span>Em <b>Configurações › Desempenho</b>, no <b>Economia de memória</b>, adicione <b>astraads.online</b> em <b>Sempre manter estes sites ativos</b></span></li></ol>
+  <p class="hint">O passo 3 troca o som de todas as notificações do Windows. Dica: instale o Astra Ads como app (ícone de instalar na barra de endereço do Chrome) para ele abrir numa janela própria.</p></div><div class="mf"><button class="btn sm" data-act="pushtest">Enviar teste</button><button class="btn pri" data-act="close">Entendi</button></div></div>`}
+function somHow(){if(/iPhone|iPad|iPod/.test(navigator.userAgent))return somHowIos();if(!/Android|Mobi/i.test(navigator.userAgent))return somHowPc();const app=isApp();return `<div class="modal" role="dialog" aria-modal="true" aria-label="Som de venda"><div class="dh" style="border-radius:24px 24px 0 0"><h2>Som de caixa registradora</h2><button class="x" data-act="close" aria-label="Fechar">${icon.x}</button></div><div class="db">
   <p class="mut">O Android deixa escolher o som das notificações de cada app. É só fazer uma vez:</p>
   <ol class="steps"><li><span>Toque em <b>Baixar o som</b> (ele vai para a pasta Downloads)</span></li>
   <li><span>Abra as <b>Configurações</b> do celular › <b>Apps</b> › <b>${app?'Astra Ads':'Chrome'}</b> › <b>Notificações</b></span></li>
@@ -2924,7 +2933,7 @@ function pushBlock(compact){const st=PUSH.st;
     <div class="row" style="gap:6px;flex-wrap:wrap">${Array.from({length:16},(_,i)=>i+8).map(h=>`<button class="btn sm" style="min-width:44px;padding:6px 8px${PUSH.hours.includes(h)?';background:#A3E635;color:#0A0A0A;border-color:transparent':''}" data-act="rhour" data-h="${h}" aria-pressed="${PUSH.hours.includes(h)}">${h}h</button>`).join('')}</div>
     <div class="row" style="gap:8px;margin-top:8px"><button class="btn sm" data-act="reportnow">Receber relatório agora</button></div></div>
     <div style="margin-top:12px"><b style="font-weight:550">Som de venda</b><div class="sm mut" style="margin:2px 0 8px">${/iPhone|iPad|iPod/.test(navigator.userAgent)?'Dá para usar a caixa registradora no iPhone: vira um toque pelo GarageBand (grátis) e você escolhe em Alertas Padrão.':'Coloque o som de caixa registradora nas notificações do Astra Ads (leva 1 minuto).'}</div>
-    <div class="row" style="gap:8px"><a class="btn sm pri" href="/caixa-registradora.mp3" download="caixa-registradora.mp3">Baixar o som</a><button class="btn sm" data-act="somhow">Como colocar</button></div></div>
+    <div class="row" style="gap:8px">${(()=>{const x=/Android|Mobi|iPhone|iPad|iPod/i.test(navigator.userAgent)?'mp3':'wav';return `<a class="btn sm pri" href="/caixa-registradora.${x}" download="caixa-registradora.${x}">Baixar o som</a>`})()}<button class="btn sm" data-act="somhow">Como colocar</button></div></div>
     <div style="margin-top:14px"><b style="font-weight:550">Como a notificação chega</b><div class="sm mut" style="margin:2px 0 8px">Você escolhe o estilo e o que aparece em cada venda.</div><div class="seg2" role="group" aria-label="Estilo da mensagem"><button data-act="pstyle" data-v="1" aria-pressed="${PUSH.fun!==false}">🎉 Criativa</button><button data-act="pstyle" data-v="0" aria-pressed="${PUSH.fun===false}">Simples</button></div><div class="sm mut" style="margin:6px 0 10px">${PUSH.fun!==false?'Frase divertida quando a venda cai e o dia está no lucro.':'Só as informações, sem frase.'}</div><div class="row" style="gap:6px;flex-wrap:wrap">${PFMT_OPTS.map(([k,l])=>{const on=pfmt()[k];return `<button class="pchip" data-act="pfmt" data-k="${k}" aria-pressed="${on}">${on?icon.check:''}${l}</button>`}).join('')}</div><div class="sm mut" style="margin:12px 0 6px">Prévia</div>${pushPreview()}</div>`;
   return `<div class="${compact?'sec':''}" id="pushBox"><b style="font-weight:550">Notificações no celular</b><div class="sm mut" style="margin:4px 0 8px">${txt}</div><div class="row" style="gap:8px">${btns}${PUSH.ip&&!isApp()?`<button class="btn sm" data-act="pwainstall">Instalar app</button>`:''}</div>${extra}</div>`}
 function pushPaint(){const b=$('#pushBox');if(b)b.outerHTML=pushBlock(b.classList.contains('sec'));const ban=$('#pushBan');if(ban)ban.outerHTML=pushBanner()}
@@ -2955,15 +2964,21 @@ function rfStart(){
   // Aviso instantâneo: o servidor avisa no momento em que a venda chega (Realtime); a conferência a cada 20 s fica de reserva
   try{RF.sb.channel('live-'+WSK).on('postgres_changes',{event:'INSERT',schema:'public',table:'rf_live',filter:'workspace_key=eq.'+WSK},()=>checkNew()).subscribe()}catch(e){}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNew()});
-  setInterval(()=>{if(!document.hidden)checkNew()},20000);
+  setInterval(()=>checkNew(),20000); // continua conferindo com a aba em segundo plano
+  // Notificação push chegou (o servidor avisa até com a conexão da aba dormindo): toca o som na hora
+  const PUSHED=new Set();
+  try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type!=='astra-push'||!d.tag)return;
+    const pix=d.kind==='pix',key=d.tag+'.'+(pix?'pendente':'aprovada');if(PUSHED.has(key))return;PUSHED.add(key);
+    if(!pix||S.sound.pix)playSound(S.sound.kind);checkNew()})}catch(e){}
   async function checkNew1(){try{const since=new Date(Date.now()-10*6e4).toISOString();
     const {data,error}=await RF.sb.from('rf_orders').select('platform,order_id,status').eq('workspace_key',WSK).gte('updated_at',since).limit(50);if(error||!data)return;
     const fresh=data.filter(r=>!seen.has(r.platform+'.'+r.order_id+'.'+({approved:'aprovada',pending:'pendente',refused:'recusada',expired:'expirada',refunded:'reembolsada',chargeback:'chargeback'}[r.status]||r.status)));if(!fresh.length)return;
     await RF.load();loadReal();seen=new Set(ORDERS.map(o=>o.platKey+'.'+o.id+'.'+o.status));
     const busy=ov.classList.contains('open')||(document.activeElement&&document.activeElement.matches('input,select,textarea'));if(!busy)render(true);
     fresh.forEach(r=>{const o=ORDERS.find(x=>x.platKey===r.platform&&x.id===r.order_id);if(!o)return;
-      if(o.status==='aprovada'){playSound(S.sound.kind);jrnLoad();toast(`Venda aprovada · <b class="num">${brl(o.val)}</b>`,esc(PROD[o.prod].name)+(o.ad?' · '+esc(o.ad.camp.name.slice(0,40)):''),icon.bag)}
-      else if(o.status==='pendente'){if(S.sound.pix)playSound(S.sound.kind);toast(`Pix gerado · <b class="num">${brl(o.val)}</b>`,esc(PROD[o.prod].name)+' · aguardando pagamento',icon.pix)}
+      const k=r.platform+'.'+r.order_id+'.'+o.status,dup=PUSHED.has(k);PUSHED.add(k);
+      if(o.status==='aprovada'){if(!dup)playSound(S.sound.kind);jrnLoad();toast(`Venda aprovada · <b class="num">${brl(o.val)}</b>`,esc(PROD[o.prod].name)+(o.ad?' · '+esc(o.ad.camp.name.slice(0,40)):''),icon.bag)}
+      else if(o.status==='pendente'){if(S.sound.pix&&!dup)playSound(S.sound.kind);toast(`Pix gerado · <b class="num">${brl(o.val)}</b>`,esc(PROD[o.prod].name)+' · aguardando pagamento',icon.pix)}
       if(route!=='vendas'){S.fresh++;['#newCount','#newCount2'].forEach(q=>{const c=$(q);if(c){c.textContent=S.fresh;c.hidden=false}})}})}catch(e){}}}
 
 /* ================= jornada de faturamento (metas de 10 mil a 1 milhão) ================= */

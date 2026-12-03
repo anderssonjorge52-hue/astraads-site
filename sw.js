@@ -14,6 +14,10 @@ self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { title: 'Astra Ads', body: e.data ? e.data.text() : '' }; }
   const sale = d.kind !== 'pix';
+  // Aba do Astra Ads aberta em segundo plano (PC): ela toca o som de venda na hora, mesmo sem estar na frente
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((all) => {
+    for (const c of all) if (new URL(c.url).pathname.startsWith('/app')) c.postMessage({ type: 'astra-push', kind: d.kind || 'sale', tag: d.tag || '' });
+  }).catch(() => {}));
   e.waitUntil(self.registration.showNotification(d.title || 'Astra Ads', {
     body: d.body || '',
     icon: '/icon-192-v3.png',
