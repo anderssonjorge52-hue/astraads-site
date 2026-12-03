@@ -16,7 +16,7 @@ self.addEventListener('push', (e) => {
   const sale = d.kind !== 'pix';
   e.waitUntil(self.registration.showNotification(d.title || 'Astra Ads', {
     body: d.body || '',
-    icon: '/icon-192.png',
+    icon: '/icon-192-v3.png',
     badge: '/badge-96.png',
     tag: d.tag || undefined,
     renotify: true,
