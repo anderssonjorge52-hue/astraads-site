@@ -404,15 +404,15 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
 /* ===== Páginas de venda ===== */
 .pgf{padding:16px}.pgfh{display:flex;align-items:center;gap:12px;margin-bottom:14px}.pgi{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:rgba(163,230,53,.12);color:#A3E635;flex:none}
 .pgk{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#A3E635}
-.pgcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.pgcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
 .pgc{all:unset;cursor:pointer;display:flex;flex-direction:column;border-radius:16px;border:1px solid #1F1F1F;background:#0E0E0E;overflow:hidden;transition:border-color .15s,transform .15s}
 .pgc:hover{border-color:rgba(163,230,53,.5);transform:translateY(-2px)}
-.pgth{position:relative;height:110px;background:linear-gradient(160deg,rgba(163,230,53,.35),rgba(101,163,13,.12) 60%,#0E0E0E);padding:10px}
-.pgth .pill{position:absolute;top:10px;left:10px}.pgshot{position:absolute;left:12px;right:12px;bottom:10px;font-weight:600;font-size:13px;color:rgba(255,255,255,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pgb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:2px}.pgb>b{font-size:15px}
+.pgth{position:relative;height:190px;overflow:hidden;background:#161616;border-bottom:1px solid #1F1F1F}.pgth::after{content:'';position:absolute;inset:auto 0 0 0;height:70px;background:linear-gradient(transparent,#0E0E0E)}.pgthumb{position:absolute;top:0;left:50%;width:390px;height:900px;border:0;transform:translateX(-50%) scale(.92);transform-origin:top center;pointer-events:none;background:#fff}
+.pgth .pill{position:absolute;top:10px;left:10px;z-index:2;box-shadow:0 4px 14px rgba(0,0,0,.4)}.pgshot{position:absolute;left:12px;right:12px;bottom:10px;font-weight:600;font-size:13px;color:rgba(255,255,255,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pgb{padding:12px 16px 16px;display:flex;flex-direction:column;gap:2px}.pgbt{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.pgbt b{font-size:16px}.pgtt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pgfun{display:flex;align-items:stretch;gap:4px;margin-top:12px}.pgfun>i{align-self:center;color:var(--faint);font-style:normal;font-size:14px}.pgstep{flex:1;min-width:0;background:#141414;border:1px solid #1F1F1F;border-radius:11px;padding:8px 9px}.pgstep small{display:block;font-size:10.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pgstep b{display:block;font-size:17px;font-variant-numeric:tabular-nums;margin-top:2px}.pgstep span{font-size:11px;color:#A3E635;font-weight:600}.pgsparkw{margin-top:12px}.pgspark{display:block;width:100%;height:44px;margin-top:4px}
 .pgm{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.pgm small{display:block;font-size:11px;color:var(--faint)}.pgm b{font-size:17px;font-variant-numeric:tabular-nums}
 .pgbar{height:5px;border-radius:9px;background:rgba(255,255,255,.07);margin-top:10px;overflow:hidden}.pgbar i{display:block;height:100%;border-radius:9px;background:#A3E635}
-.pglink{margin-top:8px;font-size:13px;font-weight:600;color:#A3E635;text-align:right}
+.pglink{font-size:12.5px;font-weight:600;color:#A3E635;white-space:nowrap}
 .pgnav{display:flex;align-items:center;gap:12px;padding:10px 14px;flex-wrap:wrap}.pgurl{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pgurl b{color:var(--ink)}
 .pgtools{display:flex;align-items:stretch;gap:12px;margin-top:12px;flex-wrap:wrap}
 .pgtabs{display:flex;gap:6px;padding:5px;border-radius:16px;border:1px solid #1F1F1F;background:#0A0A0A;flex:1;min-width:280px}
@@ -420,7 +420,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
 .pgtabs button[aria-pressed=true]{background:#A3E635;color:#0A0A0A}.pgtabs button[aria-pressed=true] small{color:rgba(0,0,0,.6)}
 .pgdev{display:flex;flex-direction:column;gap:3px;padding:6px 12px;border-radius:16px;border:1px solid #1F1F1F;background:#0A0A0A;min-width:170px}.pgdev small{font-size:11.5px;color:var(--faint)}.pgdev .in{height:30px;border:0;background:transparent;padding:0;font-weight:600}
 .pgheat{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:16px;align-items:start}
-.pgphone{padding:14px;display:flex;flex-direction:column;align-items:center}.pgphone>p{max-width:420px;text-align:center}.pgsub{align-self:stretch}.pgsub{display:flex;gap:6px;margin-bottom:12px}.pgsub button{all:unset;cursor:pointer;padding:7px 12px;border-radius:10px;font-size:13px;font-weight:600;color:var(--muted);border:1px solid #1F1F1F}.pgsub button[aria-pressed=true]{background:#161616;color:#fff;border-color:rgba(163,230,53,.45)}
+.pgphone{padding:14px;display:flex;flex-direction:column;align-items:center}.pgview{display:flex;gap:14px;align-items:flex-start;justify-content:center;align-self:stretch}.pgrail{display:flex;flex-direction:column;gap:4px;width:132px;max-height:min(640px,calc(100dvh - 300px));overflow:auto;scrollbar-width:thin;padding-right:2px}.pgr{all:unset;cursor:pointer;display:grid;grid-template-columns:20px 1fr 34px;align-items:center;gap:6px;padding:6px 7px;border-radius:9px;border:1px solid transparent}.pgr:hover{background:#141414}.pgr.on{background:#161616;border-color:rgba(163,230,53,.45)}.pgrn{font-size:11px;font-weight:700;color:var(--muted);text-align:right}.pgrb{height:7px;border-radius:9px;background:#1C1C1C;overflow:hidden}.pgrb i{display:block;height:100%;border-radius:9px}.pgrv{font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}.pgleg{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:11.5px;color:var(--faint)}.pgleg-bar{display:block;width:120px;height:7px;border-radius:9px;background:linear-gradient(90deg,#3B82F6,#22C55E,#FACC15,#F97316,#EF4444)}.pgphone>p{max-width:420px;text-align:center}.pgsub{align-self:stretch}.pgsub{display:flex;gap:6px;margin-bottom:12px}.pgsub button{all:unset;cursor:pointer;padding:7px 12px;border-radius:10px;font-size:13px;font-weight:600;color:var(--muted);border:1px solid #1F1F1F}.pgsub button[aria-pressed=true]{background:#161616;color:#fff;border-color:rgba(163,230,53,.45)}
 .pgscreen{height:min(640px,calc(100dvh - 300px));overflow:auto;border-radius:34px;border:8px solid #1C1C1C;box-shadow:0 0 0 1px #2A2A2A,0 30px 80px -30px rgba(163,230,53,.35);background:#fff;position:relative;overscroll-behavior:contain;scrollbar-width:none}
 .pgscreen.desk{border-radius:14px}.pgscreen::-webkit-scrollbar{display:none}
 .pgcanvas{position:relative}.pgcanvas iframe{position:absolute;inset:0 auto auto 0;border:0;pointer-events:none;background:#fff}.pgcanvas canvas{position:absolute;inset:0;pointer-events:none}
@@ -434,7 +434,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
 .pgret{position:relative}.pgret svg{width:100%;height:240px;display:block}.pgret .ax{fill:var(--faint);font-size:11px}.pgret .pv{fill:#ECFCCB;font-size:11px;font-weight:700}.pgret .hz{cursor:crosshair}.pgret .hz:hover{fill:rgba(255,255,255,.04)}
 .pgtip{position:absolute;width:180px;padding:10px 12px;border-radius:12px;background:#121212;border:1px solid #2A2A2A;box-shadow:0 20px 40px -16px #000;font-size:12.5px;pointer-events:none}.pgtip div{display:flex;justify-content:space-between;margin-top:4px;color:var(--muted)}.pgtip div b{color:var(--ink)}
 .pgbars{display:flex;align-items:flex-end;gap:5px;height:130px;padding-top:6px}.pgbars>div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}.pgbars i{display:block;width:100%;border-radius:5px 5px 2px 2px;min-height:2px}.pgbars small{font-size:10.5px;color:var(--faint)}
-@media (max-width:900px){.pgheat{grid-template-columns:1fr}.pgside{position:static}.pgscreen{margin:0 auto}}
+@media (max-width:900px){.pgheat{grid-template-columns:1fr}.pgside{position:static}.pgscreen{margin:0 auto}.pgrail{display:none}.pgfun{flex-wrap:wrap}.pgfun>i{display:none}.pgstep{flex:1 1 40%}}
 /* ===== Tema Neon: preto + verde-limão ===== */
 body{font-family:"Poppins",system-ui,sans-serif;font-feature-settings:"tnum" 1,"cv11" 1;-webkit-font-smoothing:antialiased;letter-spacing:-.003em}
 h1,h2,h3,.kq .v,.v,.big{letter-spacing:-.02em}
@@ -566,7 +566,7 @@ body{background:#000}
   }
 })();
 </script>
-<script type="text/plain" id="src-tracker">/*! Astra Ads Pixel v2.5 — rastreamento first-party para Meta Ads, sem dependências
+<script type="text/plain" id="src-tracker">/*! Astra Ads Pixel v2.6 — rastreamento first-party para Meta Ads, sem dependências
  *  <script src="https://SEU-DOMINIO/r.js" data-ws="SUA_CHAVE" async><\/script>
  *  Opções no próprio <script>:
  *    data-pixel-id="123..."   pixel desta oferta (o painel entrega o código pronto em "Pixels e CAPI").
@@ -782,11 +782,22 @@ body{background:#000}
   var pv = null;
   function docH() { var b = d.body, e = d.documentElement; return Math.max(b ? b.scrollHeight : 0, e ? e.scrollHeight : 0); }
   function scrollY() { return w.scrollY || w.pageYOffset || (d.documentElement && d.documentElement.scrollTop) || 0; }
+  // O app do Facebook/Instagram e o Chrome pré-carregam páginas sem a pessoa abrir. Só conta quando ela aparece na tela.
+  function hiddenNow() { return d.visibilityState === 'hidden' || d.prerendering === true; }
+  function whenSeen(fn) {
+    if (!hiddenNow()) return fn();
+    var ran = false;
+    function go() { if (ran || hiddenNow()) return; ran = true; d.removeEventListener('visibilitychange', go); d.removeEventListener('prerenderingchange', go); fn(); }
+    d.addEventListener('visibilitychange', go); d.addEventListener('prerenderingchange', go);
+  }
   function pvStart() { pv = { id: uid(), path: location.pathname, vh: w.innerHeight || 700, vw: w.innerWidth || 390, t0: Date.now(), last: Date.now(), maxB: (w.innerHeight || 700), ms: [], clicks: [] }; }
   function pvTick() {
     if (!pv) return;
     var t = Date.now(), dt = Math.min(t - pv.last, 2000); pv.last = t;
     if (d.hidden) return;
+    // Logo que abre, alguns apps ainda não sabem o tamanho da tela: ajusta nos primeiros segundos
+    var ih = w.innerHeight, iw = w.innerWidth;
+    if (t - pv.t0 < 4000 && ih > 200 && (Math.abs(ih - pv.vh) > 80 || Math.abs(iw - pv.vw) > 40)) { pv.vh = ih; pv.vw = iw; if (pv.maxB < ih) pv.maxB = ih; }
     var y = scrollY(), f = Math.min(40, Math.floor((y + pv.vh / 2) / pv.vh));
     pv.ms[f] = (pv.ms[f] || 0) + dt;
     if (y + pv.vh > pv.maxB) pv.maxB = y + pv.vh;
@@ -795,13 +806,14 @@ body{background:#000}
   function pvSend() {
     if (!pv || BOT || w.astraadsConsent === false) return;
     pvTick();
-    var ms = []; for (var i = 0; i < pv.ms.length; i++) ms.push(Math.round(pv.ms[i] || 0));
+    var ms = [], seen = 0; for (var i = 0; i < pv.ms.length; i++) { ms.push(Math.round(pv.ms[i] || 0)); seen += pv.ms[i] || 0; }
+    if (seen < 1000 && !pv.clicks.length) return; // ficou menos de 1 s na tela: não é visita de verdade
     var body = JSON.stringify([{ ws: WS, event: 'PageStats', vid: vid, url: location.href, data: { pv: pv.id, host: location.hostname, path: pv.path, vw: pv.vw, vh: pv.vh,
       dh: docH(), maxB: Math.round(pv.maxB), ms: ms, clicks: pv.clicks, dur: Date.now() - pv.t0, ad: adId(), title: (d.title || '').slice(0, 80) } }]);
     try { if (!(nav.sendBeacon && nav.sendBeacon(API, new Blob([body], { type: 'text/plain' }))) && w.fetch) fetch(API, { method: 'POST', body: body, keepalive: true, mode: 'no-cors' }); } catch (e) {}
   }
   if (!BOT) {
-    pvStart();
+    whenSeen(pvStart);
     setInterval(pvTick, 500);
     w.addEventListener('scroll', function () { if (pv) { var b = scrollY() + pv.vh; if (b > pv.maxB) pv.maxB = b; } }, { passive: true });
     d.addEventListener('click', function (e) {
@@ -863,10 +875,12 @@ body{background:#000}
     if (!checkoutSeen && hasCheckout()) { checkoutSeen = true; track('ViewContent'); } // página de vendas = tem link de checkout
   }
 
-  track('PageView');
-  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
+  whenSeen(function () {
+    track('PageView');
+    if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
+  });
 
-  w.astraads = { v: '2.3', vid: vid, track: track, decorate: decorate, params: params, flush: flush };
+  w.astraads = { v: '2.6', vid: vid, track: track, decorate: decorate, params: params, flush: flush };
 })(window, document, navigator);
 </script>
 <script type="text/plain" id="src-lib">// supabase/functions/_shared/astraads.ts
@@ -2183,7 +2197,10 @@ S.pg=S.pg||{host:null,path:null,tab:'calor',dev:'all',heat:'cliques',fold:0,data
 async function pgLoad(force){const g=S.pg;if(!RF||g.loading)return;if((g.data||g.err)&&!force&&Date.now()-g.t<120e3)return;
   g.loading=true;g.err='';try{g.data=(await RF.loadPages(31))||[];g.t=Date.now()}catch(e){const m=String(e&&e.message||e);g.err=/rf_page_views|relation|schema cache|does not exist/i.test(m)?'As Páginas de venda estão sendo ativadas no servidor. Volte em instantes.':m;g.data=null;g.t=Date.now()}g.loading=false;if(route==='paginas')render(true)}
 const PG_MIN=200;
-function pgRows(b){const g=S.pg;return (g.data||[]).filter(r=>{const x=new Date(r.created_at),i=DAYS-1-Math.round((T0-new Date(x.getFullYear(),x.getMonth(),x.getDate()))/864e5);return i>=b.d0&&i<=b.d1})}
+// Visita de verdade = ficou pelo menos 1 s na tela (o app do Facebook/Instagram pré-carrega páginas que a pessoa nem abriu)
+const pgVis=r=>(r.fold_ms||[]).reduce((t,x)=>t+(+x||0),0);
+const PG_HIDE=/(^|\.)lovableproject\.com$|^id-preview--|^preview--|(^|\.)lovable\.dev$|^localhost$|^127\.|(^|\.)astraads\.online$|(^|\.)webcontainer/i;
+function pgRows(b){const g=S.pg;return (g.data||[]).filter(r=>{if(PG_HIDE.test(r.host||''))return false;if(pgVis(r)<1000&&!(r.clicks||[]).length)return false;const x=new Date(r.created_at),i=DAYS-1-Math.round((T0-new Date(x.getFullYear(),x.getMonth(),x.getDate()))/864e5);return i>=b.d0&&i<=b.d1})}
 function pgBuyers(){const m={};ORDERS.filter(o=>o.status==='aprovada'&&o.vid).forEach(o=>{(m[o.vid]=m[o.vid]||[]).push(o)});return m}
 // uma linha por pessoa: a visita em que ela foi mais longe na página
 function pgPeople(rows){const by={};rows.forEach(r=>{const k=r.vid||r.pv_id;const o=by[k];if(!o||(r.max_b||0)>(o.max_b||0))by[k]={...r,_n:(o?o._n:0)+1};else o._n++});return Object.values(by)}
@@ -2205,11 +2222,16 @@ V.paginas=()=>{const g=S.pg,b=bounds(S.period);
   return `<h1>Páginas de venda</h1><p class="sub">Mapa de calor e conversão por botão de cada página. ${PLABEL[S.period]}.</p>
   ${H.length?H.map(F=>{const pages=Object.entries(F.ps).map(([p,rs])=>({p,rs,st:pgStats(rs,B)})).sort((a,z)=>z.st.people-a.st.people);
     return `<div class="card pgf mt"><div class="pgfh"><span class="pgi">${I('<path d="M3 5h18l-7 8v6l-4-2v-4z"/>',18)}</span><div><div class="pgk">Funil de venda</div><b>${esc(F.h)}</b><div class="fa sm">${pages.length} ${pages.length>1?'páginas':'página'} · ${n0(F.st.people)} pessoas · ${n0(F.st.sales)} ${F.st.sales===1?'venda':'vendas'}</div></div></div>
-      <div class="pgcards">${pages.map((x,i)=>{const bd=pgBadge(x.p,i);return `<button class="pgc" data-act="pgopen" data-h="${esc(F.h)}" data-p="${esc(x.p)}">
-        <div class="pgth"><span class="pill ${bd==='Upsell'||bd==='Downsell'?'p-warn':'p-pos'}">${bd}</span><div class="pgshot">${esc((x.rs.find(r=>r.title)||{}).title||F.h)}</div></div>
-        <div class="pgb"><b>${esc(pgName(x.p))}</b><span class="fa sm">${esc(x.p)}</span>
-          <div class="pgm"><div><small>Pessoas</small><b>${n0(x.st.people)}</b></div><div><small>Vendas</small><b>${n0(x.st.sales)}</b></div><div><small>Conversão</small><b>${pct(x.st.conv)}</b></div></div>
-          <div class="pgbar"><i style="width:${Math.min(100,x.st.people/Math.max(1,pages[0].st.people)*100)}%"></i></div><span class="pglink">Abrir mapa ›</span></div></button>`}).join('')}</div></div>`}).join('')
+      <div class="pgcards">${pages.map((x,i)=>{const bd=pgBadge(x.p,i),pp=x.st.pp,Fm=Math.min(12,Math.max(1,Math.round(median(pp.map(pgFolds)))));
+        const half=div(pp.filter(r=>pgReach(r)>=Math.ceil(Fm/2)).length,pp.length),ck=div(pp.filter(r=>(r.clicks||[]).some(c=>c[3])).length,pp.length);
+        const ra=Array.from({length:Fm},(_,k)=>div(pp.filter(r=>pgReach(r)>k).length,pp.length)),SW=300,SH=44,sx=k=>Fm===1?SW/2:k*SW/(Fm-1),sy=v=>4+(SH-8)*(1-v);
+        const spark=`<svg class="pgspark" viewBox="0 0 ${SW} ${SH}" preserveAspectRatio="none"><path d="M0 ${SH} ${ra.map((v,k)=>`L${sx(k)} ${sy(v)}`).join(' ')} L${SW} ${SH} Z" fill="rgba(163,230,53,.18)"/><path d="${ra.map((v,k)=>`${k?'L':'M'}${sx(k)} ${sy(v)}`).join(' ')}" fill="none" stroke="#A3E635" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+        const step=(l,v,sub)=>`<div class="pgstep"><small>${l}</small><b>${v}</b>${sub?`<span>${sub}</span>`:''}</div>`;
+        return `<button class="pgc" data-act="pgopen" data-h="${esc(F.h)}" data-p="${esc(x.p)}">
+        <div class="pgth"><iframe class="pgthumb" src="https://${esc(F.h)}${esc(x.p)}${x.p.includes('?')?'&':'?'}astraads_preview=1" title="" loading="lazy" tabindex="-1" sandbox="allow-scripts allow-same-origin" scrolling="no"></iframe><span class="pill ${bd==='Upsell'||bd==='Downsell'?'p-warn':'p-pos'}">${bd}</span></div>
+        <div class="pgb"><div class="pgbt"><b>${esc(pgName(x.p))}</b><span class="pglink">Abrir mapa de calor ›</span></div><span class="fa sm pgtt">${esc((x.rs.find(r=>r.title)||{}).title||(F.h+x.p))}</span>
+          <div class="pgfun">${step('Pessoas',n0(x.st.people))}<i>›</i>${step('Leram metade',pct(half))}<i>›</i>${step('Clicaram comprar',pct(ck))}<i>›</i>${step('Compraram',n0(x.st.sales),pct(x.st.conv))}</div>
+          <div class="pgsparkw"><span class="fa sm">Quantos continuam lendo, dobra a dobra</span>${spark}</div></div></button>`}).join('')}</div></div>`}).join('')
   :`<div class="card mt"><div class="empty" style="text-align:left;padding:8px 4px"><b>Ainda não há visitas medidas ${PLABEL[S.period]}.</b><p class="sm mut" style="margin:6px 0 0">O script do Astra Ads (o mesmo que já está no seu site) mede sozinho até onde cada pessoa rola, quanto tempo fica em cada parte e onde clica. As páginas aparecem aqui assim que receberem visitas.</p><a class="btn sm mt" href="#rastreamento">Ver o script</a></div></div>`}`};
 
 function pgDetail(all,B,b){const g=S.pg;const nM=pgPeople(all.filter(r=>r.dev==='m')).length,nD=pgPeople(all.filter(r=>r.dev==='d')).length,nT=nM+nD;
@@ -2248,14 +2270,16 @@ function pgDetail(all,B,b){const g=S.pg;const nM=pgPeople(all.filter(r=>r.dev===
         <div class="pgtip" id="pgtip" hidden></div></div><div class="fa sm" style="text-align:center">Dobras da página (cada dobra = uma tela)</div></div>
     <div class="grid g2 mt" style="gap:14px"><div class="card"><div class="ch"><h2>Saída por dobra</h2><div class="r fa sm">onde as pessoas desistem</div></div>${bars(ex,mx,pct,'#EF4444')}</div>
       <div class="card"><div class="ch"><h2>Vendas por dobra</h2><div class="r fa sm">onde o comprador clicou para comprar</div></div>${bars(salesFold,ms,v=>v+' vendas','#A3E635')}</div></div>
-    <div class="mini mt"><div><div class="l">Tempo na página (mediana)</div><div class="v">${Math.round(median(pp.map(r=>(r.dur_ms||0)/1000)))} s</div></div><div><div class="l">Chegam ao fim</div><div class="v">${pct(reach(F-1))}</div></div><div><div class="l">Visitas no período</div><div class="v">${n0(rows.length)}</div></div><div><div class="l">Compradores que viram a página</div><div class="v">${n0(st.buy.length)}</div></div></div>`}
+    <div class="mini mt"><div><div class="l">Tempo na página (mediana)</div><div class="v">${Math.round(median(pp.map(r=>pgVis(r)/1000)))} s</div></div><div><div class="l">Chegam ao fim</div><div class="v">${pct(reach(F-1))}</div></div><div><div class="l">Visitas no período</div><div class="v">${n0(rows.length)}</div></div><div><div class="l">Compradores que viram a página</div><div class="v">${n0(st.buy.length)}</div></div></div>`}
   // Mapa de calor
   const vw=median(pp.map(r=>r.vw||390))||390,vh=median(pp.map(r=>r.vh||700))||700,PW=g.dev==='d'?640:360,sc=PW/vw,FH=Math.round(vh*sc),TH=Math.min(24000,F*FH);
   return head+`<div class="pgheat mt"><div class="card pgphone"><div class="pgsub"><button data-act="pgheat" data-v="cliques" aria-pressed="${g.heat==='cliques'}">Calor e cliques</button><button data-act="pgheat" data-v="rolagem" aria-pressed="${g.heat==='rolagem'}">Rolagem</button></div>
+      <div class="pgview"><div class="pgrail" aria-label="Dobras">${Array.from({length:F},(_,i)=>{const v=reach(i),t=timeAt(i);return `<button class="pgr ${i===fold?'on':''}" data-act="pgfold" data-i="${i}" data-go="1" title="Dobra ${i+1}: ${pct(v)} chegam · ${N1.format(t)} s"><span class="pgrn">${i+1}</span><span class="pgrb"><i style="width:${Math.max(3,v*100)}%;background:${heatCol(v,1)}"></i></span><span class="pgrv">${Math.round(v*100)}%</span></button>`}).join('')}</div>
       <div class="pgscreen ${g.dev==='d'?'desk':''}" id="pgscreen" style="width:${PW}px"><div class="pgcanvas" style="width:${PW}px;height:${TH}px">
         <iframe src="https://${esc(g.host)}${esc(g.path)}${g.path.includes('?')?'&':'?'}astraads_preview=1" title="Página" loading="lazy" sandbox="allow-scripts allow-same-origin" style="width:${vw}px;height:${Math.round(TH/sc)}px;transform:scale(${sc});transform-origin:0 0" scrolling="no" tabindex="-1"></iframe>
         <canvas id="pgheatc" width="${PW}" height="${TH}" data-sc="${sc}" data-fh="${FH}" data-f="${F}"></canvas>
-        ${Array.from({length:F},(_,i)=>`<button class="pgfold ${i===fold?'on':''}" data-act="pgfold" data-i="${i}" style="top:${i*FH}px;height:${FH}px"><span>Dobra ${i+1}</span></button>`).join('')}</div></div>
+        ${Array.from({length:F},(_,i)=>`<button class="pgfold ${i===fold?'on':''}" data-act="pgfold" data-i="${i}" style="top:${i*FH}px;height:${FH}px"><span>Dobra ${i+1}</span></button>`).join('')}</div></div></div>
+      <div class="pgleg">${g.heat==='rolagem'?'<span>Menos gente</span><i class="pgleg-bar"></i><span>Mais gente</span>':'<span>Poucos cliques</span><i class="pgleg-bar"></i><span>Muitos cliques</span>'}</div>
       <p class="fa sm" style="margin:10px 0 0">Se a página não aparecer no fundo, o site não permite ser exibido dentro de outro; as manchas e as dobras continuam certas.</p></div>
     <div class="card pgside"><h2>Dobra ${fold+1} <span class="fa" style="font-weight:500">de ${F}</span></h2>
       <div class="pgbig">${pct(reach(fold))}</div><div class="fa sm">chegam</div><div class="pgbar mt"><i style="width:${reach(fold)*100}%"></i></div>
@@ -2264,14 +2288,20 @@ function pgDetail(all,B,b){const g=S.pg;const nM=pgPeople(all.filter(r=>r.dev===
       ${btns.length?btns.map(([l,o])=>`<div class="pgbtn"><span class="pgbtnl ${o.ck?'ck':''}">${esc(l)} →</span><b>${o.n}</b><span class="fa sm">${o.n===1?'pessoa':'pessoas'}</span></div><div class="pgbuy"><span><i class="dotg"></i>${o.buy} ${o.buy===1?'comprou':'compraram'}</span><span><i class="dotx"></i>${o.n-o.buy} não ${o.n-o.buy===1?'comprou':'compraram'}</span></div>`).join(''):'<p class="fa sm">Ninguém clicou em botões nesta dobra ainda.</p>'}
       <p class="fa sm mt2">Clique nas dobras da página para ver cada parte.</p></div></div>`}
 V.paginas.after=()=>{pgLoad();const g=S.pg;
+  const scr=$('#pgscreen'),cv=$('#pgheatc');if(scr&&cv){const FH=+cv.dataset.fh;scr.scrollTop=g.goFold!=null?Math.max(0,g.goFold*FH-24):(g.scr||0);g.goFold=null;scr.addEventListener('scroll',()=>{g.scr=scr.scrollTop},{passive:true})}
   const c=$('#pgheatc');if(c){const rows0=pgRows(bounds(S.period)).filter(r=>r.host===g.host&&r.path===g.path&&(g.dev==='all'||r.dev===g.dev));const pp=pgPeople(rows0);
     const ctx=c.getContext('2d'),W=c.width,H=c.height,sc=+c.dataset.sc,FH=+c.dataset.fh,F=+c.dataset.f;
-    if(g.heat==='rolagem'){for(let i=0;i<F;i++){const v=div(pp.filter(r=>pgReach(r)>i).length,pp.length);ctx.fillStyle=heatCol(v,.5);ctx.fillRect(0,i*FH,W,FH);ctx.fillStyle='rgba(0,0,0,.65)';ctx.font='600 13px "Poppins",sans-serif';ctx.fillText(Math.round(v*100)+'% chegam',W-110,i*FH+22)}}
+    const reachAt=i=>div(pp.filter(r=>pgReach(r)>i).length,pp.length);
+    if(g.heat==='rolagem'){ // degradê suave de cima (todo mundo) para baixo (pouca gente) e linhas de 75%, 50% e 25%
+      const gr=ctx.createLinearGradient(0,0,0,H);for(let i=0;i<F;i++){const v=reachAt(i);gr.addColorStop(Math.min(1,(i+.5)/F),heatCol(v,.42))}ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
+      [.75,.5,.25].forEach(th=>{let i=0;while(i<F&&reachAt(i)>=th)i++;if(i>=F)return;const y=i*FH;ctx.setLineDash([6,5]);ctx.strokeStyle='rgba(10,10,10,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();ctx.setLineDash([]);
+        const tx=Math.round(th*100)+'% chegam até aqui';ctx.font='600 12px "Poppins",sans-serif';const tw=ctx.measureText(tx).width+16;ctx.fillStyle='rgba(10,10,10,.88)';ctx.beginPath();ctx.roundRect?ctx.roundRect(W-tw-8,y-12,tw,24,12):ctx.rect(W-tw-8,y-12,tw,24);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(tx,W-tw,y+4)})}
     else{const off=document.createElement('canvas');off.width=W;off.height=H;const o=off.getContext('2d');const R=Math.max(14,W/18);
       pp.forEach(r=>{const s=W/(r.vw||390);(r.clicks||[]).forEach(cl=>{const x=cl[0]*W,y=cl[1]*s;if(y>H)return;const gr=o.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,'rgba(0,0,0,.35)');gr.addColorStop(1,'rgba(0,0,0,0)');o.fillStyle=gr;o.fillRect(x-R,y-R,2*R,2*R)})});
-      // atenção: tempo em cada dobra, bem suave
+      // véu leve para as manchas aparecerem; atenção (tempo) numa faixa fina na lateral
+      ctx.fillStyle='rgba(10,10,10,.16)';ctx.fillRect(0,0,W,H);
       const maxT=Math.max(1,...Array.from({length:F},(_,i)=>pp.reduce((t,r)=>t+((r.fold_ms||[])[i]||0),0)));
-      for(let i=0;i<F;i++){const t=pp.reduce((s,r)=>s+((r.fold_ms||[])[i]||0),0)/maxT;ctx.fillStyle=heatCol(t*.55,.28);ctx.fillRect(0,i*FH,W,FH)}
+      for(let i=0;i<F;i++){const t=pp.reduce((s,r)=>s+((r.fold_ms||[])[i]||0),0)/maxT;ctx.fillStyle=heatCol(t,.9);ctx.fillRect(W-6,i*FH+2,6,FH-4)}
       const img=o.getImageData(0,0,W,H),d=img.data;for(let k=0;k<d.length;k+=4){const a=d[k+3]/255;if(a<.02)continue;const [rr,gg,bb]=heatRGB(Math.min(1,a*1.6));d[k]=rr;d[k+1]=gg;d[k+2]=bb;d[k+3]=Math.min(235,60+a*400)}
       o.putImageData(img,0,0);ctx.drawImage(off,0,0)}}
   const ret=$('#pgret');if(ret){const tip=$('#pgtip');const rows0=pgRows(bounds(S.period)).filter(r=>r.host===g.host&&r.path===g.path&&(g.dev==='all'||r.dev===g.dev));const B=pgBuyers();const st=pgStats(rows0,B),pp=st.pp;
@@ -2943,11 +2973,11 @@ document.addEventListener('click',e=>{
     case 'up':{const p=S.camp.parent;if(p&&p.lvl==='adset'){S.camp.parent=p.camp;S.camp.level='adset'}else{S.camp.parent=null;S.camp.level='camp'}render();break}
     case 'cst':S.camp.status=t.dataset.v;render(true);break;
     case 'clv':S.camp.level=t.dataset.l;S.camp.q='';render(true);break;
-    case 'pgopen':S.pg.host=t.dataset.h;S.pg.path=t.dataset.p;S.pg.fold=0;S.pg.dev='all';render();break;
+    case 'pgopen':S.pg.host=t.dataset.h;S.pg.path=t.dataset.p;S.pg.fold=0;S.pg.dev='all';S.pg.scr=0;render();break;
     case 'pgback':S.pg.path=null;S.pg.host=null;render();break;
     case 'pgtab':S.pg.tab=t.dataset.v;render(true);break;
     case 'pgheat':S.pg.heat=t.dataset.v;render(true);break;
-    case 'pgfold':S.pg.fold=+t.dataset.i;render(true);break;
+    case 'pgfold':S.pg.fold=+t.dataset.i;if(t.dataset.go)S.pg.goFold=+t.dataset.i;render(true);break;
     case 'cfst':S.camp.fst=t.dataset.v;render(true);break;
     case 'csel':{const c=S.camp,k=c.level==='acc'?'acc':c.level==='camp'?'camp':c.level==='adset'?'adset':'ad';const id=t.dataset.id;c.sel[k]=c.sel[k].includes(id)?c.sel[k].filter(x=>x!==id):[...c.sel[k],id];
       if(k==='acc'){c.sel.camp=[];c.sel.adset=[];c.sel.ad=[]}if(k==='camp'){c.sel.adset=[];c.sel.ad=[]}if(k==='adset')c.sel.ad=[];render(true);break}

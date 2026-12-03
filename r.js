@@ -1,4 +1,4 @@
-/*! Astra Ads Pixel v2.5 — rastreamento first-party para Meta Ads, sem dependências
+/*! Astra Ads Pixel v2.6 — rastreamento first-party para Meta Ads, sem dependências
  *  <script src="https://SEU-DOMINIO/r.js" data-ws="SUA_CHAVE" async></script>
  *  Opções no próprio <script>:
  *    data-pixel-id="123..."   pixel desta oferta (o painel entrega o código pronto em "Pixels e CAPI").
@@ -214,11 +214,22 @@
   var pv = null;
   function docH() { var b = d.body, e = d.documentElement; return Math.max(b ? b.scrollHeight : 0, e ? e.scrollHeight : 0); }
   function scrollY() { return w.scrollY || w.pageYOffset || (d.documentElement && d.documentElement.scrollTop) || 0; }
+  // O app do Facebook/Instagram e o Chrome pré-carregam páginas sem a pessoa abrir. Só conta quando ela aparece na tela.
+  function hiddenNow() { return d.visibilityState === 'hidden' || d.prerendering === true; }
+  function whenSeen(fn) {
+    if (!hiddenNow()) return fn();
+    var ran = false;
+    function go() { if (ran || hiddenNow()) return; ran = true; d.removeEventListener('visibilitychange', go); d.removeEventListener('prerenderingchange', go); fn(); }
+    d.addEventListener('visibilitychange', go); d.addEventListener('prerenderingchange', go);
+  }
   function pvStart() { pv = { id: uid(), path: location.pathname, vh: w.innerHeight || 700, vw: w.innerWidth || 390, t0: Date.now(), last: Date.now(), maxB: (w.innerHeight || 700), ms: [], clicks: [] }; }
   function pvTick() {
     if (!pv) return;
     var t = Date.now(), dt = Math.min(t - pv.last, 2000); pv.last = t;
     if (d.hidden) return;
+    // Logo que abre, alguns apps ainda não sabem o tamanho da tela: ajusta nos primeiros segundos
+    var ih = w.innerHeight, iw = w.innerWidth;
+    if (t - pv.t0 < 4000 && ih > 200 && (Math.abs(ih - pv.vh) > 80 || Math.abs(iw - pv.vw) > 40)) { pv.vh = ih; pv.vw = iw; if (pv.maxB < ih) pv.maxB = ih; }
     var y = scrollY(), f = Math.min(40, Math.floor((y + pv.vh / 2) / pv.vh));
     pv.ms[f] = (pv.ms[f] || 0) + dt;
     if (y + pv.vh > pv.maxB) pv.maxB = y + pv.vh;
@@ -227,13 +238,14 @@
   function pvSend() {
     if (!pv || BOT || w.astraadsConsent === false) return;
     pvTick();
-    var ms = []; for (var i = 0; i < pv.ms.length; i++) ms.push(Math.round(pv.ms[i] || 0));
+    var ms = [], seen = 0; for (var i = 0; i < pv.ms.length; i++) { ms.push(Math.round(pv.ms[i] || 0)); seen += pv.ms[i] || 0; }
+    if (seen < 1000 && !pv.clicks.length) return; // ficou menos de 1 s na tela: não é visita de verdade
     var body = JSON.stringify([{ ws: WS, event: 'PageStats', vid: vid, url: location.href, data: { pv: pv.id, host: location.hostname, path: pv.path, vw: pv.vw, vh: pv.vh,
       dh: docH(), maxB: Math.round(pv.maxB), ms: ms, clicks: pv.clicks, dur: Date.now() - pv.t0, ad: adId(), title: (d.title || '').slice(0, 80) } }]);
     try { if (!(nav.sendBeacon && nav.sendBeacon(API, new Blob([body], { type: 'text/plain' }))) && w.fetch) fetch(API, { method: 'POST', body: body, keepalive: true, mode: 'no-cors' }); } catch (e) {}
   }
   if (!BOT) {
-    pvStart();
+    whenSeen(pvStart);
     setInterval(pvTick, 500);
     w.addEventListener('scroll', function () { if (pv) { var b = scrollY() + pv.vh; if (b > pv.maxB) pv.maxB = b; } }, { passive: true });
     d.addEventListener('click', function (e) {
@@ -295,8 +307,10 @@
     if (!checkoutSeen && hasCheckout()) { checkoutSeen = true; track('ViewContent'); } // página de vendas = tem link de checkout
   }
 
-  track('PageView');
-  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
+  whenSeen(function () {
+    track('PageView');
+    if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
+  });
 
-  w.astraads = { v: '2.3', vid: vid, track: track, decorate: decorate, params: params, flush: flush };
+  w.astraads = { v: '2.6', vid: vid, track: track, decorate: decorate, params: params, flush: flush };
 })(window, document, navigator);
