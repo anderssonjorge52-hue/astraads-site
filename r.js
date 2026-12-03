@@ -1,4 +1,4 @@
-/*! Astra Ads Pixel v2.4 — rastreamento first-party para Meta Ads, sem dependências
+/*! Astra Ads Pixel v2.5 — rastreamento first-party para Meta Ads, sem dependências
  *  <script src="https://SEU-DOMINIO/r.js" data-ws="SUA_CHAVE" async></script>
  *  Opções no próprio <script>:
  *    data-pixel-id="123..."   pixel desta oferta (o painel entrega o código pronto em "Pixels e CAPI").
@@ -117,9 +117,15 @@
   // ---------- eventos: navegador + servidor com o mesmo event_id ----------
   var queue = getL('_rs_q') || [];
   function eventId(name) { return name.slice(0, 3).toLowerCase() + '.' + vid.slice(-6) + '.' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  var IC_GAP = 30 * 60e3; // a mesma pessoa indo para o mesmo checkout em até 30 min conta 1 InitiateCheckout só
   function track(name, data) {
     if (BOT || w.astraadsConsent === false) return null;
+    if (name === 'InitiateCheckout') { // clique duplo, voltar e clicar de novo, botão que abre por código e por link
+      var ic = getL('_rs_ic') || {}, to = (data && data.url) || '';
+      if (ic.u === to && Date.now() - ic.t < IC_GAP) return ic.id;
+    }
     var id = eventId(name);
+    if (name === 'InitiateCheckout') setL('_rs_ic', { u: (data && data.url) || '', t: Date.now(), id: id });
     if (w.fbq && (managed || name !== 'PageView')) { // o PageView do Pixel do site já existe; não duplica
       try { w.fbq('track', name, data || {}, { eventID: id }); } catch (e) {}
     } else if (!w.fbq) done.push([name, data || {}, id]);
