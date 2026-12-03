@@ -199,6 +199,12 @@ th .ar{font-size:10px;margin-left:4px;color:var(--v3)}
 .tbx tr.sel td{background:rgba(163,230,53,.13)}.tbx tr.sel td.c0,.tbx tr.sel td.c1{background:#182109}
 .tbx .nm .lnk,.tbx .nm b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
 .ck{width:16px;height:16px;accent-color:#A3E635;cursor:pointer}
+.jrn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px 0 10px;border-radius:999px;background:#0E0E0E;border:1px solid #232323;margin-left:auto;transition:border-color .2s,box-shadow .2s}.jrn:hover{border-color:rgba(163,230,53,.55);box-shadow:0 0 0 4px rgba(163,230,53,.08)}.jrn .jt{color:#FACC15}.jrn .jv{font-size:13px;font-weight:700}.jbar{display:block;width:70px;height:6px;border-radius:9px;background:#1F1F1F;overflow:hidden}.jbar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#65A30D,#A3E635,#D9F99D);box-shadow:0 0 10px rgba(163,230,53,.6)}.jrn .jn{font-size:11.5px;color:var(--muted);font-weight:600}
+.jrn+.seg{margin-left:0}.jmodal{max-width:760px}.jhero{background:radial-gradient(120% 140% at 0% 0%,rgba(163,230,53,.16),transparent 55%),#0E0E0E;border:1px solid #1F1F1F;border-radius:18px;padding:18px 20px}.jtot{font-size:clamp(30px,5vw,42px);font-weight:700;letter-spacing:-.02em;margin-top:2px}.jprog{margin-top:12px}.jpb{height:12px;border-radius:12px;background:#1A1A1A;overflow:hidden}.jpb i{display:block;height:100%;border-radius:12px;background:linear-gradient(90deg,#65A30D,#A3E635,#D9F99D);box-shadow:0 0 18px rgba(163,230,53,.55)}
+.jgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin-top:14px}.jcard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:14px 8px 12px;border-radius:16px;background:#0E0E0E;border:1px solid #1F1F1F}.jcard.got{border-color:rgba(163,230,53,.5);background:radial-gradient(100% 80% at 50% 0%,rgba(163,230,53,.18),#0E0E0E 70%);box-shadow:0 0 24px rgba(163,230,53,.12)}.jcard.cur{border-color:rgba(250,204,21,.45)}.jcard.lock{opacity:.55}
+.jmed{position:relative;width:84px;height:84px}.jic{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}.jcard.got .jic{color:#A3E635;filter:drop-shadow(0 0 8px rgba(163,230,53,.7))}.jcard.cur .jic b{font-size:17px;color:#FACC15}.jm{font-size:16px;font-weight:700}.js{font-size:11.5px;color:var(--muted)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:100}
+@media (max-width:700px){.jrn .jn,.jrn .jv{display:none}.jbar{width:44px}.jrn{margin-left:0;padding:0 10px}}
 .bulk{display:inline-flex;gap:6px;margin-left:6px}.bulk .bdel{color:#F87171;border-color:rgba(239,68,68,.35)}.bulk .bdel:hover{background:rgba(239,68,68,.12)}.bkl{margin:6px 0 0;padding-left:18px;font-size:13.5px;line-height:1.6}.phj{font-style:normal;color:#FCD34D}
 .stc{display:flex;align-items:center;gap:8px}.tdel{all:unset;cursor:pointer;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;color:var(--faint);opacity:.55}.tdel:hover{opacity:1;color:#F87171;background:rgba(239,68,68,.12)}.tam:hover{color:var(--accent,#A3E635);background:rgba(163,230,53,.12)}
 .num.up{color:var(--pos)}
@@ -495,6 +501,7 @@ body{background:#000}
       <div class="crumb" id="crumb">Visão geral</div>
       <span class="demo">Dados de demonstração</span>
       <span class="live"><i class="dot"></i><span>Ao vivo</span></span>
+      <button class="jrn" id="jrnBtn" data-act="jornada" hidden aria-label="Jornada de faturamento"></button>
       <div class="seg" role="group" aria-label="Período" id="period"><button data-p="hoje">Hoje</button><button data-p="ontem">Ontem</button><button data-p="7d">7 dias</button><button data-p="30d">30 dias</button></div>
       <div class="sndw" id="sndWrap"><button class="btn sm sndb" id="sndBtn" data-act="sndpop" aria-label="Som de venda" aria-expanded="false" aria-controls="sndPop"></button><div class="pop" id="sndPop" hidden role="dialog" aria-label="Som de venda"></div></div>
       <span id="metaBtn"></span>
@@ -1773,6 +1780,7 @@ const FB_BMS=[{id:'1029384756201',name:'Escala Digital LTDA',acc:[{id:'act_13849
 const FB_PX=[{id:'1029384756102938',name:'Pixel principal — Método 360',bm:'Escala Digital LTDA'},{id:'2938475610293847',name:'Pixel Mentoria Pro',bm:'Escala Digital LTDA'},{id:'3847561029384756',name:'Pixel Vitta Suplementos',bm:'Agência Norte'}];
 const ACC=Object.fromEntries(FB_BMS.flatMap(b=>b.acc.map(a=>[a.id,{...a,bm:b.name}])));
 if(RF)loadReal();
+if(RF)setTimeout(()=>jrnLoad(),600);
 
 /* ================= cálculo ================= */
 function bounds(p){const L=DAYS-1;return p==='hoje'?{d0:L,d1:L}:p==='ontem'?{d0:L-1,d1:L-1}:p==='7d'?{d0:L-6,d1:L}:{d0:L-29,d1:L}}
@@ -2687,7 +2695,7 @@ async function reportCall(){const ss=(await RF.sb.auth.getSession()).data.sessio
   let r;try{r=await fetch(FN_URL+'/astraads-report',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+ss.access_token,apikey:ASTRA.supabaseKey},body:JSON.stringify({ws:WSK})})}
   catch(e){throw new Error('Sem conexão com o servidor. Confira sua internet e tente de novo.')}
   let j={};try{j=await r.json()}catch(e){}if(!r.ok){const er=new Error(j.error||'Não foi possível concluir agora. Tente de novo.');er.reconnect=!!j.reconnect;throw er}return j}
-async function rfRefresh(){await RF.load();loadReal();render(true)}
+async function rfRefresh(){await RF.load();loadReal();render(true);jrnLoad()}
 const capiOf=o=>RF&&(RF.capi||[]).filter(c=>c.event_id===o.platKey+'.'+o.id);
 function rfCapiPill(o){const ev=capiOf(o);if(!ev.length)return `<span class="pill p-mut">${['aprovada','pendente'].includes(o.status)?(RF.pixels.length?'Não enviado':'Sem pixel'):'Não se aplica'}</span>`;
   const e=ev[0];return e.status==='sent'?`<span class="pill p-pos">${esc(e.event_name)} · enviado</span>`:e.status==='sending'?`<span class="pill p-warn">${esc(e.event_name)} · enviando</span>`:`<span class="pill p-neg">${esc(e.event_name)} · falhou</span>`}
@@ -2742,6 +2750,7 @@ function rfAct(a,t){
     case 'cbulk':bulkModal(t.dataset.to);return true;
     case 'pushoff':pushOff();return true;
     case 'somhow':openOv(somHow(),true);return true;
+    case 'jornada':openOv(jrnModal(),true);jrnLoad();return true;
     case 'pushtest':t.disabled=true;metaCall('push_test').then(j=>toast(j.sent?'Notificação de teste enviada':'Não chegou',j.sent?'Deve aparecer em alguns segundos.':'Desative e ative de novo neste aparelho.',j.sent?icon.check:icon.warn)).catch(e=>toast('Não foi possível enviar',esc(e.message),icon.warn)).finally(()=>{t.disabled=false});return true;
     case 'pwainstall':if(PUSH.ip){PUSH.ip.prompt();PUSH.ip.userChoice.finally(()=>{PUSH.ip=null;pushPaint()})}return true;
     case 'pushban':store.set('pushBanOff',true);pushPaint();return true;
@@ -2924,9 +2933,43 @@ function rfStart(){
     await RF.load();loadReal();seen=new Set(ORDERS.map(o=>o.platKey+'.'+o.id+'.'+o.status));
     const busy=ov.classList.contains('open')||(document.activeElement&&document.activeElement.matches('input,select,textarea'));if(!busy)render(true);
     fresh.forEach(r=>{const o=ORDERS.find(x=>x.platKey===r.platform&&x.id===r.order_id);if(!o)return;
-      if(o.status==='aprovada'){playSound(S.sound.kind);toast(`Venda aprovada · <b class="num">${brl(o.val)}</b>`,esc(PROD[o.prod].name)+(o.ad?' · '+esc(o.ad.camp.name.slice(0,40)):''),icon.bag)}
+      if(o.status==='aprovada'){playSound(S.sound.kind);jrnLoad();toast(`Venda aprovada · <b class="num">${brl(o.val)}</b>`,esc(PROD[o.prod].name)+(o.ad?' · '+esc(o.ad.camp.name.slice(0,40)):''),icon.bag)}
       else if(o.status==='pendente'){if(S.sound.pix)playSound(S.sound.kind);toast(`Pix gerado · <b class="num">${brl(o.val)}</b>`,esc(PROD[o.prod].name)+' · aguardando pagamento',icon.pix)}
       if(route!=='vendas'){S.fresh++;const c=$('#newCount');c.textContent=S.fresh;c.hidden=false}})}catch(e){}}}
+
+/* ================= jornada de faturamento (metas de 10 mil a 1 milhão) ================= */
+const JRN=[10e3,50e3,100e3,500e3,1e6],JRN_BONUS=[5e6,10e6];
+const brlK=v=>v>=1e6?'R$ '+N1.format(v/1e6).replace(/,0$/,'')+' mi':v>=1e3?'R$ '+N1.format(v/1e3).replace(/,0$/,'')+' mil':brl0(v);
+const jrnName=m=>m>=2e6?(m/1e6)+' milhões':m>=1e6?'1 milhão':(m/1e3)+' mil';
+let jrnBusy=0;
+async function jrnLoad(){if(!RF||!WSK||Date.now()-jrnBusy<4000)return;jrnBusy=Date.now();
+  try{const {data,error}=await RF.sb.rpc('rf_revenue_journey',{p_ws:WSK});if(error||!data)return;S.jrn={total:+data.total||0,first:data.first,at:data.reached||{}};jrnPaint();jrnCheer()}catch(e){}}
+function jrnList(){const t=(S.jrn||{}).total||0;return t>=1e6?JRN.concat(JRN_BONUS):JRN}
+function jrnNext(){const t=(S.jrn||{}).total||0,L=jrnList();return L.find(m=>t<m)||null}
+function jrnPaint(){const b=$('#jrnBtn');if(!b||!S.jrn)return;const t=S.jrn.total,nx=jrnNext(),L=jrnList(),prev=[0,...L].filter(m=>m<=t).pop()||0;
+  const p=nx?Math.max(0,Math.min(1,(t-prev)/(nx-prev))):1;b.hidden=false;b.title=nx?`Faltam ${brl(nx-t)} para ${jrnName(nx)}`:'Todas as metas batidas';
+  b.innerHTML=`<svg class="jt" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span class="jv num">${brlK(t)}</span><span class="jbar"><i style="width:${(p*100).toFixed(1)}%"></i></span><span class="jn">${nx?jrnName(nx):'🏆'}</span>`}
+function jrnCheer(){const t=S.jrn.total,k='jrnLvl.'+WSK,lv=jrnList().filter(m=>t>=m).length;let old=null;try{old=localStorage.getItem(k)}catch(e){}
+  try{localStorage.setItem(k,lv)}catch(e){}if(old===null||lv<=+old)return;const m=jrnList()[lv-1];
+  confetti();toast(`🏆 Meta batida: <b>${jrnName(m)}</b>`,'Você passou de '+brl0(m)+' de faturamento. Bora para a próxima!',icon.check)}
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=document.createElement('canvas');c.className='confetti';document.body.appendChild(c);const x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight;
+  const cols=['#A3E635','#BEF264','#FACC15','#FFFFFF','#22C55E'],P=Array.from({length:160},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*6+3,c:cols[Math.random()*5|0],a:Math.random()*6,s:(Math.random()-.5)*.3}));let n=0;
+  (function f(){x.clearRect(0,0,W,H);P.forEach(p=>{p.vy+=.32;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.s;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r,-p.r/2,p.r*2,p.r);x.restore()});if(++n<170)requestAnimationFrame(f);else c.remove()})()}
+function jrnModal(){const J=S.jrn||{total:0,at:{}},t=J.total,nx=jrnNext(),L=jrnList(),prev=[0,...L].filter(m=>m<=t).pop()||0,p=nx?Math.max(0,Math.min(1,(t-prev)/(nx-prev))):1;
+  // ritmo dos últimos 30 dias (vendas aprovadas carregadas no painel)
+  const since=Date.now()-30*864e5,r30=ORDERS.filter(o=>o.real&&o.status==='aprovada'&&+o.ts>=since).reduce((s,o)=>s+o.val,0),perDay=r30/30;
+  const eta=nx&&perDay>0?Math.ceil((nx-t)/perDay):null;
+  const fdate=d=>d?new Date(d).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'}).replace('.',''):'';
+  const card=(m,i)=>{const got=t>=m,cur=m===nx,pp=cur?p:got?1:0,R=34,C=2*Math.PI*R;
+    return `<div class="jcard ${got?'got':cur?'cur':'lock'}"><div class="jmed"><svg viewBox="0 0 84 84" width="84" height="84"><circle cx="42" cy="42" r="${R}" fill="none" stroke="#1F1F1F" stroke-width="6"/>${pp>0?`<circle cx="42" cy="42" r="${R}" fill="none" stroke="${got?'#A3E635':'#FACC15'}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C*pp).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 42 42)"/>`:''}</svg>
+      <span class="jic">${got?'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>':cur?`<b class="num">${Math.floor(pp*100)}%</b>`:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'}</span></div>
+      <b class="jm">${jrnName(m)}</b><span class="js">${got?'Batida em '+fdate(J.at[String(m)]):cur?'Faltam '+brl0(m-t):'Bloqueada'}</span></div>`};
+  return `<div class="modal jmodal" role="dialog" aria-modal="true" aria-label="Jornada de faturamento"><div class="dh" style="border-radius:24px 24px 0 0"><div><h2>Jornada de faturamento</h2><p class="mut sm" style="margin-top:2px">Tudo que já foi aprovado desde a primeira venda${J.first?' ('+fdate(J.first)+')':''}</p></div><button class="x" data-act="close" aria-label="Fechar">${icon.x}</button></div><div class="db">
+    <div class="jhero"><span class="mut sm">Faturamento total</span><div class="jtot num">${brl(t)}</div>
+      ${nx?`<div class="jprog"><div class="jpb"><i style="width:${(p*100).toFixed(1)}%"></i></div><div class="row" style="justify-content:space-between;margin-top:6px"><span class="sm">Próxima meta: <b>${jrnName(nx)}</b></span><span class="sm num">${(p*100).toFixed(1).replace('.',',')}%</span></div>
+      <p class="sm mut" style="margin-top:6px">Faltam <b class="num" style="color:var(--text)">${brl(nx-t)}</b>${eta?` · no ritmo dos últimos 30 dias (${brl0(perDay)}/dia), você bate em <b style="color:#A3E635">${eta<=1?'1 dia':eta>999?'muito tempo':eta+' dias'}</b>`:''}</p></div>`:`<p class="sm" style="margin-top:8px;color:#A3E635"><b>Todas as metas batidas. Lenda!</b></p>`}</div>
+    <div class="jgrid">${L.map(card).join('')}</div>
+    <p class="hint" style="margin-top:12px">Conta o valor das vendas aprovadas (reembolsos e chargebacks saem da conta).</p></div></div>`}
 
 /* ================= roteamento e eventos ================= */
 const TITLES={painel:'Visão geral',campanhas:'Campanhas',vendas:'Vendas',ofertas:'Ofertas e lucro',paginas:'Páginas de venda',meta:'Contas do Facebook',rastreamento:'Script e UTMs',pixels:'Pixels e CAPI',integracoes:'Integrações',seguranca:'Segurança e dados',taxas:'Taxas e custos'};
