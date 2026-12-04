@@ -1757,11 +1757,18 @@ const S={period:store.get('period','7d'),
   fb:null,anim:true};
 
 /* ================= dados de demonstração ================= */
-const DAYS=60,NOW=new Date(),T0=new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate());
+const DAYS=60;let NOW=new Date();const T0=new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate());
 const dayDate=i=>{const d=new Date(T0);d.setDate(d.getDate()-(DAYS-1-i));return d};
 const HW=Array.from({length:24},(_,h)=>0.35+Math.max(0,Math.sin((h-6)/24*Math.PI*1.25))*1.1+(h>=19&&h<=22?.45:0));
 const HWS=HW.reduce((a,b)=>a+b,0);
-const FRAC=RF?(NOW.getHours()+NOW.getMinutes()/60)/24:(()=>{const h=NOW.getHours()+NOW.getMinutes()/60;let s=0;for(let i=0;i<24;i++)s+=HW[i]*Math.max(0,Math.min(1,h-i));return s/HWS})();
+const fracNow=()=>RF?(NOW.getHours()+NOW.getMinutes()/60)/24:(()=>{const h=NOW.getHours()+NOW.getMinutes()/60;let s=0;for(let i=0;i<24;i++)s+=HW[i]*Math.max(0,Math.min(1,h-i));return s/HWS})();
+let FRAC=fracNow();
+// Virada do dia com o painel aberto: "Hoje" passa a ser o dia novo (gasto, vendas e orçamento zerados) e o "mesmo horário" anda com o relógio
+function clockTick(){NOW=new Date();FRAC=fracNow();
+  if(NOW.getFullYear()===T0.getFullYear()&&NOW.getMonth()===T0.getMonth()&&NOW.getDate()===T0.getDate())return;
+  const ov=document.getElementById('ov'),busy=(ov&&ov.classList.contains('open'))||(document.activeElement&&document.activeElement.matches&&document.activeElement.matches('input,select,textarea'));
+  if(document.hidden||!busy){try{sessionStorage.setItem('astra_newday','1')}catch(e){}location.reload()}}
+setInterval(clockTick,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)clockTick()});window.addEventListener('focus',clockTick);
 const PRODUCTS=[{id:'p1',name:'Método Escala 360',price:297,plat:'Kiwify'},{id:'p2',name:'Mentoria Tráfego Pro',price:997,plat:'Hotmart'},{id:'p3',name:'Planner Lucro Diário',price:47,plat:'Kiwify'},{id:'p4',name:'Kit Criativos que Vendem',price:97,plat:'Perfect Pay'}];
 const PROD=Object.fromEntries(PRODUCTS.map(p=>[p.id,p]));
 const CDEF=[['[ESCALA] Método 360 · ABO · Público frio','p1',900,2.5],['[TESTE] Método 360 · Criativos novos','p1',300,1.45],['[RMKT] Método 360 · Visitantes 7 dias','p1',150,4.1],['[ESCALA] Mentoria Pro · CBO · Lookalike 2%','p2',1200,2.05],['[VSL] Mentoria Pro · Interesses','p2',420,.82],['[ESCALA] Planner · Advantage+','p3',260,1.9],['[TESTE] Kit Criativos · Broad','p4',220,1.25],['[ANTIGA] Planner · Interesses','p3',110,.6,true]];
@@ -2965,6 +2972,7 @@ function rfStart(){
   try{RF.sb.channel('live-'+WSK).on('postgres_changes',{event:'INSERT',schema:'public',table:'rf_live',filter:'workspace_key=eq.'+WSK},()=>checkNew()).subscribe()}catch(e){}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNew()});
   setInterval(()=>checkNew(),20000); // continua conferindo com a aba em segundo plano
+  try{if(sessionStorage.getItem('astra_newday')){sessionStorage.removeItem('astra_newday');setTimeout(()=>toast('Começou um novo dia','O painel de hoje foi zerado: gasto, vendas e lucro contam do zero',icon.check),900)}}catch(e){}
   // Notificação push chegou (o servidor avisa até com a conexão da aba dormindo): toca o som na hora
   const PUSHED=new Set();
   try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type!=='astra-push'||!d.tag)return;
