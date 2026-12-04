@@ -1243,10 +1243,12 @@ const FUN = [
 const brDay = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
 async function profitToday(ws: string, extra = 0) {
   const day = brDay(), start = new Date(day + 'T00:00:00-03:00').toISOString();
-  const [{ data: ords }, { data: accs }] = await Promise.all([
+  const [{ data: ords }, { data: accs }, { data: wsr }] = await Promise.all([
     db.from('rf_orders').select('value').eq('workspace_key', ws).eq('status', 'approved').gte('created_at', start).limit(5000),
     db.from('rf_meta_accounts').select('ad_account_id, token_enc').eq('workspace_key', ws).eq('sync', true).limit(25),
+    db.from('rf_workspaces').select('ad_tax').eq('key', ws).maybeSingle(),
   ]);
+  const taxK = 1 + Number((wsr as any)?.ad_tax ?? 12.5) / 100; // imposto da Meta sobre o gasto (12,5% no Brasil)
   const ids = (accs ?? []).map((a: any) => a.ad_account_id); // só contas ligadas contam no gasto
   const { data: sp } = ids.length ? await db.from('rf_ad_spend').select('spend').eq('workspace_key', ws).eq('date', day).in('ad_account_id', ids) : { data: [] as any[] };
   const rev = (ords ?? []).reduce((t: number, o: any) => t + Number(o.value || 0), 0) + extra;
@@ -1266,7 +1268,7 @@ async function profitToday(ws: string, extra = 0) {
   // A notificação não espera a Meta: se ela demorar mais de 0,7 s, vale o gasto já sincronizado
   const fast = await Promise.race([liveJob.then(() => true), new Promise((r) => setTimeout(() => r(false), 700))]);
   if (fast) spend = Math.max(spend, live);
-  return rev - spend;
+  return rev - spend * taxK;
 }
 
 async function notify(ws: string, platform: string, order: any, wasApproved = false) {
@@ -2727,7 +2729,11 @@ async function reportCall(){const ss=(await RF.sb.auth.getSession()).data.sessio
   let r;try{r=await fetch(FN_URL+'/astraads-report',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+ss.access_token,apikey:ASTRA.supabaseKey},body:JSON.stringify({ws:WSK})})}
   catch(e){throw new Error('Sem conexão com o servidor. Confira sua internet e tente de novo.')}
   let j={};try{j=await r.json()}catch(e){}if(!r.ok){const er=new Error(j.error||'Não foi possível concluir agora. Tente de novo.');er.reconnect=!!j.reconnect;throw er}return j}
-async function rfRefresh(){await RF.load();loadReal();render(true);jrnLoad()}
+async function rfRefresh(){await RF.load();RF.okAt=Date.now();loadReal();render(true);jrnLoad()}
+// Celular volta do segundo plano: o login pode ter vencido enquanto o app dormia; renova antes e tenta de novo se falhar
+async function rfRefreshSafe(){for(const w of [0,2000,6000]){if(w)await new Promise(r=>setTimeout(r,w));
+  try{const {data}=await RF.sb.auth.getSession();const exp=data&&data.session&&data.session.expires_at;if(exp&&exp*1000-Date.now()<120e3)await RF.sb.auth.refreshSession();await rfRefresh();return true}catch(e){}}
+  toast('Não consegui atualizar os dados','Confira a internet; o painel tenta de novo sozinho',icon.x);return false}
 const capiOf=o=>RF&&(RF.capi||[]).filter(c=>c.event_id===o.platKey+'.'+o.id);
 function rfCapiPill(o){const ev=capiOf(o);if(!ev.length)return `<span class="pill p-mut">${['aprovada','pendente'].includes(o.status)?(RF.pixels.length?'Não enviado':'Sem pixel'):'Não se aplica'}</span>`;
   const e=ev[0];return e.status==='sent'?`<span class="pill p-pos">${esc(e.event_name)} · enviado</span>`:e.status==='sending'?`<span class="pill p-warn">${esc(e.event_name)} · enviando</span>`:`<span class="pill p-neg">${esc(e.event_name)} · falhou</span>`}
@@ -2967,10 +2973,12 @@ function rfStart(){
   window.autoSync=(minAge)=>{if(!metaOn()||S.syncing||qp.get('code'))return;if(Date.now()-lastSync()<minAge)return;
     S.syncing=Date.now();render(true);metaCall('sync').then(()=>rfRefresh()).catch(()=>{}).finally(()=>{S.syncing=0;render(true)})};
   autoSync(20e3);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){autoSync(60e3);if(!S.syncing)rfRefresh().catch(()=>{})}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){autoSync(60e3);if(!S.syncing)rfRefreshSafe()}});
+  window.addEventListener('pageshow',e=>{if(e.persisted)rfRefreshSafe()});
+  setInterval(()=>{if(!document.hidden&&!S.syncing&&Date.now()-(RF.okAt||0)>4*6e4)rfRefreshSafe()},6e4); // garantia: dados nunca ficam mais de ~5 min parados
   setInterval(()=>{if(!document.hidden)autoSync(3*6e4)},30e3);
   // vendas novas: confere a cada 20 segundos e toca o som
-  let seen=new Set(ORDERS.map(o=>o.platKey+'.'+o.id+'.'+o.status)),busyChk=false,again=false;
+  let seen=new Set(ORDERS.map(o=>o.platKey+'.'+o.id+'.'+o.status)),busyChk=false,again=false,chkOk=Date.now();RF.okAt=RF.okAt||Date.now();
   async function checkNew(){if(busyChk){again=true;return}busyChk=true;try{await checkNew1()}finally{busyChk=false;if(again){again=false;checkNew()}}}
   // Aviso instantâneo: o servidor avisa no momento em que a venda chega (Realtime); a conferência a cada 20 s fica de reserva
   try{RF.sb.channel('live-'+WSK).on('postgres_changes',{event:'INSERT',schema:'public',table:'rf_live',filter:'workspace_key=eq.'+WSK},()=>checkNew()).subscribe()}catch(e){}
@@ -2982,11 +2990,14 @@ function rfStart(){
   try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type!=='astra-push'||!d.tag)return;
     const pix=d.kind==='pix',key=d.tag+'.'+(pix?'pendente':'aprovada');if(PUSHED.has(key))return;PUSHED.add(key);
     if(!pix||S.sound.pix)playSound(S.sound.kind);checkNew()})}catch(e){}
-  async function checkNew1(){try{const since=new Date(Date.now()-10*6e4).toISOString();
-    const {data,error}=await RF.sb.from('rf_orders').select('platform,order_id,status').eq('workspace_key',WSK).gte('updated_at',since).limit(50);if(error||!data)return;
+  async function checkNew1(){try{const t0=Date.now(),since=new Date(Math.min(chkOk,RF.okAt||chkOk)-3*6e4).toISOString();
+    const {data,error}=await RF.sb.from('rf_orders').select('platform,order_id,status').eq('workspace_key',WSK).gte('updated_at',since).order('updated_at',{ascending:false}).limit(500);if(error||!data)return;chkOk=t0;
     const fresh=data.filter(r=>!seen.has(r.platform+'.'+r.order_id+'.'+({approved:'aprovada',pending:'pendente',refused:'recusada',expired:'expirada',refunded:'reembolsada',chargeback:'chargeback'}[r.status]||r.status)));if(!fresh.length)return;
-    await RF.load();loadReal();seen=new Set(ORDERS.map(o=>o.platKey+'.'+o.id+'.'+o.status));
+    await RF.load();RF.okAt=Date.now();loadReal();seen=new Set(ORDERS.map(o=>o.platKey+'.'+o.id+'.'+o.status));
     const busy=ov.classList.contains('open')||(document.activeElement&&document.activeElement.matches('input,select,textarea'));if(!busy)render(true);
+    if(fresh.length>3){const ap=fresh.map(r=>ORDERS.find(x=>x.platKey===r.platform&&x.id===r.order_id)).filter(o=>o&&o.status==='aprovada');fresh.forEach(r=>PUSHED.add(r.platform+'.'+r.order_id+'.'+(r.status==='approved'?'aprovada':'pendente')));
+      if(ap.length){playSound(S.sound.kind);jrnLoad();toast(`${ap.length} vendas novas · <b class="num">${brl(ap.reduce((t,o)=>t+o.val,0))}</b>`,'Chegaram enquanto o painel estava fechado ou em segundo plano',icon.bag)}
+      if(route!=='vendas'){S.fresh+=ap.length;['#newCount','#newCount2'].forEach(q=>{const c=$(q);if(c){c.textContent=S.fresh;c.hidden=!S.fresh}})}return}
     fresh.forEach(r=>{const o=ORDERS.find(x=>x.platKey===r.platform&&x.id===r.order_id);if(!o)return;
       const k=r.platform+'.'+r.order_id+'.'+o.status,dup=PUSHED.has(k);PUSHED.add(k);
       if(o.status==='aprovada'){if(!dup)playSound(S.sound.kind);jrnLoad();toast(`Venda aprovada · <b class="num">${brl(o.val)}</b>`,esc(PROD[o.prod].name)+(o.ad?' · '+esc(o.ad.camp.name.slice(0,40)):''),icon.bag)}
