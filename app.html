@@ -114,6 +114,7 @@ h3{font:600 15px/1.35 var(--disp);margin:0}
 .ring{position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--a),transparent 0 55%,rgba(221,214,254,.9) 72%,#D4D4D4 82%,transparent 94%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:spin 5s linear infinite;pointer-events:none}
 @keyframes spin{to{--a:360deg}}
 .up{color:var(--pos)}.dn{color:var(--neg)}
+.taxtag{display:inline-block;margin-left:8px;vertical-align:middle;font-size:11.5px;font-weight:500;letter-spacing:0;color:var(--muted);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
 .seg2{display:inline-flex;padding:4px;gap:4px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}.seg2 button{border:0;background:none;color:var(--muted);font:inherit;font-size:13.5px;font-weight:600;padding:7px 14px;border-radius:9px;cursor:pointer}.seg2 button[aria-pressed=true]{background:#A3E635;color:#0A0A0A}
 .pchip{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);font:inherit;font-size:13px;font-weight:500;cursor:pointer}.pchip svg{width:14px;height:14px}.pchip[aria-pressed=true]{border-color:rgba(163,230,53,.45);background:rgba(163,230,53,.12);color:#fff}.pchip[aria-pressed=true] svg{color:#A3E635}
 .npv{display:flex;gap:10px;align-items:flex-start;max-width:380px;padding:11px 12px;border-radius:18px;background:rgba(40,40,40,.78);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 30px rgba(0,0,0,.35)}.npv img{width:36px;height:36px;border-radius:9px;flex:none}.npv>div{min-width:0;flex:1}.npt{display:flex;justify-content:space-between;font-size:12px;color:#a3a3a3}.npt b{font-weight:600;color:#d4d4d4}.npti{display:block;font-size:14px;line-height:1.3;color:#fff;margin-top:1px}.npb{font-size:13.5px;line-height:1.35;color:#e5e5e5}
@@ -550,11 +551,11 @@ body{background:#000}
     if (b.error) throw b.error;
     var ws = b.data;
     var res = await Promise.all([
-      sb.from('rf_workspaces').select('name').eq('key', ws).maybeSingle(),
+      sb.from('rf_workspaces').select('name,ad_tax').eq('key', ws).maybeSingle(),
       sb.from('rf_integrations').select('platform,token,has_secret').eq('workspace_key', ws),
       sb.from('rf_events').select('id', { count: 'exact', head: true }).eq('workspace_key', ws)
     ]);
-    window.RF = { sb: sb, user: sess.user, ws: ws, wsName: (res[0].data && res[0].data.name) || 'Minha empresa', ints: res[1].data || [], events: res[2].count || 0 };
+    window.RF = { sb: sb, user: sess.user, ws: ws, wsName: (res[0].data && res[0].data.name) || 'Minha empresa', adTax: res[0].data && res[0].data.ad_tax != null ? +res[0].data.ad_tax : 12.5, ints: res[1].data || [], events: res[2].count || 0 };
     // Dados reais da empresa (sem nenhum número de exemplo). Pagina de 1000 em 1000.
     var all = async function (q, max) {
       var out = [];
@@ -1744,7 +1745,7 @@ const strip=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const SP=RF?'astra_'+RF.ws+'_':'rastro2_';
 const store={get(k,d){try{const v=localStorage.getItem(SP+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(SP+k,JSON.stringify(v))}catch(e){}}};
 const PLATS={Kiwify:{pre:'KW'},Hotmart:{pre:'HP'},'Perfect Pay':{pre:'PPA'}};
-const S={period:store.get('period','7d'),
+const S={period:store.get('period','7d'),adTax:store.get('adTax',null),
   fees:store.get('fees',RF?{Kiwify:{pct:0,fix:0},Hotmart:{pct:0,fix:0},Webhook:{pct:0,fix:0}}:{Kiwify:{pct:8.99,fix:2.49},Hotmart:{pct:9.9,fix:1},'Perfect Pay':{pct:6.99,fix:2.5}}),
   tax:store.get('tax',RF?0:6),cop:store.get('cop',RF?{}:{p1:0,p2:20,p3:0,p4:0}),
   manual:store.get('manual',RF?[]:[{id:1,desc:'Google Ads · Pesquisa marca',val:640,prod:'p2',days:7},{id:2,desc:'Editor de criativos (mensal)',val:1800,prod:'',days:30}]),
@@ -1757,6 +1758,8 @@ const S={period:store.get('period','7d'),
   fb:null,anim:true};
 
 /* ================= dados de demonstração ================= */
+function adTax(){return RF&&RF.adTax!=null?+RF.adTax:(S.adTax!=null?S.adTax:12.5)} // imposto da Meta sobre os anúncios
+function adK(){return 1+adTax()/100}
 const DAYS=60;let NOW=new Date();const T0=new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate());
 const dayDate=i=>{const d=new Date(T0);d.setDate(d.getDate()-(DAYS-1-i));return d};
 const HW=Array.from({length:24},(_,h)=>0.35+Math.max(0,Math.sin((h-6)/24*Math.PI*1.25))*1.1+(h>=19&&h<=22?.45:0));
@@ -2049,7 +2052,7 @@ function rfPainel(){const d=S.dash=S.dash||{acc:'all',plat:'all',prod:'all'};con
   </div>
   <div class="dgrid mt">
     <div class="dcol">${K('Faturamento líquido',`<span ${cu(s.net,'brl')}>${brl(s.net)}</span>`,`${dfmt(delta(s.net,p.net))} ${cmp}`,' big','var(--c-rev)')}${K('Faturamento bruto',`<span ${cu(s.gross,'brl')}>${brl(s.gross)}</span>`,`${n0(s.n)} ${s.n===1?'venda aprovada':'vendas aprovadas'}`,'','var(--c-rev)')}</div>
-    <div class="dcol">${K('Gastos com anúncios',`<span ${cu(s.spend,'brl')}>${brl(s.spend)}</span>`,`${dfmt(delta(s.spend,p.spend),null)} ${cmp}`,'','var(--c-sp)')}${K('Vendas pendentes',brl(s.pendVal),`${n0(s.pend.length)} Pix/boleto aguardando`,'','var(--c-pend)')}${K('Vendas reembolsadas',brl(s.refVal),`${n0(s.ref.length)} ${s.ref.length===1?'reembolso':'reembolsos'}`,'','var(--c-ref)')}</div>
+    <div class="dcol">${K('Gastos com anúncios',`<span ${cu(s.spend,'brl')}>${brl(s.spend)}</span>${RF&&adTax()>0?`<span class="taxtag">com ${N1.format(adTax())}% de imposto</span>`:''}`,`${dfmt(delta(s.spend,p.spend),null)} ${cmp}`,'','var(--c-sp)')}${K('Vendas pendentes',brl(s.pendVal),`${n0(s.pend.length)} Pix/boleto aguardando`,'','var(--c-pend)')}${K('Vendas reembolsadas',brl(s.refVal),`${n0(s.ref.length)} ${s.ref.length===1?'reembolso':'reembolsos'}`,'','var(--c-ref)')}</div>
     <div class="dcol">${K('ROAS',`<span style="color:${s.spend?(s.roas>=1?'var(--pos)':'var(--neg)'):'var(--ink)'}">${s.spend?x2(s.roas):'—'}</span>`,'faturamento ÷ gasto','','var(--c-roas)')}${K('ROI',`<span style="color:${col(s.roi)}">${s.spend?pct(s.roi):'—'}</span>`,'lucro ÷ gasto','','var(--c-roi)')}${K('Margem',`<span style="color:${col(s.margin)}">${s.gross?pct(s.margin):'—'}</span>`,'lucro ÷ faturamento','','var(--c-mg)')}</div>
     <div class="dcol">${K('Lucro',`<span style="color:${col(s.profit)}" ${cu(s.profit,'brl')}>${brl(s.profit)}</span>`,`${dfmt(delta(s.profit,p.profit))} ${cmp}`,' big hero2','var(--c-pf)')}${K('Taxas das plataformas',brl(s.fees),'','','#94A3B8')}${K(`Impostos (${N1.format(S.tax)}%)`,brl(s.tax))}</div>
   </div>
@@ -2087,7 +2090,7 @@ const RCOLS=[['status','Status',0],['budget','Orçamento',1],['sales','Vendas',1
 const RTIP={budget:'Orçamento diário (ABO: soma dos conjuntos ativos)',cpa:'Custo por venda',roi:'Lucro ÷ gasto',cic:'Custo por início de checkout',ic:'Inícios de checkout',ctr:'Cliques ÷ impressões',cpm:'Custo por mil impressões',margin:'Lucro ÷ faturamento',roas:'Faturamento ÷ gasto',
   pendval:'Valor dos Pix gerados e ainda não pagos',appr:'Vendas pagas ÷ (pagas + pendentes)',cpo:'Gasto ÷ (vendas + Pix gerados)',connect:'Visualizações da página ÷ cliques',ckr:'Inícios de checkout ÷ visualizações da página',conv:'Vendas ÷ inícios de checkout',pconv:'Vendas ÷ visualizações da página'};
 const RCOLS_DEF=['status','budget','sales','cpa','spend','rev','profit','roas','margin','roi','ic','cic','cpc','ctr','cpm','impr','clk'];
-function campAccs(){const b=bounds(30),sp={};(RF.spend||[]).forEach(r=>{sp[r.ad_account_id]=(sp[r.ad_account_id]||0)+(+r.spend||0)});
+function campAccs(){const b=bounds(30),sp={};(RF.spend||[]).forEach(r=>{sp[r.ad_account_id]=(sp[r.ad_account_id]||0)+(+r.spend||0)*adK()});
   return (RF.meta||[]).filter(a=>a.sync!==false).map(a=>({id:a.ad_account_id,name:a.name||a.ad_account_id,sp:sp[a.ad_account_id]||0})).sort((x,y)=>y.sp-x.sp)}
 function crumbs(c,info){const p=c.parent;const lvN={camp:'campanhas',adset:'conjuntos',ad:'anúncios'};const inf=info?`<span class="fa" style="margin-left:auto">${esc(info)}</span>${metaOn()?'<button class="btn sm" data-act="fbsync" style="height:30px;padding:0 10px;margin-left:8px">Atualizar</button>':''}`:'';
   if(!p)return `<div class="crumbs"><b>Todas as ${lvN[c.level]}</b>${inf}</div>`;
@@ -2655,7 +2658,8 @@ async function realTest(t){const id=t.dataset.id,box=$('#itest'),sec=$('#whsec')
 V.taxas=()=>`<h1>Taxas e custos</h1><p class="sub">O lucro de todo o painel usa estes valores. ${RF?'Preencha com as taxas do seu plano em cada plataforma. Enquanto estiverem em zero, o lucro não desconta taxas nem impostos.':'Os números abaixo são exemplos: ajuste para o seu plano em cada plataforma.'}</p>
   <div class="grid g2"><div class="card np"><div class="ch" style="padding:18px 20px 0"><h2>Taxas por plataforma</h2></div><div class="scroll"><table><thead><tr><th>Plataforma</th><th>% por venda</th><th>Fixo por venda (R$)</th></tr></thead><tbody>
     ${Object.keys(S.fees).map(p=>`<tr><td><b style="font-weight:550">${p}</b></td><td><input class="in num" style="width:110px" type="number" step="0.01" min="0" max="100" inputmode="decimal" data-fee="${p}" data-k="pct" value="${S.fees[p].pct}" aria-label="Taxa percentual ${p}"></td><td><input class="in num" style="width:110px" type="number" step="0.01" min="0" inputmode="decimal" data-fee="${p}" data-k="fix" value="${S.fees[p].fix}" aria-label="Taxa fixa ${p}"></td></tr>`).join('')}</tbody></table></div></div>
-    <div class="card"><div class="ch"><h2>Impostos e coprodução</h2></div><label class="f">Imposto sobre o faturamento (%)<input class="in" id="tax" type="number" step="0.1" min="0" max="50" inputmode="decimal" value="${S.tax}"><span class="hint">Confirme a alíquota com seu contador.</span></label>
+    <div class="card"><div class="ch"><h2>Impostos e coprodução</h2></div><label class="f">Imposto da Meta sobre os anúncios (%)<input class="in" id="adtax" type="number" step="0.01" min="0" max="50" inputmode="decimal" value="${adTax()}"><span class="hint">A Meta cobra 12,5% de impostos em cima do valor gasto no Brasil (PIS, Cofins e ISS). O gasto de todo o painel já soma esse imposto.</span></label>
+      <label class="f">Imposto sobre o faturamento (%)<input class="in" id="tax" type="number" step="0.1" min="0" max="50" inputmode="decimal" value="${S.tax}"><span class="hint">Confirme a alíquota com seu contador.</span></label>
       <h3 class="mt2">Coprodução e afiliados por oferta (%)</h3><div class="rows mt">${PRODUCTS.map(p=>`<label class="row" style="justify-content:space-between"><span>${esc(p.name)}</span><input class="in num" style="width:110px" type="number" step="0.5" min="0" max="100" inputmode="decimal" data-cop="${p.id}" value="${S.cop[p.id]||0}" aria-label="Coprodução ${esc(p.name)}"></label>`).join('')}</div>
       <div class="row mt2"><button class="btn pri" data-act="saveFees">Salvar e recalcular</button><span class="sm mut" id="fsaved"></span></div></div></div>`;
 
@@ -2680,7 +2684,7 @@ function loadReal(){
   const ON=new Set((RF.meta||[]).filter(m=>m.sync!==false).map(m=>m.ad_account_id));const isOn=a=>!a||ON.has(a);
   (RF.spend||[]).forEach(r=>{if(!isOn(r.ad_account_id))return;const i=dayIdx(r.date+'T12:00:00');if(i<0||i>=DAYS)return;
     const c=camp(r.campaign_id,r.campaign_name,r.ad_account_id),as=adset(c,r.adset_id||'',r.adset_name),a=ad(as,r.ad_id||'',r.ad_name);
-    const d=a.daily[i];d.sp+=+r.spend||0;d.impr+=+r.impressions||0;d.clk+=+r.clicks||0;d.lpv+=+r.lpv||0;d.ic+=+r.ic||0});
+    const d=a.daily[i];d.sp+=(+r.spend||0)*adK();d.impr+=+r.impressions||0;d.clk+=+r.clicks||0;d.lpv+=+r.lpv||0;d.ic+=+r.ic||0});
   const EN={};(RF.ents||[]).forEach(x=>{EN[x.level+':'+x.id]=x});
   // Campanha recém-criada, ainda sem gasto: entra pela lista de campanhas da Meta (arquivadas/excluídas ficam de fora)
   const GONE=/^(ARCHIVED|DELETED)$/;const ents=(RF.ents||[]).filter(x=>isOn(x.ad_account_id)&&!GONE.test(x.effective_status||x.status||''));
@@ -3129,7 +3133,7 @@ document.addEventListener('click',e=>{
       t.disabled=true;t.innerHTML='<span class="spin"></span>Aguardando evento';box.innerHTML=`<div class="alert a-info">${icon.info}<div>Na plataforma, use o botão de enviar teste do webhook (ou faça uma compra de teste). Estamos escutando…</div></div>`;
       setTimeout(()=>{S.conn[t.dataset.id]=true;store.set('conn',S.conn);t.disabled=false;t.textContent='Concluir';t.dataset.act='close';box.innerHTML=`<div class="alert a-pos">${icon.check}<div><b>Evento recebido e validado</b><br><span class="sm">assinatura conferida · compra aprovada · R$ 297,00 · sck presente · mapeado para Purchase</span></div></div>`;render(true)},2400);break}
     case 'saveFees':{document.querySelectorAll('[data-fee]').forEach(i=>{const v=parseFloat(i.value);if(isFinite(v)&&v>=0)S.fees[i.dataset.fee][i.dataset.k]=v});const tx=parseFloat($('#tax').value);if(isFinite(tx)&&tx>=0&&tx<=50)S.tax=tx;
-      document.querySelectorAll('[data-cop]').forEach(i=>{const v=parseFloat(i.value);if(isFinite(v)&&v>=0&&v<=100)S.cop[i.dataset.cop]=v});store.set('fees',S.fees);store.set('tax',S.tax);store.set('cop',S.cop);store.set('feesOk',true);toast('Taxas salvas','Lucro recalculado em todo o painel');$('#fsaved').textContent='Salvo agora';break}
+      document.querySelectorAll('[data-cop]').forEach(i=>{const v=parseFloat(i.value);if(isFinite(v)&&v>=0&&v<=100)S.cop[i.dataset.cop]=v});store.set('fees',S.fees);store.set('tax',S.tax);{const at=parseFloat(($('#adtax')||{}).value);if(isFinite(at)&&at>=0&&at<=50&&at!==adTax()){S.adTax=at;store.set('adTax',at);if(RF){RF.adTax=at;RF.sb.rpc('rf_set_ad_tax',{p_ws:WSK,p_tax:at}).then(r=>{if(r.error)toast('Não deu para salvar o imposto da Meta',esc(r.error.message),icon.x)})}if(RF)loadReal();render(true)}}store.set('cop',S.cop);store.set('feesOk',true);toast('Taxas salvas','Lucro recalculado em todo o painel');$('#fsaved').textContent='Salvo agora';break}
   }});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sndPop').hidden){sndPop(false);$('#sndBtn').focus();return}if(e.key==='Escape'&&ov.classList.contains('open'))closeOv();if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr[data-act]')){e.preventDefault();e.target.click()}});
 document.addEventListener('change',e=>{if(e.target.id==='cacc'){S.camp.acc=e.target.value;store.set('campAcc',S.camp.acc);store.set('campAcc2',S.camp.acc);S.camp.parent=null;render(true)}
