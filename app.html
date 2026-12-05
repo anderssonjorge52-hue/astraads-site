@@ -433,38 +433,91 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
 .pgf{padding:16px}.pgfh{display:flex;align-items:center;gap:12px;margin-bottom:14px}.pgi{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:rgba(163,230,53,.12);color:#A3E635;flex:none}
 .pgk{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#A3E635}
 .pgcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,640px),1fr));gap:14px}
-.pgc{all:unset;cursor:pointer;display:grid;grid-template-columns:250px minmax(0,1fr);border-radius:16px;border:1px solid #1F1F1F;background:#0E0E0E;overflow:hidden;transition:border-color .15s,transform .15s}
-.pgc:hover{border-color:rgba(163,230,53,.5);transform:translateY(-2px)}
+.pgc{all:unset;cursor:pointer;display:grid;grid-template-columns:250px minmax(0,1fr);border-radius:16px;border:1px solid #1F1F1F;background:linear-gradient(180deg,#101010,#0B0B0B);overflow:hidden;transition:border-color .15s,transform .15s,box-shadow .15s}
+.pgc:hover{border-color:rgba(163,230,53,.5);transform:translateY(-2px);box-shadow:0 18px 50px -24px rgba(163,230,53,.35)}
 .pgth{position:relative;min-height:236px;overflow:hidden;background:#161616;border-right:1px solid #1F1F1F}.pgth::after{content:'';position:absolute;inset:auto 0 0 0;height:60px;background:linear-gradient(transparent,#0E0E0E)}.pgthumb{position:absolute;top:0;left:0;width:390px;height:1000px;border:0;transform:scale(.641);transform-origin:0 0;pointer-events:none;background:#fff}
-.pgth .pill{position:absolute;bottom:12px;left:12px;z-index:2;box-shadow:0 4px 14px rgba(0,0,0,.4)}.pgshot{position:absolute;left:12px;right:12px;bottom:10px;font-weight:600;font-size:13px;color:rgba(255,255,255,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pgb{padding:16px 18px 16px;display:flex;flex-direction:column;gap:2px}.pgbt{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.pgbt b{font-size:16px}.pgtt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pgfun{display:flex;align-items:stretch;gap:4px;margin-top:12px}.pgfun>i{align-self:center;color:var(--faint);font-style:normal;font-size:14px}.pgstep{flex:1;min-width:0;background:#141414;border:1px solid #1F1F1F;border-radius:11px;padding:8px 9px}.pgstep small{display:block;font-size:10.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pgstep b{display:block;font-size:17px;font-variant-numeric:tabular-nums;margin-top:2px}.pgstep span{font-size:11px;color:#A3E635;font-weight:600}.pgsparkw{margin-top:12px}.pgspark{display:block;width:100%;height:44px;margin-top:4px}
-.pgm{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.pgm small{display:block;font-size:11px;color:var(--faint)}.pgm b{font-size:17px;font-variant-numeric:tabular-nums}
-.pgbar{height:5px;border-radius:9px;background:rgba(255,255,255,.07);margin-top:10px;overflow:hidden}.pgbar i{display:block;height:100%;border-radius:9px;background:#A3E635}
+.pgth .pill{position:absolute;bottom:12px;left:12px;z-index:2;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.pgb{padding:16px 18px 16px;display:flex;flex-direction:column;gap:2px}.pgbt{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.pgbt b{font-size:16px}.pgtt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pgfun{display:flex;align-items:stretch;gap:4px;margin-top:12px}.pgfun>i{align-self:center;color:var(--faint);font-style:normal;font-size:14px}.pgstep{flex:1;min-width:0;background:#141414;border:1px solid #1F1F1F;border-radius:11px;padding:8px 9px}.pgstep small{display:block;font-size:10.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pgstep b{display:block;font-size:19px;font-variant-numeric:tabular-nums;margin-top:2px}.pgstep span{font-size:11px;color:#A3E635;font-weight:600}.pgsparkw{margin-top:12px}.pgspark{display:block;width:100%;height:44px;margin-top:4px}
+.pgbar{height:6px;border-radius:9px;background:rgba(255,255,255,.07);margin-top:12px;overflow:hidden}.pgbar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#D9F99D,#84CC16);box-shadow:0 0 14px rgba(163,230,53,.5)}
 .pglink{font-size:12.5px;font-weight:600;color:#A3E635;white-space:nowrap}
 .pgnav{display:flex;align-items:center;gap:12px;padding:10px 14px;flex-wrap:wrap}.pgurl{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pgurl b{color:var(--ink)}
 .pgtools{display:flex;align-items:stretch;gap:12px;margin-top:12px;flex-wrap:wrap}
 .pgtabs{display:flex;gap:6px;padding:5px;border-radius:16px;border:1px solid #1F1F1F;background:#0A0A0A;flex:1;min-width:280px}
-.pgtabs button{all:unset;cursor:pointer;flex:1;padding:9px 14px;border-radius:12px;display:flex;flex-direction:column}.pgtabs button b{font-size:14px}.pgtabs button small{font-size:12px;color:var(--faint)}
-.pgtabs button[aria-pressed=true]{background:#A3E635;color:#0A0A0A}.pgtabs button[aria-pressed=true] small{color:rgba(0,0,0,.6)}
-.pgdev{display:flex;flex-direction:column;gap:3px;padding:6px 12px;border-radius:16px;border:1px solid #1F1F1F;background:#0A0A0A;min-width:170px}.pgdev small{font-size:11.5px;color:var(--faint)}.pgdev .in{height:30px;border:0;background:transparent;padding:0;font-weight:600}
-.pgheat{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:16px;align-items:start}
-.pgphone{padding:14px;display:flex;flex-direction:column;align-items:center}.pgview{display:flex;gap:14px;align-items:flex-start;justify-content:center;align-self:stretch}.pgrail{display:flex;flex-direction:column;gap:4px;width:132px;max-height:min(640px,calc(100dvh - 300px));overflow:auto;scrollbar-width:thin;padding-right:2px}.pgr{all:unset;cursor:pointer;display:grid;grid-template-columns:20px 1fr 34px;align-items:center;gap:6px;padding:6px 7px;border-radius:9px;border:1px solid transparent}.pgr:hover{background:#141414}.pgr.on{background:#161616;border-color:rgba(163,230,53,.45)}.pgrn{font-size:11px;font-weight:700;color:var(--muted);text-align:right}.pgrb{height:7px;border-radius:9px;background:#1C1C1C;overflow:hidden}.pgrb i{display:block;height:100%;border-radius:9px}.pgrv{font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}.pgleg{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:11.5px;color:var(--faint)}.pgleg-bar{display:block;width:120px;height:7px;border-radius:9px;background:linear-gradient(90deg,#3B82F6,#22C55E,#FACC15,#F97316,#EF4444)}.pgphone>p{max-width:420px;text-align:center}.pgsub{align-self:stretch}.pgsub{display:flex;gap:6px;margin-bottom:12px}.pgsub button{all:unset;cursor:pointer;padding:7px 12px;border-radius:10px;font-size:13px;font-weight:600;color:var(--muted);border:1px solid #1F1F1F}.pgsub button[aria-pressed=true]{background:#161616;color:#fff;border-color:rgba(163,230,53,.45)}
-.pgscreen{height:min(640px,calc(100dvh - 300px));overflow:auto;border-radius:34px;border:8px solid #1C1C1C;box-shadow:0 0 0 1px #2A2A2A,0 30px 80px -30px rgba(163,230,53,.35);background:#fff;position:relative;overscroll-behavior:contain;scrollbar-width:none}
-.pgscreen.desk{border-radius:14px}.pgscreen::-webkit-scrollbar{display:none}
-.pgcanvas{position:relative}.pgcanvas iframe{position:absolute;inset:0 auto auto 0;border:0;pointer-events:none;background:#fff}.pgcanvas canvas{position:absolute;inset:0;pointer-events:none}
-.pgfold{all:unset;position:absolute;left:0;right:0;cursor:pointer;border-top:1px dashed rgba(0,0,0,.35);box-sizing:border-box}
-.pgfold span{position:absolute;left:6px;top:6px;font:700 11px/1 "Poppins",sans-serif;padding:4px 7px;border-radius:7px;background:rgba(10,10,10,.78);color:#fff}
-.pgfold:hover{background:rgba(163,230,53,.10)}.pgfold.on{background:rgba(163,230,53,.14);box-shadow:inset 0 0 0 2px #A3E635}.pgfold.on span{background:#A3E635;color:#0A0A0A}
-.pgside{position:sticky;top:80px}.pgbig{font:700 40px/1.1 var(--disp);font-variant-numeric:tabular-nums;margin-top:8px}
-.pgbtn{display:flex;align-items:center;gap:8px;margin-top:12px}.pgbtnl{flex:0 1 auto;min-width:0;padding:7px 12px;border-radius:10px;background:#1A1A1A;border:1px solid #2A2A2A;font-weight:700;font-size:12.5px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pgbtnl.ck{background:#A3E635;color:#0A0A0A;border-color:#A3E635}.pgbtn>b{font-size:20px;margin-left:auto;flex:none}.pgbtn .fa{flex:none}
+.pgtabs button{all:unset;cursor:pointer;flex:1;padding:9px 14px;border-radius:12px;display:flex;flex-direction:column;transition:background .15s}.pgtabs button:hover{background:#121212}.pgtabs button b{font-size:14px}.pgtabs button small{font-size:12px;color:var(--faint)}
+.pgtabs button[aria-pressed=true]{background:linear-gradient(135deg,#D9F99D,#A3E635);color:#0A0A0A;box-shadow:0 8px 26px -10px rgba(163,230,53,.6)}.pgtabs button[aria-pressed=true] small{color:rgba(0,0,0,.6)}
+.pgfil{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.pgdev{display:flex;flex-direction:column;gap:4px;padding:7px 12px;border-radius:16px;border:1px solid #1F1F1F;background:#0A0A0A;min-width:170px}.pgdev small{font-size:11.5px;color:var(--faint)}.pgdev .in{height:30px;border:0;background:transparent;padding:0;font-weight:600}.pgadsel{flex:1;min-width:220px}.pgadsel .in{width:100%}
+.pgseg{display:flex;gap:4px}.pgseg button{all:unset;cursor:pointer;padding:5px 10px;border-radius:9px;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}.pgseg button:hover{color:var(--ink)}.pgseg button[aria-pressed=true]{background:#1A1A1A;color:#fff;box-shadow:inset 0 0 0 1px rgba(163,230,53,.45)}
+/* mapa de calor */
+.pgheat{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,370px);gap:16px;align-items:start}
+.pgviewer{padding:14px;display:flex;flex-direction:column;min-width:0}
+.pgvbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.pgvt{display:flex;flex-direction:column;min-width:0;margin-right:auto}.pgvt b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pgmodes{display:flex;gap:4px;padding:4px;border-radius:13px;background:#0A0A0A;border:1px solid #1F1F1F;flex-wrap:wrap}.pgmodes button{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;padding:7px 11px;border-radius:9px;font-size:12.5px;font-weight:600;color:var(--muted);transition:background .15s,color .15s}.pgmodes button:hover{color:var(--ink);background:#121212}
+.pgmodes button[aria-pressed=true]{background:linear-gradient(135deg,#D9F99D,#A3E635);color:#0A0A0A}
+.pgzoom{display:flex;align-items:center;gap:2px;padding:4px;border-radius:13px;background:#0A0A0A;border:1px solid #1F1F1F;margin-left:auto}.pgzoom button{all:unset;cursor:pointer;padding:6px 9px;border-radius:8px;font-size:12.5px;font-weight:600;color:var(--muted);min-width:14px;text-align:center}.pgzoom button:hover{color:#fff;background:#141414}.pgzoom button[aria-pressed=true]{color:#fff;background:#1A1A1A;box-shadow:inset 0 0 0 1px rgba(163,230,53,.45)}.pgzoom span{font-size:12px;font-variant-numeric:tabular-nums;color:var(--faint);min-width:40px;text-align:center}
+.pgfs{all:unset;cursor:pointer;display:flex;align-items:center;gap:7px;padding:8px 12px;border-radius:12px;font-size:13px;font-weight:700;background:#161616;border:1px solid #262626;color:#fff;transition:border-color .15s}.pgfs:hover{border-color:rgba(163,230,53,.6)}
+.pgview{display:flex;gap:12px;align-items:flex-start;min-width:0}
+.pgrail{display:flex;flex-direction:column;gap:3px;width:128px;flex:none;max-height:var(--ph,min(760px,calc(100dvh - 260px)));overflow:auto;scrollbar-width:thin;padding-right:2px}.pgrailh{display:flex;justify-content:space-between;font-size:10.5px;color:var(--faint);padding:0 7px 4px;text-transform:uppercase;letter-spacing:.06em}
+.pgr{all:unset;cursor:pointer;display:grid;grid-template-columns:20px 1fr 34px;align-items:center;gap:6px;padding:6px 7px;border-radius:9px;border:1px solid transparent}.pgr:hover{background:#141414}.pgr.on{background:#161616;border-color:rgba(163,230,53,.45)}.pgrn{font-size:11px;font-weight:700;color:var(--muted);text-align:right}.pgrb{height:7px;border-radius:9px;background:#1C1C1C;overflow:hidden}.pgrb i{display:block;height:100%;border-radius:9px}.pgrv{font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.pgscreen{flex:1;min-width:0;height:var(--ph,min(760px,calc(100dvh - 260px)));overflow:auto;border-radius:18px;border:1px solid #262626;box-shadow:0 0 0 6px #121212,0 30px 80px -30px rgba(163,230,53,.3);background:#0C0C0C;position:relative;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#333 transparent}
+.pgscreen.mob{max-width:440px;margin:0 auto;border-radius:30px;box-shadow:0 0 0 8px #151515,0 0 0 9px #2A2A2A,0 30px 80px -30px rgba(163,230,53,.35)}
+.pgscreen.pgwhole{max-width:none;border-radius:18px;background:#0C0C0C;box-shadow:0 0 0 6px #121212,0 30px 80px -30px rgba(163,230,53,.3)}.pgsizer.pgcols{display:flex;gap:14px;justify-content:center;align-items:flex-start;padding:4px;background:transparent;overflow:visible;width:auto!important;height:auto!important}.pgcol{position:relative;overflow:hidden;background:#fff;border-radius:10px;box-shadow:0 0 0 1px #2A2A2A,0 14px 34px -14px rgba(0,0,0,.8);flex:none}
+.pgsizer{position:relative;overflow:hidden;background:#fff}
+.pgcanvas{position:absolute;top:0;left:0;transform-origin:0 0}.pgcanvas iframe{position:absolute;inset:0 auto auto 0;border:0;pointer-events:none;background:#fff}.pgcanvas canvas{position:absolute;inset:0;pointer-events:none}
+.pgfold{all:unset;position:absolute;left:0;right:0;cursor:pointer;border-top:2px dashed rgba(0,0,0,.28);box-sizing:border-box}
+.pgfold span{position:absolute;left:10px;top:10px;font:700 13px/1 "Poppins",sans-serif;padding:6px 10px;border-radius:9px;background:rgba(10,10,10,.82);color:#fff;backdrop-filter:blur(4px)}
+.pgfold:hover{background:rgba(163,230,53,.08)}.pgfold.on{background:rgba(163,230,53,.12);box-shadow:inset 0 0 0 3px #A3E635}.pgfold.on span{background:#A3E635;color:#0A0A0A}
+.pgbubs{position:absolute;inset:0;pointer-events:none}.pgbub{position:absolute;border-radius:10px;box-shadow:0 0 0 3px var(--c),0 0 24px var(--c)}.pgbub span{position:absolute;right:-6px;top:-14px;font:700 13px/1 "Poppins",sans-serif;padding:6px 9px;border-radius:99px;background:#0A0A0A;color:#fff;box-shadow:0 0 0 2px var(--c),0 6px 16px rgba(0,0,0,.4);white-space:nowrap}
+.pgleg{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:11.5px;color:var(--faint);flex-wrap:wrap;justify-content:center}.pgleg-bar{display:block;width:140px;height:8px;border-radius:9px;background:linear-gradient(90deg,#3B82F6,#22C55E,#FACC15,#F97316,#EF4444)}
+.pglk{display:flex;align-items:center;gap:6px}.pgdot{display:inline-block;width:12px;height:12px;border-radius:50%}.pgdot.dead{background:rgba(251,146,60,.35);box-shadow:inset 0 0 0 2px #FB923C}.pgdot.rage{background:#EF4444;box-shadow:0 0 0 2px #fff inset}
+.pgbubt{display:flex;align-items:center;gap:6px;margin-left:8px;cursor:pointer;color:var(--muted)}.pgbubt input{accent-color:#A3E635}
+.pgnote{margin:8px 0 0;text-align:center}
+.pgside{position:sticky;top:80px;display:flex;flex-direction:column}.pgside>.card.mt{margin-top:14px}
+.pgsidek{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;margin-top:10px}.pgbig{font:700 38px/1.05 var(--disp);font-variant-numeric:tabular-nums;letter-spacing:-.03em}.pgbig.sm{font-size:22px;margin-top:12px}.pgbig.neg{color:#F87171}
+.pgbtn{display:flex;align-items:center;gap:8px;margin-top:12px}.pgbtnl{flex:0 1 auto;min-width:72px;padding:7px 12px;border-radius:10px;background:#1A1A1A;border:1px solid #2A2A2A;font-weight:700;font-size:12.5px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgbtnl.isck{background:#A3E635;color:#0A0A0A;border-color:#A3E635}.pgbtn>b{font-size:20px;margin-left:auto;flex:none}.pgbtn .fa{flex:none}
 .pgbuy{display:flex;flex-direction:column;gap:3px;margin:6px 0 0 4px;font-size:12.5px;color:var(--muted)}.pgbuy i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px}.dotg{background:#A3E635}.dotx{background:#525252}
-.pgret{position:relative}.pgret svg{width:100%;height:240px;display:block}.pgret .ax{fill:var(--faint);font-size:11px}.pgret .pv{fill:#ECFCCB;font-size:11px;font-weight:700}.pgret .hz{cursor:crosshair}.pgret .hz:hover{fill:rgba(255,255,255,.04)}
-.pgtip{position:absolute;width:180px;padding:10px 12px;border-radius:12px;background:#121212;border:1px solid #2A2A2A;box-shadow:0 20px 40px -16px #000;font-size:12.5px;pointer-events:none}.pgtip div{display:flex;justify-content:space-between;margin-top:4px;color:var(--muted)}.pgtip div b{color:var(--ink)}
-.pgbars{display:flex;align-items:flex-end;gap:5px;height:130px;padding-top:6px}.pgbars>div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}.pgbars i{display:block;width:100%;border-radius:5px 5px 2px 2px;min-height:2px}.pgbars small{font-size:10.5px;color:var(--faint)}
-.pgstep b{font-size:19px}
-@media (max-width:700px){.pgc{grid-template-columns:1fr}.pgth{min-height:190px;border-right:0;border-bottom:1px solid #1F1F1F}.pgthumb{left:50%;transform:translateX(-50%) scale(.9);transform-origin:top center}}
-@media (max-width:900px){.pgheat{grid-template-columns:1fr}.pgside{position:static}.pgscreen{margin:0 auto}.pgrail{display:none}.pgfun{flex-wrap:wrap}.pgfun>i{display:none}.pgstep{flex:1 1 40%}}
+.pgels{display:flex;flex-direction:column;gap:6px}.pgel{all:unset;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:9px 10px;border-radius:12px;border:1px solid #1C1C1C;background:#0D0D0D;transition:border-color .15s}.pgel:hover{border-color:rgba(163,230,53,.45)}
+.pgelt{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pgelt.isck{color:#BEF264}.pgeln{font-size:12px;color:var(--muted);text-align:right}.pgeln b{color:var(--ink);font-size:14px}.pgelb{grid-column:1/-1;height:4px;border-radius:9px;background:#1A1A1A;overflow:hidden}.pgelb i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#84CC16,#D9F99D)}.pgel .fa{grid-column:1/-1}
+/* tela cheia */
+body.pgfull-on .tabbar{display:none}
+.pgheat.pgfull{position:fixed;inset:0;z-index:300;margin:0;padding:16px;background:radial-gradient(1200px 600px at 30% -10%,rgba(163,230,53,.08),transparent 60%),#050505;grid-template-columns:minmax(0,1fr) 360px;align-items:stretch;overflow:hidden;--ph:calc(100dvh - 150px)}
+.pgheat.pgfull .pgviewer{height:calc(100dvh - 32px)}.pgheat.pgfull .pgside{position:static;overflow:auto;max-height:calc(100dvh - 32px)}.pgheat.pgfull .pgscreen.mob{max-width:560px}.pgheat.pgfull .pgnote{display:none}
+/* desempenho */
+.pgkpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pgk2{padding:16px 18px;position:relative;overflow:hidden;background:radial-gradient(240px 120px at 100% 0,rgba(163,230,53,.10),transparent 70%),linear-gradient(180deg,#101010,#0A0A0A)}
+.pgk2h{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);font-weight:600}.pgk2i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:rgba(163,230,53,.12);color:#BEF264}
+.pgk2v{font:700 30px/1.1 var(--disp);letter-spacing:-.03em;margin-top:12px;font-variant-numeric:tabular-nums}.pgk2s{font-size:12px;color:var(--faint);margin-top:4px}
+.pgchart{background:linear-gradient(180deg,#0F0F0F,#0A0A0A)}
+.pgret{position:relative;margin-top:6px}.pgret svg{display:block;overflow:visible}.pgret .ax{fill:var(--faint);font-size:11px;font-family:"Poppins",sans-serif}.pgret .pgann{fill:#FCA5A5;font-size:11.5px;font-weight:700;font-family:"Poppins",sans-serif}
+.pgret .pgline{stroke-dasharray:4000;stroke-dashoffset:4000;animation:pgdraw 1.2s cubic-bezier(.3,.7,.2,1) forwards}.pgret .pgarea{opacity:0;animation:pgfade .9s .25s forwards}
+@keyframes pgdraw{to{stroke-dashoffset:0}}@keyframes pgfade{to{opacity:1}}
+.pgtip{position:absolute;width:190px;padding:11px 13px;border-radius:14px;background:rgba(18,18,18,.92);backdrop-filter:blur(8px);border:1px solid #2A2A2A;box-shadow:0 20px 40px -16px #000;font-size:12.5px;pointer-events:none;z-index:2}.pgtip div{display:flex;justify-content:space-between;margin-top:5px;color:var(--muted)}.pgtip div b{color:var(--ink)}
+.pgb2{display:flex;align-items:flex-end;gap:6px;height:180px;padding-top:24px;margin-top:6px}
+.pgb2c{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;position:relative}
+.pgb2c i{display:block;width:100%;max-width:46px;height:var(--h);border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--c1),var(--c2));opacity:.55;transition:opacity .15s,transform .15s;transform-origin:bottom;animation:pggrow .7s cubic-bezier(.3,.7,.2,1) both}
+.pgb2c.istop i,.pgb2c:hover i{opacity:1;box-shadow:0 0 22px -2px var(--c1)}
+.pgb2c small{font-size:10.5px;color:var(--faint)}.pgb2v{font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}.pgb2c.istop .pgb2v{color:#fff}
+.pgb2t{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);display:none;white-space:nowrap;padding:7px 10px;border-radius:10px;background:#121212;border:1px solid #2A2A2A;font-style:normal;font-size:12px;color:var(--muted);z-index:3;box-shadow:0 14px 30px -12px #000}.pgb2t b{color:#fff;margin-right:6px}.pgb2c:hover .pgb2t{display:block}
+.pgb2.neg{--c1:#F87171;--c2:#7F1D1D}.pgb2.pos{--c1:#D9F99D;--c2:#4D7C0F}.pgb2.att{--c1:#FDE047;--c2:#A16207}.pgb2.warn{--c1:#FDBA74;--c2:#9A3412}
+@keyframes pggrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.pgins .pginsl{display:flex;flex-direction:column;gap:8px}.pgin{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;border:1px solid #1C1C1C;background:#0D0D0D}
+.pgin b{font-size:14px}.pgin p{margin:3px 0 0;font-size:12.5px;color:var(--muted)}.pgini{width:34px;height:34px;border-radius:10px;display:grid;place-items:center}
+.pgin.neg .pgini{background:rgba(239,68,68,.12);color:#F87171}.pgin.pos .pgini{background:rgba(163,230,53,.12);color:#BEF264}.pgin.att .pgini{background:rgba(250,204,21,.12);color:#FDE047}.pgin.warn .pgini{background:rgba(251,146,60,.12);color:#FDBA74}
+/* checkout */
+.pgfun2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px}
+.pgf2s{position:relative;padding:14px;border-radius:16px;border:1px solid #1C1C1C;background:#0D0D0D;display:flex;flex-direction:column;gap:12px}
+.pgf2bar{height:120px;border-radius:12px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 24px);display:flex;align-items:flex-end;overflow:hidden}.pgf2bar i{display:block;width:100%;height:var(--w);border-radius:10px;background:linear-gradient(180deg,#D9F99D,#65A30D);box-shadow:0 0 30px -6px rgba(163,230,53,.6);animation:pggrow .8s cubic-bezier(.3,.7,.2,1) both;transform-origin:bottom}
+.pgf2t small{display:block;font-size:12px;color:var(--muted)}.pgf2t b{display:block;font:700 26px/1.15 var(--disp);font-variant-numeric:tabular-nums}.pgf2t span{font-size:11.5px;color:#BEF264;font-weight:600}
+.pgf2d{position:absolute;top:12px;right:12px;font-style:normal;font-size:11.5px;font-weight:700;color:#F87171;background:rgba(239,68,68,.1);padding:3px 8px;border-radius:99px}
+.pgtiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.pgtile{padding:16px 18px;border-radius:18px;border:1px solid #1C1C1C;background:linear-gradient(180deg,#101010,#0A0A0A)}.pgtile small{display:block;font-size:12.5px;color:var(--muted);font-weight:600}.pgtile b{display:block;font:700 28px/1.15 var(--disp);margin-top:8px;font-variant-numeric:tabular-nums}.pgtile span{font-size:12px;color:var(--faint)}
+.pgtile.neg b{color:#F87171}.pgtile.pos b{color:#BEF264}
+.pgdom{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line2)}.pgdom span{display:flex;align-items:center;gap:6px;min-width:0}
+.pgck{background:radial-gradient(300px 160px at 100% 0,rgba(163,230,53,.08),transparent 70%),#0C0C0C}.pgckl{margin:10px 0 0;padding-left:18px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+@media (max-width:1100px){.pgkpis,.pgtiles{grid-template-columns:repeat(2,minmax(0,1fr))}.pgfun2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){.pgtabs{min-width:0}.pgtabs button{padding:9px 10px}.pgtabs button small{display:none}.pgdev{flex:1 1 100%}.pgc{grid-template-columns:1fr}.pgth{min-height:190px;border-right:0;border-bottom:1px solid #1F1F1F}.pgthumb{left:50%;transform:translateX(-50%) scale(.9);transform-origin:top center}.pgin{grid-template-columns:34px minmax(0,1fr)}.pgin .btn{grid-column:2;justify-self:start}.pgk2v{font-size:24px}.pgtile b{font-size:22px}.pgf2bar{height:80px}}
+@media (max-width:900px){.pgheat,.pgheat.pgfull{grid-template-columns:1fr}.pgside{position:static}.pgrail{display:none}.pgfun{flex-wrap:wrap}.pgfun>i{display:none}.pgstep{flex:1 1 40%}.pgzoom{margin-left:0}.pgmodes button span{display:none}.pgmodes button[aria-pressed=true] span{display:inline}
+  .pgheat.pgfull{overflow:auto;padding:10px;--ph:calc(100dvh - 170px)}.pgheat.pgfull .pgviewer{height:auto}.pgheat.pgfull .pgside{max-height:none}}
 /* ===== Tema Neon: preto + verde-limão ===== */
 body{font-family:"Poppins",system-ui,sans-serif;font-feature-settings:"tnum" 1,"cv11" 1;-webkit-font-smoothing:antialiased;letter-spacing:-.003em}
 h1,h2,h3,.kq .v,.v,.big{letter-spacing:-.02em}
@@ -588,6 +641,11 @@ body{background:#000}
       var since = new Date(Date.now() - (days || 30) * 864e5).toISOString();
       return all(function () { return sb.from('rf_page_views').select('pv_id,vid,host,path,dev,vw,vh,dh,max_b,fold_ms,clicks,dur_ms,ad_id,title,created_at').eq('workspace_key', ws).gte('created_at', since).order('created_at', { ascending: false }); }, 30);
     };
+    // Cliques que levaram ao checkout (InitiateCheckout): para o funil do checkout das Páginas de venda
+    RF.loadIC = async function (days) {
+      var since = new Date(Date.now() - (days || 30) * 864e5).toISOString();
+      return all(function () { return sb.from('rf_events').select('vid,data,created_at').eq('workspace_key', ws).eq('name', 'InitiateCheckout').gte('created_at', since).order('created_at', { ascending: false }); }, 10);
+    };
     await RF.load();
     sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT') location.replace('./#entrar'); });
     window.__rfReady = true;
@@ -598,7 +656,7 @@ body{background:#000}
   }
 })();
 </script>
-<script type="text/plain" id="src-tracker">/*! Astra Ads Pixel v2.7 — rastreamento first-party para Meta Ads, sem dependências
+<script type="text/plain" id="src-tracker">/*! Astra Ads Pixel v2.8 — rastreamento first-party para Meta Ads, sem dependências
  *  <script src="https://SEU-DOMINIO/r.js" data-ws="SUA_CHAVE" async><\/script>
  *  Opções no próprio <script>:
  *    data-pixel-id="123..."   pixel desta oferta (o painel entrega o código pronto em "Pixels e CAPI").
@@ -613,7 +671,25 @@ body{background:#000}
 (function (w, d, nav) {
   'use strict';
   if (w.astraads && w.astraads.v) return; // instalado duas vezes: ignora a segunda
-  if (/[?&]astraads_preview=1/.test(location.search)) return; // página aberta no mapa de calor do painel: não conta visita
+  if (/[?&]astraads_preview=1/.test(location.search)) { // página aberta no mapa de calor do painel: não conta visita
+    // só conta ao painel onde estão os botões e links (para mostrar quantas pessoas clicaram em cada um)
+    var layout = function () {
+      try {
+        var out = [], els = d.querySelectorAll('a,button,[role=button],input[type=submit],input[type=button]');
+        for (var i = 0; i < els.length && out.length < 300; i++) {
+          var el = els[i], r = el.getBoundingClientRect();
+          if (r.width < 4 || r.height < 4) continue;
+          var t = (el.innerText || el.value || el.getAttribute('aria-label') || el.getAttribute('alt') || el.tagName || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+          out.push([t, Math.round(r.left + (w.scrollX || 0)), Math.round(r.top + (w.scrollY || 0)), Math.round(r.width), Math.round(r.height)]);
+        }
+        var b = d.body, e = d.documentElement;
+        if (w.parent !== w) w.parent.postMessage({ astraads: 'layout', h: Math.max(b ? b.scrollHeight : 0, e ? e.scrollHeight : 0), w: w.innerWidth, els: out }, '*');
+      } catch (x) {}
+    };
+    w.addEventListener('load', function () { layout(); setTimeout(layout, 1500); setTimeout(layout, 4000); });
+    setTimeout(layout, 800);
+    return;
+  }
 
   var cfg = (d.currentScript && d.currentScript.dataset) || {};
   var WS = cfg.ws || '__WS__';
@@ -861,7 +937,7 @@ body{background:#000}
       var label = (el.innerText || el.value || el.getAttribute('aria-label') || el.getAttribute('alt') || el.tagName || '').replace(/\s+/g, ' ').trim().slice(0, 40);
       var ck = 0; try { ck = el.href && kind(new URL(el.href)) === 'checkout' ? 1 : 0; } catch (x) {}
       if (!e.clientX && !e.clientY) return; // clique feito por código, não pelo dedo
-      pv.clicks.push([Math.round(Math.min(1, e.clientX / pv.vw) * 1000) / 1000, Math.round(scrollY() + e.clientY), label, ck, el.tagName === 'A' || el.tagName === 'BUTTON' || el.getAttribute('role') === 'button' ? 1 : 0]);
+      pv.clicks.push([Math.round(Math.min(1, e.clientX / pv.vw) * 1000) / 1000, Math.round(scrollY() + e.clientY), label, ck, el.tagName === 'A' || el.tagName === 'BUTTON' || el.getAttribute('role') === 'button' ? 1 : 0, Date.now() - pv.t0]); // último: hora do clique (para achar cliques de raiva)
     }, true);
     d.addEventListener('visibilitychange', function () { if (d.hidden) pvSend(); });
     w.addEventListener('pagehide', pvSend);
@@ -920,7 +996,7 @@ body{background:#000}
     if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
   });
 
-  w.astraads = { v: '2.7', vid: vid, track: track, decorate: decorate, params: params, flush: flush };
+  w.astraads = { v: '2.8', vid: vid, track: track, decorate: decorate, params: params, flush: flush };
 })(window, document, navigator);
 </script>
 <script type="text/plain" id="src-lib">// supabase/functions/_shared/astraads.ts
@@ -1440,7 +1516,7 @@ async function savePage(e: any, ua: string | null) {
   const vw = num(x.vw, 10000) || 0;
   const clicks = (Array.isArray(x.clicks) ? x.clicks : []).slice(0, 40)
     .filter((c: any) => Array.isArray(c) && c.length >= 2)
-    .map((c: any) => [Math.max(0, Math.min(1, Number(c[0]) || 0)), num(c[1], 200000) ?? 0, String(c[2] ?? '').slice(0, 40), c[3] ? 1 : 0, c[4] ? 1 : 0]);
+    .map((c: any) => { const o: any[] = [Math.max(0, Math.min(1, Number(c[0]) || 0)), num(c[1], 200000) ?? 0, String(c[2] ?? '').slice(0, 40), c[3] ? 1 : 0, c[4] ? 1 : 0]; const t = num(c[5], 86400000); if (t != null) o.push(t); return o; });
   const ms = (Array.isArray(x.ms) ? x.ms : []).slice(0, 41).map((v: unknown) => num(v, 3600000) ?? 0);
   // Celular pelo navegador (alguns apps informam a largura em pixels físicos, então não dá para confiar só nela)
   const mobile = /Mobi|Android|iPhone|iPad|iPod/i.test(ua || '') || (vw > 0 && vw < 768);
@@ -2244,20 +2320,22 @@ function rfCamp(){const c=S.camp,b=bounds(S.period);c.sel=c.sel||{acc:[],camp:[]
     <tfoot><tr><td class="c0"></td>${cols.map(([k])=>tr(k)).join('')}</tr></tfoot></table></div>
   </div>`}
 
-// ---------- Páginas de venda: funis, mapa de calor por dobra e desempenho (retenção x compra) ----------
-S.pg=S.pg||{host:null,path:null,tab:'calor',dev:'all',heat:'cliques',fold:0,data:null,loading:false,err:'',t:0};
+// ---------- Páginas de venda: funis, mapa de calor (cliques, rolagem, atenção, cliques perdidos), desempenho e checkout ----------
+S.pg=S.pg||{host:null,path:null,tab:'calor',dev:null,heat:'cliques',aud:'all',ad:'all',fold:0,zoom:'fit',full:false,bub:true,data:null,ic:null,loading:false,err:'',t:0};
 async function pgLoad(force){const g=S.pg;if(!RF||g.loading)return;if((g.data||g.err)&&!force&&Date.now()-g.t<120e3)return;
-  g.loading=true;g.err='';try{g.data=((await RF.loadPages(31))||[]).map(pgFix);g.t=Date.now()}catch(e){const m=String(e&&e.message||e);g.err=/rf_page_views|relation|schema cache|does not exist/i.test(m)?'As Páginas de venda estão sendo ativadas no servidor. Volte em instantes.':m;g.data=null;g.t=Date.now()}g.loading=false;if(route==='paginas')render(true)}
+  g.loading=true;g.err='';try{const [pv,ic]=await Promise.all([RF.loadPages(31),RF.loadIC?RF.loadIC(31).catch(()=>[]):Promise.resolve([])]);g.data=(pv||[]).map(pgFix);g.ic=ic||[];g.t=Date.now()}catch(e){const m=String(e&&e.message||e);g.err=/rf_page_views|relation|schema cache|does not exist/i.test(m)?'As Páginas de venda estão sendo ativadas no servidor. Volte em instantes.':m;g.data=null;g.t=Date.now()}g.loading=false;if(route==='paginas')render(true)}
 const PG_MIN=200;
 // Visitas antigas de celulares que informaram a tela em pixels físicos (ex.: 1222 em vez de 407): volta para pixels CSS
 function pgFix(r){if(!(r.vw>800&&r.vh>r.vw*1.25))return r;const ks=[2,2.25,2.5,2.625,2.75,3,3.5,4];let k=3,best=1e9;ks.forEach(x=>{const d=Math.abs(r.vw/x-400);if(d<best){best=d;k=x}});
   const vhc=Math.round(r.vh/k),fm=[];(r.fold_ms||[]).forEach((ms,i)=>{const n=Math.max(1,Math.round(k));for(let j=0;j<n;j++){const q=i*n+j;fm[q]=(fm[q]||0)+(+ms||0)/n}});
-  return {...r,dev:'m',vw:Math.round(r.vw/k),vh:vhc,max_b:Math.max(vhc,(r.max_b||r.vh)-r.vh+vhc),fold_ms:fm.map(x=>Math.round(x||0)),clicks:(r.clicks||[]).filter(c=>c[0]||c[1]).map(c=>[Math.min(1,c[0]*k),c[1],c[2],c[3],c[4]])}}
+  return {...r,dev:'m',vw:Math.round(r.vw/k),vh:vhc,max_b:Math.max(vhc,(r.max_b||r.vh)-r.vh+vhc),fold_ms:fm.map(x=>Math.round(x||0)),clicks:(r.clicks||[]).filter(c=>c[0]||c[1]).map(c=>[Math.min(1,c[0]*k),c[1],c[2],c[3],c[4],c[5]])}}
 // Visita de verdade = ficou pelo menos 1 s na tela (o app do Facebook/Instagram pré-carrega páginas que a pessoa nem abriu)
 const pgVis=r=>(r.fold_ms||[]).reduce((t,x)=>t+(+x||0),0);
 const PG_HIDE=/(^|\.)lovableproject\.com$|^id-preview--|^preview--|(^|\.)lovable\.dev$|^localhost$|^127\.|(^|\.)astraads\.online$|(^|\.)webcontainer/i;
-function pgRows(b){const g=S.pg;return (g.data||[]).filter(r=>{if(PG_HIDE.test(r.host||''))return false;if(pgVis(r)<1000&&!(r.clicks||[]).length)return false;const x=new Date(r.created_at),i=DAYS-1-Math.round((T0-new Date(x.getFullYear(),x.getMonth(),x.getDate()))/864e5);return i>=b.d0&&i<=b.d1})}
+const pgDay=ts=>{const x=new Date(ts);return DAYS-1-Math.round((T0-new Date(x.getFullYear(),x.getMonth(),x.getDate()))/864e5)};
+function pgRows(b){const g=S.pg;return (g.data||[]).filter(r=>{if(PG_HIDE.test(r.host||''))return false;if(pgVis(r)<1000&&!(r.clicks||[]).length)return false;const i=pgDay(r.created_at);return i>=b.d0&&i<=b.d1})}
 function pgBuyers(){const m={};ORDERS.filter(o=>o.status==='aprovada'&&o.vid).forEach(o=>{(m[o.vid]=m[o.vid]||[]).push(o)});return m}
+function pgOrders(){const m={};ORDERS.filter(o=>o.vid).forEach(o=>{(m[o.vid]=m[o.vid]||[]).push(o)});return m}
 // uma linha por pessoa: a visita em que ela foi mais longe na página
 function pgPeople(rows){const by={};rows.forEach(r=>{const k=r.vid||r.pv_id;const o=by[k];if(!o||(r.max_b||0)>(o.max_b||0))by[k]={...r,_n:(o?o._n:0)+1};else o._n++});return Object.values(by)}
 const pgFold=(r,y)=>Math.floor(y/Math.max(200,r.vh||700));
@@ -2265,106 +2343,230 @@ const pgReach=r=>Math.max(1,Math.ceil(((r.max_b||r.vh||700)-(r.vh||700)*.15)/Mat
 const pgFolds=r=>Math.max(1,Math.ceil((r.dh||r.vh||700)/Math.max(200,r.vh||700)));
 const median=a=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
 function pgName(path){if(!path||path==='/')return 'Página inicial';return path.replace(/\/$/,'')}
-function pgBadge(path,i){const p=(path||'').toLowerCase();if(/upsell|oto|oferta-?2/.test(p))return 'Upsell';if(/downsell/.test(p))return 'Downsell';if(/obrigad|thank|sucesso/.test(p))return 'Obrigado';return i===0?'Página de venda':'Página'}
+function pgBadge(path,i){const p=(path||'').toLowerCase();if(/upsell|oto|oferta-?2/.test(p))return 'Upsell';if(/downsell/.test(p))return 'Downsell';if(/obrigad|thank|sucesso/.test(p))return 'Obrigado';if(/checkout|pagamento|pay/.test(p))return 'Checkout';return i===0?'Página de venda':'Página'}
 function pgStats(rows,B){const pp=pgPeople(rows);const buy=pp.filter(r=>B[r.vid]);return {people:pp.length,sales:buy.length,conv:div(buy.length,pp.length),pp,buy}}
+// Cliques de raiva: 3 ou mais toques no mesmo lugar em menos de 1,2 s (precisa do horário do clique, que o script grava desde a v2.8)
+function pgRage(r){const cs=(r.clicks||[]).filter(c=>c[5]!=null).sort((a,z)=>a[5]-z[5]),out=[];const vw=r.vw||390;
+  for(let i=0;i<cs.length;i++){const grp=[cs[i]];for(let j=i+1;j<cs.length&&cs[j][5]-cs[i][5]<=1200;j++){if(Math.abs((cs[j][0]-cs[i][0])*vw)<40&&Math.abs(cs[j][1]-cs[i][1])<40)grp.push(cs[j])}if(grp.length>=3){out.push(cs[i]);i+=grp.length-1}}return out}
+const pgLabel=c=>(c[2]||'').trim()||'Sem texto';
+// Números de cada dobra de um grupo de pessoas
+function pgCalc(pp,buy,F){const reach=i=>div(pp.filter(r=>pgReach(r)>i).length,pp.length),reachB=i=>div(buy.filter(r=>pgReach(r)>i).length,buy.length);
+  const exitAt=i=>div(pp.filter(r=>Math.min(F,pgReach(r))-1===i).length,pp.length);
+  const timeAt=i=>{const rs=pp.filter(r=>pgReach(r)>i);return rs.length?rs.reduce((t,r)=>t+((r.fold_ms||[])[i]||0),0)/rs.length/1000:0};
+  const R=Array.from({length:F},(_,i)=>reach(i)),RB=Array.from({length:F},(_,i)=>reachB(i)),EX=Array.from({length:F},(_,i)=>exitAt(i)),TM=Array.from({length:F},(_,i)=>timeAt(i));
+  const SF=Array.from({length:F},(_,i)=>buy.filter(r=>{const ck=(r.clicks||[]).find(c=>c[3]);return ck?Math.min(F-1,pgFold(r,ck[1]))===i:false}).length);
+  const dead=Array.from({length:F},()=>0),rage=Array.from({length:F},()=>0);pp.forEach(r=>{(r.clicks||[]).forEach(c=>{if(!c[4]&&!c[3]){const f=Math.min(F-1,pgFold(r,c[1]));dead[f]++}});pgRage(r).forEach(c=>{rage[Math.min(F-1,pgFold(r,c[1]))]++})});
+  return {R,RB,EX,TM,SF,dead,rage}}
+// Elementos mais clicados da página inteira (por texto do botão/link)
+function pgElems(pp,B){const m={};pp.forEach(r=>{const seen={};(r.clicks||[]).forEach(c=>{if(!c[4]&&!c[3])return;const k=pgLabel(c);const o=m[k]||(m[k]={n:0,buy:0,ck:0,ys:[],vh:[]});o.ys.push(c[1]);o.vh.push(r.vh||700);if(seen[k])return;seen[k]=1;o.n++;if(B[r.vid])o.buy++;if(c[3])o.ck=1})});
+  return Object.entries(m).map(([l,o])=>({l,...o,fold:Math.floor(median(o.ys)/Math.max(200,median(o.vh)))})).sort((a,z)=>z.n-a.n)}
+// Linha suave (monotônica: não inventa picos entre os pontos)
+function pgSmooth(P){const n=P.length;if(n<2)return n?`M${P[0][0]} ${P[0][1]}`:'';const dx=[],m=[],t=[];
+  for(let i=0;i<n-1;i++){dx[i]=P[i+1][0]-P[i][0];m[i]=(P[i+1][1]-P[i][1])/(dx[i]||1)}t[0]=m[0];t[n-1]=m[n-2];for(let i=1;i<n-1;i++)t[i]=m[i-1]*m[i]<=0?0:(m[i-1]+m[i])/2;
+  for(let i=0;i<n-1;i++){if(!m[i]){t[i]=t[i+1]=0;continue}const a=t[i]/m[i],b=t[i+1]/m[i],s=a*a+b*b;if(s>9){const k=3/Math.sqrt(s);t[i]=k*a*m[i];t[i+1]=k*b*m[i]}}
+  let d=`M${P[0][0].toFixed(1)} ${P[0][1].toFixed(1)}`;for(let i=0;i<n-1;i++){const h=dx[i]/3;d+=` C${(P[i][0]+h).toFixed(1)} ${(P[i][1]+t[i]*h).toFixed(1)} ${(P[i+1][0]-h).toFixed(1)} ${(P[i+1][1]-t[i+1]*h).toFixed(1)} ${P[i+1][0].toFixed(1)} ${P[i+1][1].toFixed(1)}`}return d}
+// Barras premium (HTML, sem distorcer o texto em telas pequenas)
+function pgBars(arr,fmt,tone,sub){const mx=Math.max(...arr,1e-9),top=arr.indexOf(Math.max(...arr));
+  return `<div class="pgb2 ${tone}">${arr.map((v,i)=>`<div class="pgb2c ${i===top&&v>0?'istop':''}"><span class="pgb2v">${v>0?fmt(v):''}</span><i style="--h:${Math.max(v>0?4:1.5,v/mx*100)}%"></i><small>${i+1}</small><em class="pgb2t"><b>Dobra ${i+1}</b>${fmt(v)}${sub?` · ${sub(i)}`:''}</em></div>`).join('')}</div>`}
+const pgSeg=(act,cur,opts)=>`<div class="pgseg" role="group">${opts.map(([v,l,n])=>`<button data-act="${act}" data-v="${v}" aria-pressed="${cur===v}">${l}${n!=null?` <span>${n}</span>`:''}</button>`).join('')}</div>`;
 
 V.paginas=()=>{const g=S.pg,b=bounds(S.period);
-  if(!RF)return `<h1>Páginas de venda</h1><p class="sub">Mapa de calor e conversão por botão de cada página.</p><div class="card empty">Entre com uma conta real para ver suas páginas.</div>`;
-  if(!g.data){if(!g.err)pgLoad();return `<h1>Páginas de venda</h1><p class="sub">Mapa de calor e conversão por botão de cada página.</p><div class="card empty">${g.err?esc(g.err):'Carregando as visitas das suas páginas…'}</div>`}
+  if(!RF)return `<h1>Páginas de venda</h1><p class="sub">Mapa de calor, desempenho e checkout de cada página.</p><div class="card empty">Entre com uma conta real para ver suas páginas.</div>`;
+  if(!g.data){if(!g.err)pgLoad();return `<h1>Páginas de venda</h1><p class="sub">Mapa de calor, desempenho e checkout de cada página.</p><div class="card empty">${g.err?esc(g.err):'Carregando as visitas das suas páginas…'}</div>`}
   const B=pgBuyers();const rows=pgRows(b);
   if(g.path!=null&&g.host)return pgDetail(rows.filter(r=>r.host===g.host&&r.path===g.path),B,b);
   const hosts={};rows.forEach(r=>{(hosts[r.host]=hosts[r.host]||{}),(hosts[r.host][r.path]=hosts[r.host][r.path]||[]).push(r)});
   const H=Object.entries(hosts).map(([h,ps])=>{const all=Object.values(ps).flat();return {h,ps,st:pgStats(all,B)}}).sort((a,z)=>z.st.people-a.st.people);
-  return `<h1>Páginas de venda</h1><p class="sub">Mapa de calor e conversão por botão de cada página. ${PLABEL[S.period]}.</p>
+  return `<h1>Páginas de venda</h1><p class="sub">Mapa de calor, desempenho e checkout de cada página. ${PLABEL[S.period]}.</p>
   ${H.length?H.map(F=>{const pages=Object.entries(F.ps).map(([p,rs])=>({p,rs,st:pgStats(rs,B)})).sort((a,z)=>z.st.people-a.st.people);
     return `<div class="card pgf mt"><div class="pgfh"><span class="pgi">${I('<path d="M3 5h18l-7 8v6l-4-2v-4z"/>',18)}</span><div><div class="pgk">Funil de venda</div><b>${esc(F.h)}</b><div class="fa sm">${pages.length} ${pages.length>1?'páginas':'página'} · ${n0(F.st.people)} pessoas · ${n0(F.st.sales)} ${F.st.sales===1?'venda':'vendas'}</div></div></div>
       <div class="pgcards">${pages.map((x,i)=>{const bd=pgBadge(x.p,i),pp=x.st.pp,Fm=Math.min(12,Math.max(1,Math.round(median(pp.map(pgFolds)))));
         const half=div(pp.filter(r=>pgReach(r)>=Math.ceil(Fm/2)).length,pp.length),ck=div(pp.filter(r=>(r.clicks||[]).some(c=>c[3])).length,pp.length);
         const ra=Array.from({length:Fm},(_,k)=>div(pp.filter(r=>pgReach(r)>k).length,pp.length)),SW=300,SH=44,sx=k=>Fm===1?SW/2:k*SW/(Fm-1),sy=v=>4+(SH-8)*(1-v);
-        const spark=`<svg class="pgspark" viewBox="0 0 ${SW} ${SH}" preserveAspectRatio="none"><path d="M0 ${SH} ${ra.map((v,k)=>`L${sx(k)} ${sy(v)}`).join(' ')} L${SW} ${SH} Z" fill="rgba(163,230,53,.18)"/><path d="${ra.map((v,k)=>`${k?'L':'M'}${sx(k)} ${sy(v)}`).join(' ')}" fill="none" stroke="#A3E635" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+        const P=ra.map((v,k)=>[sx(k),sy(v)]),ln=pgSmooth(P);
+        const spark=`<svg class="pgspark" viewBox="0 0 ${SW} ${SH}" preserveAspectRatio="none"><defs><linearGradient id="pgsg${i}${F.h.length}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BEF264" stop-opacity=".38"/><stop offset="1" stop-color="#BEF264" stop-opacity="0"/></linearGradient></defs><path d="${ln} L${SW} ${SH} L0 ${SH} Z" fill="url(#pgsg${i}${F.h.length})"/><path d="${ln}" fill="none" stroke="#BEF264" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
         const step=(l,v,sub)=>`<div class="pgstep"><small>${l}</small><b>${v}</b>${sub?`<span>${sub}</span>`:''}</div>`;
         return `<button class="pgc" data-act="pgopen" data-h="${esc(F.h)}" data-p="${esc(x.p)}">
         <div class="pgth"><iframe class="pgthumb" src="https://${esc(F.h)}${esc(x.p)}${x.p.includes('?')?'&':'?'}astraads_preview=1" title="" loading="lazy" tabindex="-1" sandbox="allow-scripts allow-same-origin" scrolling="no"></iframe><span class="pill ${bd==='Upsell'||bd==='Downsell'?'p-warn':'p-pos'}">${bd}</span></div>
-        <div class="pgb"><div class="pgbt"><b>${esc(pgName(x.p))}</b><span class="pglink">Abrir mapa de calor ›</span></div><span class="fa sm pgtt">${esc((x.rs.find(r=>r.title)||{}).title||(F.h+x.p))}</span>
+        <div class="pgb"><div class="pgbt"><b>${esc(pgName(x.p))}</b><span class="pglink">Abrir análise ›</span></div><span class="fa sm pgtt">${esc((x.rs.find(r=>r.title)||{}).title||(F.h+x.p))}</span>
           <div class="pgfun">${step('Pessoas',n0(x.st.people))}<i>›</i>${step('Leram metade',pct(half))}<i>›</i>${step('Clicaram comprar',pct(ck))}<i>›</i>${step('Compraram',n0(x.st.sales),pct(x.st.conv))}</div>
           <div class="pgsparkw"><span class="fa sm">Quantos continuam lendo, dobra a dobra</span>${spark}</div></div></button>`}).join('')}</div></div>`}).join('')
   :`<div class="card mt"><div class="empty" style="text-align:left;padding:8px 4px"><b>Ainda não há visitas medidas ${PLABEL[S.period]}.</b><p class="sm mut" style="margin:6px 0 0">O script do Astra Ads (o mesmo que já está no seu site) mede sozinho até onde cada pessoa rola, quanto tempo fica em cada parte e onde clica. As páginas aparecem aqui assim que receberem visitas.</p><a class="btn sm mt" href="#rastreamento">Ver o script</a></div></div>`}`};
 
-function pgDetail(all,B,b){const g=S.pg;const nM=pgPeople(all.filter(r=>r.dev==='m')).length,nD=pgPeople(all.filter(r=>r.dev==='d')).length,nT=nM+nD;
-  if(g.dev==='all'&&nT)g.dev=nM>=nD?'m':'d';
-  const rows=g.dev==='all'?all:all.filter(r=>r.dev===g.dev);const st=pgStats(rows,B);const pp=st.pp;
-  const F=Math.min(30,Math.max(1,Math.round(median(pp.map(pgFolds)))));
-  const reach=i=>div(pp.filter(r=>pgReach(r)>i).length,pp.length),reachB=i=>div(st.buy.filter(r=>pgReach(r)>i).length,st.buy.length);
-  const exitAt=i=>div(pp.filter(r=>Math.min(F,pgReach(r))-1===i).length,pp.length);
-  const timeAt=i=>{const rs=pp.filter(r=>pgReach(r)>i);return rs.length?rs.reduce((t,r)=>t+((r.fold_ms||[])[i]||0),0)/rs.length/1000:0};
-  const rev=st.buy.reduce((t,r)=>t+(B[r.vid]||[]).reduce((s,o)=>s+o.val,0),0);const nOrd=st.buy.reduce((t,r)=>t+(B[r.vid]||[]).length,0);
+function pgDetail(all,B,b){const g=S.pg;
+  const byDev=d=>pgPeople(all.filter(r=>r.dev===d)).length,nM=byDev('m'),nD=byDev('d'),nT=nM+nD;
+  if(g.dev==null)g.dev=nT?(nM>=nD?'m':'d'):'all';
+  let rows=g.dev==='all'?all:all.filter(r=>r.dev===g.dev);
+  // anúncios que trouxeram gente para esta página
+  const adN={};rows.forEach(r=>{if(r.ad_id)adN[r.ad_id]=(adN[r.ad_id]||0)+1});const adList=Object.entries(adN).sort((a,z)=>z[1]-a[1]).slice(0,30);
+  if(g.ad!=='all'&&!adN[g.ad])g.ad='all';if(g.ad!=='all')rows=rows.filter(r=>r.ad_id===g.ad);
+  const st0=pgStats(rows,B);let pp=st0.pp;if(g.aud==='buy')pp=st0.buy;else if(g.aud==='nobuy')pp=pp.filter(r=>!B[r.vid]);
+  const buy=pp.filter(r=>B[r.vid]);const st={people:pp.length,sales:buy.length,conv:div(buy.length,pp.length),pp,buy};
+  const F=Math.min(40,Math.max(1,Math.round(median(st0.pp.map(pgFolds)))||1));
+  const C=pgCalc(pp,buy,F);
+  const rev=buy.reduce((t,r)=>t+(B[r.vid]||[]).reduce((s,o)=>s+o.val,0),0);const nOrd=buy.reduce((t,r)=>t+(B[r.vid]||[]).length,0);
   const first=all.reduce((m,r)=>!m||r.created_at<m?r.created_at:m,null);
   const fold=Math.min(g.fold,F-1);
-  // botões da dobra: quem clicou, quem comprou
-  const btn={};pp.forEach(r=>{const seen={};(r.clicks||[]).forEach(c=>{if(!c[4]&&!c[3])return;if(pgFold(r,c[1])!==fold)return;const k=c[2]||'Botão';if(seen[k])return;seen[k]=1;const o=btn[k]||(btn[k]={n:0,buy:0,ck:0});o.n++;if(B[r.vid])o.buy++;if(c[3])o.ck=1})});
-  const btns=Object.entries(btn).sort((a,z)=>z[1].n-a[1].n).slice(0,6);
-  const salesFold=Array.from({length:F},(_,i)=>st.buy.filter(r=>{const ck=(r.clicks||[]).find(c=>c[3]);return ck?Math.min(F-1,pgFold(r,ck[1]))===i:false}).length);
-  const devSel=`<label class="pgdev"><small>Aparelho</small><select class="in" id="pgdev">${[['m','Celular',nM],['d','Computador',nD]].map(([v,l,n])=>`<option value="${v}" ${g.dev===v?'selected':''}>${l} ${nT?Math.round(n/nT*100):0}%</option>`).join('')}<option value="all" ${g.dev==='all'?'selected':''}>Todos</option></select></label>`;
-  const head=`<h1>Páginas de venda</h1><p class="sub">Mapa de calor e conversão por botão de cada página.</p>
-  <div class="card pgnav"><button class="btn sm" data-act="pgback">‹ Páginas</button><span class="pgurl">${icon.lock||''}<b>${esc(g.host)}</b>${esc(g.path)}</span>${first?`<span class="fa sm" style="margin-left:auto">No ar desde ${new Date(first).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</span>`:''}</div>
-  <div class="pgtools"><div class="pgtabs"><button data-act="pgtab" data-v="calor" aria-pressed="${g.tab==='calor'}"><b>Mapa de calor</b><small>onde olham e clicam</small></button><button data-act="pgtab" data-v="desempenho" aria-pressed="${g.tab==='desempenho'}"><b>Desempenho</b><small>números da página</small></button></div>${devSel}</div>
-  ${st.people<PG_MIN?`<p class="fa sm" style="margin:10px 2px 0">Poucas pessoas ainda: ${n0(st.people)} de ${PG_MIN}. Os números ficam mais confiáveis com mais visitas.</p>`:''}`;
-  if(!pp.length)return head+`<div class="card mt empty">Nenhuma visita neste aparelho ${PLABEL[S.period]}.</div>`;
+  const adName=id=>{const a=ADS.find(x=>x.id===id);return a?a.name:'Anúncio '+id};
+  const filters=`<div class="pgfil"><label class="pgdev"><small>Aparelho</small><select class="in" id="pgdev">${[['m','Celular',nM],['d','Computador',nD]].map(([v,l,n])=>`<option value="${v}" ${g.dev===v?'selected':''}>${l} · ${nT?Math.round(n/nT*100):0}%</option>`).join('')}<option value="all" ${g.dev==='all'?'selected':''}>Todos os aparelhos</option></select></label>
+    <div class="pgdev"><small>Quem ver</small>${pgSeg('pgaud',g.aud,[['all','Todos'],['buy','Compradores'],['nobuy','Não compraram']])}</div>
+    ${adList.length?`<label class="pgdev pgadsel"><small>Veio do anúncio</small><select class="in" id="pgad"><option value="all">Todos os anúncios e orgânico</option>${adList.map(([id,n])=>`<option value="${esc(id)}" ${g.ad===id?'selected':''}>${esc(adName(id).slice(0,48))} · ${n}</option>`).join('')}</select></label>`:''}</div>`;
+  const head=`<h1>Páginas de venda</h1><p class="sub">Mapa de calor, desempenho e checkout desta página. ${PLABEL[S.period]}.</p>
+  <div class="card pgnav"><button class="btn sm" data-act="pgback">‹ Páginas</button><span class="pgurl">${icon.lock||''}<b>${esc(g.host)}</b>${esc(g.path)}</span>${first?`<span class="fa sm" style="margin-left:auto">No ar desde ${new Date(first).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</span>`:''}<a class="btn sm" href="https://${esc(g.host)}${esc(g.path)}" target="_blank" rel="noopener">Abrir página ↗</a></div>
+  <div class="pgtools"><div class="pgtabs"><button data-act="pgtab" data-v="calor" aria-pressed="${g.tab==='calor'}"><b>Mapa de calor</b><small>onde olham, param e clicam</small></button><button data-act="pgtab" data-v="desempenho" aria-pressed="${g.tab==='desempenho'}"><b>Desempenho</b><small>retenção, saídas e atenção</small></button><button data-act="pgtab" data-v="checkout" aria-pressed="${g.tab==='checkout'}"><b>Checkout</b><small>do clique ao pagamento</small></button></div></div>
+  ${filters}
+  ${st0.people<PG_MIN?`<p class="fa sm" style="margin:10px 2px 0">Poucas pessoas ainda: ${n0(st0.people)} de ${PG_MIN}. Os números ficam mais confiáveis com mais visitas.</p>`:''}`;
+  if(!pp.length)return head+`<div class="card mt empty">Nenhuma pessoa com esse filtro ${PLABEL[S.period]}.</div>`;
+  if(g.tab==='checkout')return head+pgCheckout(st,B);
   if(g.tab==='desempenho'){
-    const W=760,Hh=230,pl=40,pr=16,pt=26,pb=28,iw=W-pl-pr,ih=Hh-pt-pb;const X=i=>pl+(F===1?iw/2:i*iw/(F-1)),Y=v=>pt+ih*(1-v);
-    const ra=Array.from({length:F},(_,i)=>reach(i)),rb=Array.from({length:F},(_,i)=>reachB(i));
-    const area=`M${X(0)} ${Y(0)} `+ra.map((v,i)=>`L${X(i)} ${Y(v)}`).join(' ')+` L${X(F-1)} ${Y(0)} Z`;
-    const line=ra.map((v,i)=>`${i?'L':'M'}${X(i)} ${Y(v)}`).join(' ');const lineB=rb.map((v,i)=>`${i?'L':'M'}${X(i)} ${Y(v)}`).join(' ');
-    const ex=Array.from({length:F},(_,i)=>exitAt(i)),mx=Math.max(...ex,.01),ms=Math.max(...salesFold,1);
-    const bars=(arr,mx,fmt,col)=>`<div class="pgbars">${arr.map((v,i)=>`<div title="Dobra ${i+1}: ${fmt(v)}"><i style="height:${Math.max(2,v/mx*100)}%;background:${col}"></i><small>${i+1}</small></div>`).join('')}</div>`;
-    return head+`<div class="grid g4 mt" style="gap:12px">${[['Pessoas',n0(st.people)],['Conversão',pct(st.conv)],['Vendas',n0(st.sales)],['Ticket médio',nOrd?brl(rev/nOrd):'—']].map(([l,v])=>`<div class="card kq"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('')}</div>
-    <div class="card mt"><div class="ch"><h2>Retenção da página x compra</h2><div class="r leg"><span><i style="background:#A3E635"></i>Todas as pessoas</span><span><i style="background:#FAFAFA"></i>Compradores</span></div></div>
-      <div class="pgret" id="pgret"><svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none">${[0,.5,1].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.07)"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" class="ax">${v*100}%</text>`).join('')}
-        <path d="${area}" fill="rgba(163,230,53,.28)"/><path d="${line}" fill="none" stroke="#A3E635" stroke-width="2.5"/>${st.buy.length?`<path d="${lineB}" fill="none" stroke="#FAFAFA" stroke-width="2" stroke-dasharray="0"/>`:''}
-        ${ra.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="3.5" fill="#0A0A0A" stroke="#A3E635" stroke-width="2"/><text x="${X(i)}" y="${Y(v)-9}" text-anchor="middle" class="pv">${Math.round(v*100)}%</text><text x="${X(i)}" y="${Hh-8}" text-anchor="middle" class="ax">${i+1}</text>`).join('')}
-        ${ra.map((v,i)=>`<rect class="hz" data-i="${i}" x="${X(i)-iw/Math.max(1,F-1)/2}" y="${pt}" width="${iw/Math.max(1,F-1)}" height="${ih}" fill="transparent"/>`).join('')}</svg>
-        <div class="pgtip" id="pgtip" hidden></div></div><div class="fa sm" style="text-align:center">Dobras da página (cada dobra = uma tela)</div></div>
-    <div class="grid g2 mt" style="gap:14px"><div class="card"><div class="ch"><h2>Saída por dobra</h2><div class="r fa sm">onde as pessoas desistem</div></div>${bars(ex,mx,pct,'#EF4444')}</div>
-      <div class="card"><div class="ch"><h2>Vendas por dobra</h2><div class="r fa sm">onde o comprador clicou para comprar</div></div>${bars(salesFold,ms,v=>v+' vendas','#A3E635')}</div></div>
-    <div class="mini mt"><div><div class="l">Tempo na página (mediana)</div><div class="v">${Math.round(median(pp.map(r=>pgVis(r)/1000)))} s</div></div><div><div class="l">Chegam ao fim</div><div class="v">${pct(reach(F-1))}</div></div><div><div class="l">Visitas no período</div><div class="v">${n0(rows.length)}</div></div><div><div class="l">Compradores que viram a página</div><div class="v">${n0(st.buy.length)}</div></div></div>`}
-  // Mapa de calor
-  const vw=median(pp.map(r=>r.vw||390))||390,vh=median(pp.map(r=>r.vh||700))||700,PW=g.dev==='d'?640:360,sc=PW/vw,FH=Math.round(vh*sc),TH=Math.min(24000,F*FH);
-  return head+`<div class="pgheat mt"><div class="card pgphone"><div class="pgsub"><button data-act="pgheat" data-v="cliques" aria-pressed="${g.heat==='cliques'}">Calor e cliques</button><button data-act="pgheat" data-v="rolagem" aria-pressed="${g.heat==='rolagem'}">Rolagem</button></div>
-      <div class="pgview"><div class="pgrail" aria-label="Dobras">${Array.from({length:F},(_,i)=>{const v=reach(i),t=timeAt(i);return `<button class="pgr ${i===fold?'on':''}" data-act="pgfold" data-i="${i}" data-go="1" title="Dobra ${i+1}: ${pct(v)} chegam · ${N1.format(t)} s"><span class="pgrn">${i+1}</span><span class="pgrb"><i style="width:${Math.max(3,v*100)}%;background:${heatCol(v,1)}"></i></span><span class="pgrv">${Math.round(v*100)}%</span></button>`}).join('')}</div>
-      <div class="pgscreen ${g.dev==='d'?'desk':''}" id="pgscreen" style="width:${PW}px"><div class="pgcanvas" style="width:${PW}px;height:${TH}px">
-        <iframe src="https://${esc(g.host)}${esc(g.path)}${g.path.includes('?')?'&':'?'}astraads_preview=1" title="Página" loading="lazy" sandbox="allow-scripts allow-same-origin" style="width:${vw}px;height:${Math.round(TH/sc)}px;transform:scale(${sc});transform-origin:0 0" scrolling="no" tabindex="-1"></iframe>
-        <canvas id="pgheatc" width="${PW}" height="${TH}" data-sc="${sc}" data-fh="${FH}" data-f="${F}"></canvas>
-        ${Array.from({length:F},(_,i)=>`<button class="pgfold ${i===fold?'on':''}" data-act="pgfold" data-i="${i}" style="top:${i*FH}px;height:${FH}px"><span>Dobra ${i+1}</span></button>`).join('')}</div></div></div>
-      <div class="pgleg">${g.heat==='rolagem'?'<span>Menos gente</span><i class="pgleg-bar"></i><span>Mais gente</span>':'<span>Poucos cliques</span><i class="pgleg-bar"></i><span>Muitos cliques</span>'}</div>
-      <p class="fa sm" style="margin:10px 0 0">Se a página não aparecer no fundo, o site não permite ser exibido dentro de outro; as manchas e as dobras continuam certas.</p></div>
-    <div class="card pgside"><h2>Dobra ${fold+1} <span class="fa" style="font-weight:500">de ${F}</span></h2>
-      <div class="pgbig">${pct(reach(fold))}</div><div class="fa sm">chegam</div><div class="pgbar mt"><i style="width:${reach(fold)*100}%"></i></div>
-      <div class="sm mt"><b>${N1.format(timeAt(fold))} s</b> <span class="fa">na tela, em média</span> · <b>${pct(exitAt(fold))}</b> <span class="fa">saem aqui</span></div>
+    const kpi=(l,v,s,ic)=>`<div class="card pgk2"><div class="pgk2h"><span class="pgk2i">${I(ic,15)}</span>${l}</div><div class="pgk2v">${v}</div><div class="pgk2s">${s}</div></div>`;
+    const ins=pgInsights(st,C,F,{nM,nD,all,B});
+    return head+`<div class="pgkpis mt">${kpi('Pessoas',n0(st.people),`${n0(rows.length)} visitas no período`,'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.2 6-5.2s5.4 1.8 6 5.2M16 4.8a3.2 3.2 0 0 1 0 6.4M18.5 14.8c1.4.7 2.3 2.4 2.5 5.2"/>')}
+      ${kpi('Conversão',pct(st.conv),`${n0(st.sales)} ${st.sales===1?'pessoa comprou':'pessoas compraram'}`,'<path d="M4 17l6-6 4 4 6-7"/><path d="M15 8h5v5"/>')}
+      ${kpi('Faturamento',brl(rev),nOrd?`ticket médio ${brl(rev/nOrd)}`:'sem vendas ligadas a esta página','<path d="M12 3v18M16.5 7.5c-.8-1.4-2.4-2-4.5-2-2.6 0-4.2 1.3-4.2 3.1 0 4.2 9 2.4 9 6.6 0 1.9-1.8 3.3-4.6 3.3-2.4 0-4-.8-4.9-2.4"/>')}
+      ${kpi('Tempo na página',Math.round(median(pp.map(r=>pgVis(r)/1000)))+' s',`mediana · ${pct(C.R[F-1])} chegam ao fim`,'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/>')}</div>
+    ${ins.length?`<div class="card mt pgins"><div class="ch"><h2>O que os números dizem</h2><div class="r fa sm">leitura automática desta página</div></div><div class="pginsl">${ins.map(x=>`<div class="pgin ${x.t}"><span class="pgini">${I(x.ic,16)}</span><div><b>${x.h}</b><p>${x.p}</p></div>${x.f!=null?`<button class="btn sm" data-act="pgfold" data-i="${x.f}" data-go="1" data-tab="calor">Ver no mapa</button>`:''}</div>`).join('')}</div></div>`:''}
+    <div class="card mt pgchart"><div class="ch"><h2>Retenção da página x compra</h2><div class="r leg"><span><i style="background:#BEF264"></i>Todas as pessoas</span>${buy.length?'<span><i style="background:#FAFAFA"></i>Quem comprou</span>':''}</div></div>
+      <div class="pgret" id="pgret" data-f="${F}"></div><div class="fa sm" style="text-align:center;margin-top:4px">Dobras da página · cada dobra é uma tela do aparelho</div></div>
+    <div class="grid g2 mt" style="gap:14px"><div class="card pgchart"><div class="ch"><h2>Onde as pessoas desistem</h2><div class="r fa sm">saída por dobra</div></div>${pgBars(C.EX,v=>pct(v,0),'neg',i=>pct(C.R[i],0)+' chegaram')}</div>
+      <div class="card pgchart"><div class="ch"><h2>Onde prendem a atenção</h2><div class="r fa sm">segundos médios por dobra</div></div>${pgBars(C.TM,v=>N1.format(v)+' s','att',i=>pct(C.R[i],0)+' chegaram')}</div></div>
+    <div class="grid g2 mt" style="gap:14px"><div class="card pgchart"><div class="ch"><h2>Onde decidem comprar</h2><div class="r fa sm">dobra do clique de quem comprou</div></div>${buy.length?pgBars(C.SF,v=>n0(v)+(v===1?' venda':' vendas'),'pos'):'<p class="fa sm" style="margin:30px 0;text-align:center">Nenhuma venda ligada a esta página com esse filtro.</p>'}</div>
+      <div class="card pgchart"><div class="ch"><h2>Cliques perdidos</h2><div class="r fa sm">toques em algo que não é botão</div></div>${C.dead.some(x=>x)?pgBars(C.dead.map((x,i)=>x+C.rage[i]),v=>n0(v)+' toques','warn',i=>C.rage[i]?C.rage[i]+' de raiva':'sem raiva'):'<p class="fa sm" style="margin:30px 0;text-align:center">Ninguém tocou em áreas que não são botão.</p>'}</div></div>`}
+  // ===== Mapa de calor =====
+  const VW=Math.round(median(st0.pp.map(r=>r.vw||390))||390),VH=Math.round(median(st0.pp.map(r=>r.vh||700))||700),TH=Math.min(40000,F*VH);
+  const btn={};pp.forEach(r=>{const seen={};(r.clicks||[]).forEach(c=>{if(!c[4]&&!c[3])return;if(Math.min(F-1,pgFold(r,c[1]))!==fold)return;const k=pgLabel(c);if(seen[k])return;seen[k]=1;const o=btn[k]||(btn[k]={n:0,buy:0,ck:0});o.n++;if(B[r.vid])o.buy++;if(c[3])o.ck=1})});
+  const btns=Object.entries(btn).sort((a,z)=>z[1].n-a[1].n).slice(0,6);const els=pgElems(pp,B).slice(0,8);
+  const modes=[['cliques','Cliques',I('<path d="M9 3v4M3 9h4M5 5l2.5 2.5M12 10l8 3-3.5 1.5L15 18z"/>',14)],['rolagem','Rolagem',I('<path d="M12 4v16M8 16l4 4 4-4M8 8l4-4 4 4"/>',14)],['atencao','Atenção',I('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',14)],['perdidos','Cliques perdidos',I('<circle cx="12" cy="12" r="8"/><path d="M8.5 8.5l7 7"/>',14)]];
+  const legend={cliques:'<span>Poucos cliques</span><i class="pgleg-bar"></i><span>Muitos cliques</span>',rolagem:'<span>Pouca gente</span><i class="pgleg-bar"></i><span>Todo mundo</span>',atencao:'<span>Passam rápido</span><i class="pgleg-bar"></i><span>Param e leem</span>',perdidos:'<span class="pglk"><i class="pgdot dead"></i>Toque em algo que não é botão</span><span class="pglk"><i class="pgdot rage"></i>Clique de raiva (3+ toques seguidos)</span>'}[g.heat];
+  return head+`<div class="pgheat mt ${g.full?'pgfull':''}" id="pgheatwrap"><div class="card pgviewer">
+      <div class="pgvbar">${g.full?`<div class="pgvt"><b>${esc(g.host)}${esc(g.path)}</b><span class="fa sm">${n0(st.people)} pessoas · ${g.dev==='d'?'computador':g.dev==='m'?'celular':'todos'}${g.aud!=='all'?(g.aud==='buy'?' · compradores':' · não compraram'):''}</span></div>`:''}
+        <div class="pgmodes" role="group">${modes.map(([v,l,ic])=>`<button data-act="pgheat" data-v="${v}" aria-pressed="${g.heat===v}">${ic}<span>${l}</span></button>`).join('')}</div>
+        <div class="pgzoom" role="group" aria-label="Zoom"><button data-act="pgzoom" data-v="fit" aria-pressed="${g.zoom==='fit'}" title="Encaixar na largura">Largura</button><button data-act="pgzoom" data-v="page" aria-pressed="${g.zoom==='page'}" title="Ver a página inteira de uma vez">Página inteira</button><button data-act="pgzoom" data-v="-" aria-label="Diminuir">−</button><span id="pgzl">100%</span><button data-act="pgzoom" data-v="+" aria-label="Aumentar">+</button></div>
+        <button class="pgfs" data-act="pgfull" title="${g.full?'Sair da tela cheia (Esc)':'Tela cheia'}">${g.full?I('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',16)+'<span>Fechar</span>':I('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',16)+'<span>Tela cheia</span>'}</button></div>
+      <div class="pgview"><div class="pgrail" aria-label="Dobras"><div class="pgrailh"><span>Dobra</span><span>chegam</span></div>${C.R.map((v,i)=>`<button class="pgr ${i===fold?'on':''}" data-act="pgfold" data-i="${i}" data-go="1" title="Dobra ${i+1}: ${pct(v)} chegam · ${N1.format(C.TM[i])} s em média"><span class="pgrn">${i+1}</span><span class="pgrb"><i style="width:${Math.max(3,v*100)}%;background:${heatCol(v,1)}"></i></span><span class="pgrv">${Math.round(v*100)}%</span></button>`).join('')}</div>
+      <div class="pgscreen ${g.dev==='d'?'desk':'mob'}" id="pgscreen"><div class="pgsizer" id="pgsizer"><div class="pgcanvas" id="pgcv" data-vw="${VW}" data-vh="${VH}" data-th="${TH}" data-f="${F}" style="width:${VW}px;height:${TH}px">
+        <iframe id="pgif" src="https://${esc(g.host)}${esc(g.path)}${g.path.includes('?')?'&':'?'}astraads_preview=1" title="Página" sandbox="allow-scripts allow-same-origin" style="width:${VW}px;height:${TH}px" scrolling="no" tabindex="-1"></iframe>
+        <canvas id="pgheatc"></canvas><div class="pgbubs" id="pgbubs"></div>
+        ${Array.from({length:F},(_,i)=>`<button class="pgfold ${i===fold?'on':''}" data-act="pgfold" data-i="${i}" style="top:${i*VH}px;height:${VH}px"><span>Dobra ${i+1} · ${Math.round(C.R[i]*100)}%</span></button>`).join('')}</div></div></div></div>
+      <div class="pgleg">${legend}${g.heat==='cliques'?`<label class="pgbubt"><input type="checkbox" id="pgbub" ${g.bub?'checked':''}> Contagem nos botões</label>`:''}</div>
+      <p class="fa sm pgnote">Se a página não aparecer no fundo, o site não deixa ser exibido dentro de outro; as manchas e as dobras continuam certas.</p></div>
+    <div class="pgside"><div class="card"><h2>Dobra ${fold+1} <span class="fa" style="font-weight:500">de ${F}</span></h2>
+      <div class="pgsidek"><div><div class="pgbig">${pct(C.R[fold],0)}</div><div class="fa sm">chegam aqui</div></div><div><div class="pgbig sm">${N1.format(C.TM[fold])}s</div><div class="fa sm">na tela, em média</div></div><div><div class="pgbig sm neg">${pct(C.EX[fold],0)}</div><div class="fa sm">saem aqui</div></div></div>
+      <div class="pgbar mt"><i style="width:${C.R[fold]*100}%"></i></div>
+      ${C.dead[fold]||C.rage[fold]?`<p class="sm mt" style="color:#FDBA74">${C.dead[fold]?`${C.dead[fold]} ${C.dead[fold]===1?'toque':'toques'} em algo que não é botão`:''}${C.dead[fold]&&C.rage[fold]?' · ':''}${C.rage[fold]?`${C.rage[fold]} de raiva`:''}</p>`:''}
       <h3 class="mt2" style="font-size:14px">Botões desta dobra</h3>
-      ${btns.length?btns.map(([l,o])=>`<div class="pgbtn"><span class="pgbtnl ${o.ck?'ck':''}">${esc(l)} →</span><b>${o.n}</b><span class="fa sm">${o.n===1?'pessoa':'pessoas'}</span></div><div class="pgbuy"><span><i class="dotg"></i>${o.buy} ${o.buy===1?'comprou':'compraram'}</span><span><i class="dotx"></i>${o.n-o.buy} não ${o.n-o.buy===1?'comprou':'compraram'}</span></div>`).join(''):'<p class="fa sm">Ninguém clicou em botões nesta dobra ainda.</p>'}
-      <p class="fa sm mt2">Clique nas dobras da página para ver cada parte.</p></div></div>`}
+      ${btns.length?btns.map(([l,o])=>`<div class="pgbtn"><span class="pgbtnl ${o.ck?'isck':''}">${esc(l)} →</span><b>${o.n}</b><span class="fa sm">${o.n===1?'pessoa':'pessoas'}</span></div><div class="pgbuy"><span><i class="dotg"></i>${o.buy} ${o.buy===1?'comprou':'compraram'}</span><span><i class="dotx"></i>${o.n-o.buy} não ${o.n-o.buy===1?'comprou':'compraram'}</span></div>`).join(''):'<p class="fa sm">Ninguém clicou em botões nesta dobra ainda.</p>'}</div>
+      <div class="card mt"><h2>Mais clicados na página</h2><p class="fa sm" style="margin:2px 0 10px">Toque para ir até o botão</p>
+      ${els.length?`<div class="pgels">${els.map(e=>`<button class="pgel" data-act="pgfold" data-i="${Math.min(F-1,e.fold)}" data-go="1"><span class="pgelt ${e.ck?'isck':''}">${esc(e.l)}</span><span class="pgeln"><b>${n0(e.n)}</b> ${pct(div(e.n,pp.length),0)}</span><span class="pgelb"><i style="width:${div(e.n,els[0].n)*100}%"></i></span><span class="fa sm">dobra ${Math.min(F-1,e.fold)+1} · ${e.buy} ${e.buy===1?'comprou':'compraram'} (${pct(div(e.buy,e.n),0)})</span></button>`).join('')}</div>`:'<p class="fa sm">Ainda sem cliques em botões.</p>'}</div></div></div>`}
+
+// Leitura automática da página: frases curtas com o que mais importa
+function pgInsights(st,C,F,x){const out=[],R=C.R;
+  let drop=-1,dv=0;for(let i=0;i<F-1;i++){const d=R[i]-R[i+1];if(d>dv){dv=d;drop=i}}
+  if(drop>=0&&dv>=.08)out.push({t:'neg',ic:'<path d="M4 7l6 6 4-4 6 7"/><path d="M15 16h5v-5"/>',h:`A maior perda é da dobra ${drop+1} para a ${drop+2}`,p:`${pct(dv,0)} das pessoas saem nessa passagem. Vale olhar o que aparece no fim da dobra ${drop+1}: texto longo, preço cedo demais ou falta de um motivo para continuar.`,f:drop});
+  const tm=Math.max(...C.TM),ta=C.TM.indexOf(tm);if(tm>0)out.push({t:'att',ic:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',h:`A dobra ${ta+1} é a que mais prende`,p:`Quem chega lá fica ${N1.format(tm)} s em média. É o lugar certo para a oferta ou um botão de compra.`,f:ta});
+  if(st.buy.length){const sf=Math.max(...C.SF),si=C.SF.indexOf(sf);if(sf>0)out.push({t:'pos',ic:'<path d="m5 12 5 5 9-10"/>',h:`Quem compra decide na dobra ${si+1}`,p:`${sf} de ${st.buy.length} compradores clicaram para comprar ali, mas só ${pct(R[si],0)} das pessoas chegam até essa dobra.${R[si]<.5?' Um botão mais acima pode pegar quem desiste antes.':''}`,f:si})}
+  const dz=C.dead.map((v,i)=>v+C.rage[i]),dm=Math.max(...dz),di=dz.indexOf(dm);if(dm>=3)out.push({t:'warn',ic:'<circle cx="12" cy="12" r="8"/><path d="M8.5 8.5l7 7"/>',h:`Muita gente toca na dobra ${di+1} sem nada acontecer`,p:`${dm} toques em algo que não é botão${C.rage[di]?`, ${C.rage[di]} deles de raiva`:''}. Se for uma imagem, um preço ou um selo, pode valer transformar em botão.`,f:di});
+  const end=R[F-1];if(F>2)out.push({t:end<.15?'neg':'pos',ic:'<path d="M12 4v16M6 14l6 6 6-6"/>',h:`${pct(end,0)} chegam ao fim da página`,p:end<.15?'A página é longa para o público: o que estiver no final quase ninguém vê. Garanta a oferta e a garantia antes do meio.':'Boa parte do público lê a página toda.',f:F-1});
+  if(x.nM>=20&&x.nD>=20){const cm=pgStats(x.all.filter(r=>r.dev==='m'),x.B).conv,cd=pgStats(x.all.filter(r=>r.dev==='d'),x.B).conv;if(cm||cd){const best=cm>=cd?'celular':'computador',k=Math.max(cm,cd)/Math.max(1e-9,Math.min(cm,cd));if(isFinite(k)&&k>=1.4)out.push({t:'att',ic:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 17h2"/>',h:`Converte mais no ${best}`,p:`Celular ${pct(cm)} contra computador ${pct(cd)}. Confira como a página aparece no ${best==='celular'?'computador':'celular'}.`})}}
+  return out.slice(0,5)}
+
+// Checkout: do clique no botão até o pagamento (pelos eventos do script e pelos pedidos das plataformas)
+function pgCheckout(st,B){const g=S.pg,b=bounds(S.period),pp=st.pp,O=pgOrders();
+  const ic={},hosts={};(g.ic||[]).forEach(e=>{const i=pgDay(e.created_at);if(i<b.d0||i>b.d1)return;const t=+new Date(e.created_at);if(!ic[e.vid]||t<ic[e.vid])ic[e.vid]=t;try{const h=new URL(e.data&&e.data.url||'').hostname;if(h)hosts[h]=(hosts[h]||0)+1}catch(_){}});
+  const clicked=pp.filter(r=>ic[r.vid]||(r.clicks||[]).some(c=>c[3]));
+  const withOrd=clicked.filter(r=>(O[r.vid]||[]).length),paid=clicked.filter(r=>B[r.vid]),paidAny=pp.filter(r=>B[r.vid]);
+  const ords=pp.flatMap(r=>O[r.vid]||[]);const pix=ords.filter(o=>o.method==='Pix'),pixPaid=pix.filter(o=>o.status==='aprovada'),card=ords.filter(o=>o.method==='Cartão'),cardOk=card.filter(o=>o.status==='aprovada'),cardNo=card.filter(o=>o.status==='recusada');
+  const ttp=paid.map(r=>{const o=(B[r.vid]||[])[0];return o&&ic[r.vid]?(+o.ts-ic[r.vid])/60000:null}).filter(v=>v!=null&&v>=0&&v<1440);
+  const ab=clicked.length-withOrd.length;const H=Object.entries(hosts).sort((a,z)=>z[1]-a[1]);
+  const steps=[['Viram a página',pp.length,'pessoas'],['Clicaram para comprar',clicked.length,'foram ao checkout'],['Geraram pedido',withOrd.length,'Pix, boleto ou cartão'],['Pagaram',paid.length||paidAny.length,'venda aprovada']];
+  const mx=Math.max(1,steps[0][1]);
+  const fun=`<div class="pgfun2">${steps.map(([l,v,s],i)=>{const prev=i?steps[i-1][1]:0,k=i?div(v,prev):1;return `<div class="pgf2s"><div class="pgf2bar"><i style="--w:${Math.max(4,v/mx*100)}%"></i></div><div class="pgf2t"><small>${l}</small><b>${n0(v)}</b><span>${i?`${pct(k,0)} da etapa anterior`:s}</span></div>${i?`<em class="pgf2d">−${n0(Math.max(0,prev-v))}</em>`:''}</div>`}).join('')}</div>`;
+  const tile=(l,v,s,tone)=>`<div class="pgtile ${tone||''}"><small>${l}</small><b>${v}</b><span>${s}</span></div>`;
+  return `<div class="card mt pgchart"><div class="ch"><h2>Funil do checkout</h2><div class="r fa sm">${n0(pp.length)} pessoas ${PLABEL[S.period]}</div></div>${fun}</div>
+  <div class="pgtiles mt">${tile('Abandonaram o checkout',n0(ab),clicked.length?`${pct(div(ab,clicked.length),0)} de quem clicou não gerou pedido`:'ninguém clicou ainda','neg')}
+    ${tile('Pix pago',pix.length?pct(div(pixPaid.length,pix.length),0):'—',`${n0(pixPaid.length)} de ${n0(pix.length)} Pix gerados`,'pos')}
+    ${tile('Cartão aprovado',card.length?pct(div(cardOk.length,card.length),0):'—',card.length?`${n0(cardOk.length)} aprovados · ${n0(cardNo.length)} recusados`:'nenhuma tentativa no cartão')}
+    ${tile('Do clique ao pagamento',ttp.length?(median(ttp)<1?'< 1 min':Math.round(median(ttp))+' min'):'—',ttp.length?'tempo mediano de quem comprou':'precisa de compras com o clique medido')}</div>
+  <div class="grid g2 mt" style="gap:14px"><div class="card"><div class="ch"><h2>Para onde vão</h2><div class="r fa sm">checkout que recebeu os cliques</div></div>
+    ${H.length?H.slice(0,4).map(([h,n])=>`<div class="pgdom"><span>${icon.lock||''}<b>${esc(h)}</b></span><span class="fa sm">${n0(n)} ${n===1?'clique':'cliques'}</span></div>`).join(''):'<p class="fa sm">Os cliques no botão de compra aparecem aqui.</p>'}</div>
+  <div class="card pgck"><div class="ch"><h2>Mapa de calor dentro do checkout</h2></div><p class="sm" style="margin:0">O mapa de calor funciona em qualquer página onde o script do Astra Ads estiver instalado. ${H.length?`O seu checkout (<b>${esc(H[0][0])}</b>) é da plataforma de pagamento, então o script só roda lá se ela deixar colar um código no checkout.`:'Se o checkout for da plataforma de pagamento, o script só roda lá se ela deixar colar um código no checkout.'}</p>
+    <ul class="pgckl"><li>Se a plataforma tiver um campo de <b>script personalizado</b> ou <b>código no &lt;head&gt;</b> do checkout, cole o mesmo script do Astra Ads. O checkout aparece sozinho na lista de páginas, com mapa de calor e rolagem.</li><li>Se só aceitar o ID do pixel, o mapa de calor não entra, mas este funil continua: clique, pedido gerado, Pix pago e cartão recusado.</li></ul>
+    <a class="btn sm mt" href="#rastreamento">Copiar o script</a></div></div>`}
+
 V.paginas.after=()=>{pgLoad();const g=S.pg;
-  const scr=$('#pgscreen'),cv=$('#pgheatc');if(scr&&cv){const FH=+cv.dataset.fh;scr.scrollTop=g.goFold!=null?Math.max(0,g.goFold*FH-24):(g.scr||0);g.goFold=null;scr.addEventListener('scroll',()=>{g.scr=scr.scrollTop},{passive:true})}
-  const c=$('#pgheatc');if(c){const rows0=pgRows(bounds(S.period)).filter(r=>r.host===g.host&&r.path===g.path&&(g.dev==='all'||r.dev===g.dev));const pp=pgPeople(rows0);
-    const ctx=c.getContext('2d'),W=c.width,H=c.height,sc=+c.dataset.sc,FH=+c.dataset.fh,F=+c.dataset.f;
-    const reachAt=i=>div(pp.filter(r=>pgReach(r)>i).length,pp.length);
-    if(g.heat==='rolagem'){ // degradê suave de cima (todo mundo) para baixo (pouca gente) e linhas de 75%, 50% e 25%
-      const gr=ctx.createLinearGradient(0,0,0,H);for(let i=0;i<F;i++){const v=reachAt(i);gr.addColorStop(Math.min(1,(i+.5)/F),heatCol(v,.42))}ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
-      [.75,.5,.25].forEach(th=>{let i=0;while(i<F&&reachAt(i)>=th)i++;if(i>=F)return;const y=i*FH;ctx.setLineDash([6,5]);ctx.strokeStyle='rgba(10,10,10,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();ctx.setLineDash([]);
-        const tx=Math.round(th*100)+'% chegam até aqui';ctx.font='600 12px "Poppins",sans-serif';const tw=ctx.measureText(tx).width+16;ctx.fillStyle='rgba(10,10,10,.88)';ctx.beginPath();ctx.roundRect?ctx.roundRect(W-tw-8,y-12,tw,24,12):ctx.rect(W-tw-8,y-12,tw,24);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(tx,W-tw,y+4)})}
-    else{const off=document.createElement('canvas');off.width=W;off.height=H;const o=off.getContext('2d');const R=Math.max(14,W/18);
-      pp.forEach(r=>{const s=W/(r.vw||390);(r.clicks||[]).forEach(cl=>{if(!cl[0]&&!cl[1])return;const x=cl[0]*W,y=cl[1]*s;if(y>H)return;const gr=o.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,'rgba(0,0,0,.35)');gr.addColorStop(1,'rgba(0,0,0,0)');o.fillStyle=gr;o.fillRect(x-R,y-R,2*R,2*R)})});
-      // véu leve para as manchas aparecerem; atenção (tempo) numa faixa fina na lateral
-      ctx.fillStyle='rgba(10,10,10,.16)';ctx.fillRect(0,0,W,H);
-      const maxT=Math.max(1,...Array.from({length:F},(_,i)=>pp.reduce((t,r)=>t+((r.fold_ms||[])[i]||0),0)));
-      for(let i=0;i<F;i++){const t=pp.reduce((s,r)=>s+((r.fold_ms||[])[i]||0),0)/maxT;ctx.fillStyle=heatCol(t,.9);ctx.fillRect(W-6,i*FH+2,6,FH-4)}
-      const img=o.getImageData(0,0,W,H),d=img.data;for(let k=0;k<d.length;k+=4){const a=d[k+3]/255;if(a<.02)continue;const [rr,gg,bb]=heatRGB(Math.min(1,a*1.6));d[k]=rr;d[k+1]=gg;d[k+2]=bb;d[k+3]=Math.min(235,60+a*400)}
-      o.putImageData(img,0,0);ctx.drawImage(off,0,0)}}
-  const ret=$('#pgret');if(ret){const tip=$('#pgtip');const rows0=pgRows(bounds(S.period)).filter(r=>r.host===g.host&&r.path===g.path&&(g.dev==='all'||r.dev===g.dev));const B=pgBuyers();const st=pgStats(rows0,B),pp=st.pp;
-    const F=Math.min(30,Math.max(1,Math.round(median(pp.map(pgFolds)))));
-    ret.querySelectorAll('.hz').forEach(h=>{h.addEventListener('mouseenter',()=>{const i=+h.dataset.i;const ch=div(pp.filter(r=>pgReach(r)>i).length,pp.length),sa=div(pp.filter(r=>Math.min(F,pgReach(r))-1===i).length,pp.filter(r=>pgReach(r)>i).length),db=div(st.buy.filter(r=>pgReach(r)>i).length,st.buy.length);
-      tip.innerHTML=`<b>Dobra ${i+1}</b><div><span>Chegam aqui</span><b>${pct(ch)}</b></div><div><span>Saem aqui</span><b>${pct(sa)}</b></div><div><span>Dos compradores</span><b>${st.buy.length?pct(db):'—'}</b></div>`;tip.hidden=false;
-      const r=h.getBoundingClientRect(),p=ret.getBoundingClientRect();tip.style.left=Math.min(p.width-190,Math.max(0,r.left-p.left+r.width/2+10))+'px';tip.style.top='10px'});h.addEventListener('mouseleave',()=>{tip.hidden=true})})}};
+  const wrap=$('#pgheatwrap');if(wrap){document.body.classList.toggle('pgfull-on',!!g.full)}else document.body.classList.remove('pgfull-on');
+  const scr=$('#pgscreen'),cv=$('#pgcv');
+  if(scr&&cv){pgZoom();const VH=+cv.dataset.vh;
+    if(g.goFold!=null)scr.scrollTop=Math.max(0,g.goFold*VH*g.z-24);else if(g.scrK!=null)scr.scrollTop=g.scrK*scr.scrollHeight;g.goFold=null;
+    scr.addEventListener('scroll',()=>{g.scrK=scr.scrollTop/Math.max(1,scr.scrollHeight)},{passive:true});
+    const ro=new ResizeObserver(()=>{if(g.zoom==='fit')pgZoom()});ro.observe(scr);OBS.push(ro);
+    pgDraw();if(g.layout&&g.layout.k===g.host+g.path+cv.dataset.vw)pgBubbles();pgClones()}
+  const ret=$('#pgret');if(ret){pgRetChart(ret);const ro=new ResizeObserver(()=>pgRetChart(ret));ro.observe(ret);OBS.push(ro)}};
+function pgZoom(){const g=S.pg,scr=$('#pgscreen'),cv=$('#pgcv'),sz=$('#pgsizer');if(!scr||!cv)return;const VW=+cv.dataset.vw,TH=+cv.dataset.th;
+  scr.classList.toggle('pgwhole',g.zoom==='page');const W=scr.clientWidth-2,H=scr.clientHeight-2;
+  if(g.zoom==='page'){ // página inteira: corta a página em colunas lado a lado para caber na tela num tamanho legível
+    if(sz.dataset.cols)return;const gap=14;let best={k:1,z:Math.min(W/VW,H/TH)};for(let k=2;k<=8;k++){const z=Math.min((W-(k-1)*gap-8)/(k*VW),(H-8)*k/TH);if(z>best.z*1.02)best={k,z}}
+    const {k,z}=best,colH=Math.ceil(TH/k);sz.dataset.cols=k;sz.classList.add('pgcols');sz.style.width='';sz.style.height='';
+    for(let i=0;i<k;i++){const col=document.createElement('div');col.className='pgcol';col.style.width=Math.round(VW*z)+'px';col.style.height=Math.round(Math.min(colH,TH-i*colH)*z)+'px';
+      const node=i===0?cv:cv.cloneNode(true);if(i){node.removeAttribute('id');node.classList.add('pgclone');node.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'))}
+      node.style.transform=`translateY(${-i*colH*z}px) scale(${z})`;col.appendChild(node);sz.appendChild(col)}
+    g.z=z;const zl=$('#pgzl');if(zl)zl.textContent=Math.round(z*100)+'%';return}
+  let z=g.zoom==='fit'?W/VW:+g.zoom||1;z=Math.max(.04,Math.min(3,z));
+  cv.style.transform=`scale(${z})`;sz.style.width=Math.round(VW*z)+'px';sz.style.height=Math.round(TH*z)+'px';g.z=z;const zl=$('#pgzl');if(zl)zl.textContent=Math.round(z*100)+'%'}
+// Desenha o calor em pixels da página (o zoom só aumenta ou diminui o desenho)
+function pgDraw(){const g=S.pg,c=$('#pgheatc'),cv=$('#pgcv');if(!c||!cv)return;const VW=+cv.dataset.vw,VH=+cv.dataset.vh,TH=+cv.dataset.th,F=+cv.dataset.f;
+  const B=pgBuyers();let rows=pgRows(bounds(S.period)).filter(r=>r.host===g.host&&r.path===g.path&&(g.dev==='all'||r.dev===g.dev));if(g.ad!=='all')rows=rows.filter(r=>r.ad_id===g.ad);
+  let pp=pgPeople(rows);if(g.aud==='buy')pp=pp.filter(r=>B[r.vid]);else if(g.aud==='nobuy')pp=pp.filter(r=>!B[r.vid]);
+  const cs=Math.min(1,Math.sqrt(7e6/(VW*TH)),16000/TH);c.width=Math.max(1,Math.round(VW*cs));c.height=Math.max(1,Math.round(TH*cs));c.style.width=VW+'px';c.style.height=TH+'px';
+  const ctx=c.getContext('2d');ctx.setTransform(cs,0,0,cs,0,0);const C=pgCalc(pp,pp.filter(r=>B[r.vid]),F);
+  const label=(y,tx,bg)=>{ctx.font='600 13px "Poppins",sans-serif';const tw=ctx.measureText(tx).width+20;ctx.fillStyle=bg||'rgba(10,10,10,.88)';ctx.beginPath();ctx.roundRect?ctx.roundRect(VW-tw-10,y-14,tw,28,14):ctx.rect(VW-tw-10,y-14,tw,28);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(tx,VW-tw,y+5)};
+  if(g.heat==='rolagem'){const gr=ctx.createLinearGradient(0,0,0,TH);for(let i=0;i<F;i++)gr.addColorStop(Math.min(1,(i+.5)/F),heatCol(C.R[i],.46));ctx.fillStyle=gr;ctx.fillRect(0,0,VW,TH);
+    [.75,.5,.25].forEach(th=>{let i=0;while(i<F&&C.R[i]>=th)i++;if(i>=F)return;const y=i*VH;ctx.setLineDash([8,6]);ctx.strokeStyle='rgba(10,10,10,.9)';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(VW,y);ctx.stroke();ctx.setLineDash([]);label(y,Math.round(th*100)+'% chegam até aqui')})}
+  else if(g.heat==='atencao'){const mx=Math.max(...C.TM,.01);const gr=ctx.createLinearGradient(0,0,0,TH);for(let i=0;i<F;i++)gr.addColorStop(Math.min(1,(i+.5)/F),heatCol(C.TM[i]/mx,.5));ctx.fillStyle=gr;ctx.fillRect(0,0,VW,TH);
+    for(let i=0;i<F;i++)if(C.R[i]>0)label(i*VH+VH/2,`${N1.format(C.TM[i])} s em média`,C.TM[i]===mx?'rgba(220,38,38,.92)':null)}
+  else if(g.heat==='perdidos'){ctx.fillStyle='rgba(10,10,10,.28)';ctx.fillRect(0,0,VW,TH);
+    pp.forEach(r=>{const s=VW/(r.vw||390);const rg=new Set(pgRage(r));(r.clicks||[]).forEach(cl=>{if(cl[4]||cl[3])return;if(rg.has(cl))return;const x=cl[0]*VW,y=cl[1]*s;if(y>TH)return;ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.fillStyle='rgba(251,146,60,.35)';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#FB923C';ctx.stroke()});
+      rg.forEach(cl=>{const x=cl[0]*VW,y=cl[1]*s;if(y>TH)return;const gr=ctx.createRadialGradient(x,y,0,x,y,26);gr.addColorStop(0,'rgba(239,68,68,.75)');gr.addColorStop(1,'rgba(239,68,68,0)');ctx.fillStyle=gr;ctx.fillRect(x-26,y-26,52,52);ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fillStyle='#EF4444';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke()})})}
+  else{const off=document.createElement('canvas');off.width=c.width;off.height=c.height;const o=off.getContext('2d');o.setTransform(cs,0,0,cs,0,0);const R=Math.max(16,VW/16);
+    pp.forEach(r=>{const s=VW/(r.vw||390);(r.clicks||[]).forEach(cl=>{if(!cl[0]&&!cl[1])return;const x=cl[0]*VW,y=cl[1]*s;if(y>TH)return;const gr=o.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,'rgba(0,0,0,.34)');gr.addColorStop(1,'rgba(0,0,0,0)');o.fillStyle=gr;o.fillRect(x-R,y-R,2*R,2*R)})});
+    ctx.fillStyle='rgba(10,10,10,.14)';ctx.fillRect(0,0,VW,TH);
+    const img=o.getImageData(0,0,off.width,off.height),d=img.data;for(let k=0;k<d.length;k+=4){const a=d[k+3]/255;if(a<.02)continue;const [rr,gg,bb]=heatRGB(Math.min(1,a*1.6));d[k]=rr;d[k+1]=gg;d[k+2]=bb;d[k+3]=Math.min(235,60+a*400)}
+    o.putImageData(img,0,0);ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(off,0,0)}}
+function pgClones(){const c=$('#pgheatc');if(!c)return;document.querySelectorAll('.pgclone canvas').forEach(k=>{k.width=c.width;k.height=c.height;k.style.width=c.style.width;k.style.height=c.style.height;k.getContext('2d').drawImage(c,0,0)});const b=$('#pgbubs');if(b)document.querySelectorAll('.pgclone .pgbubs').forEach(k=>{k.innerHTML=b.innerHTML})}
+// Contagem em cima de cada botão: a página (aberta no painel) informa onde estão os botões
+window.addEventListener('message',e=>{const d=e.data;if(!d||d.astraads!=='layout'||!Array.isArray(d.els))return;const f=$('#pgif');if(!f||e.source!==f.contentWindow)return;const cv=$('#pgcv');if(!cv)return;
+  S.pg.layout={k:S.pg.host+S.pg.path+cv.dataset.vw,h:+d.h||0,els:d.els.slice(0,300).filter(x=>Array.isArray(x)&&x.length>=5).map(x=>[String(x[0]||'').slice(0,40),+x[1]||0,+x[2]||0,+x[3]||0,+x[4]||0])};pgBubbles()});
+function pgBubbles(){const g=S.pg,box=$('#pgbubs'),cv=$('#pgcv');if(!box||!cv)return;box.innerHTML='';if(g.heat!=='cliques'||!g.bub||!g.layout)return;const VW=+cv.dataset.vw;
+  const B=pgBuyers();let rows=pgRows(bounds(S.period)).filter(r=>r.host===g.host&&r.path===g.path&&(g.dev==='all'||r.dev===g.dev));if(g.ad!=='all')rows=rows.filter(r=>r.ad_id===g.ad);
+  let pp=pgPeople(rows);if(g.aud==='buy')pp=pp.filter(r=>B[r.vid]);else if(g.aud==='nobuy')pp=pp.filter(r=>!B[r.vid]);
+  const els=g.layout.els,cnt=els.map(()=>({n:0,seen:new Set()}));
+  pp.forEach(r=>{const s=VW/(r.vw||390);(r.clicks||[]).forEach(c=>{if(!c[4]&&!c[3])return;const l=pgLabel(c),y=c[1]*s;let best=-1,bd=1e9;els.forEach((e,i)=>{if(e[0]!==l)return;const dy=y<e[2]?e[2]-y:y>e[2]+e[4]?y-e[2]-e[4]:0;if(dy<bd){bd=dy;best=i}});if(best<0)return;const k=cnt[best];if(!k.seen.has(r.vid)){k.seen.add(r.vid);k.n++}})});
+  const mx=Math.max(1,...cnt.map(k=>k.n));
+  box.innerHTML=els.map((e,i)=>{const n=cnt[i].n;if(!n)return '';const v=n/mx;return `<div class="pgbub" style="left:${e[1]}px;top:${e[2]}px;width:${e[3]}px;height:${e[4]}px;--c:${heatCol(v,1)}"><span>${n0(n)} · ${pct(div(n,pp.length),0)}</span></div>`}).join('');pgClones()}
+// Gráfico de retenção premium: curva suave, degradê, linha de quem comprou e mira ao passar o mouse
+function pgRetChart(el){const g=S.pg,W=Math.max(280,el.clientWidth),Hh=W<560?220:270;const B=pgBuyers();
+  let rows=pgRows(bounds(S.period)).filter(r=>r.host===g.host&&r.path===g.path&&(g.dev==='all'||r.dev===g.dev));if(g.ad!=='all')rows=rows.filter(r=>r.ad_id===g.ad);
+  let pp=pgPeople(rows);if(g.aud==='buy')pp=pp.filter(r=>B[r.vid]);else if(g.aud==='nobuy')pp=pp.filter(r=>!B[r.vid]);const buy=pp.filter(r=>B[r.vid]);
+  const F=+el.dataset.f||1,C=pgCalc(pp,buy,F),pl=44,pr=18,pt=30,pb=30,iw=W-pl-pr,ih=Hh-pt-pb;const X=i=>pl+(F===1?iw/2:i*iw/(F-1)),Y=v=>pt+ih*(1-v);
+  const P=C.R.map((v,i)=>[X(i),Y(v)]),PB=C.RB.map((v,i)=>[X(i),Y(v)]),ln=pgSmooth(P),lb=pgSmooth(PB);
+  let drop=-1,dv=0;for(let i=0;i<F-1;i++){const d=C.R[i]-C.R[i+1];if(d>dv){dv=d;drop=i}}
+  const every=Math.max(1,Math.ceil(F/(W<560?8:14)));
+  el.innerHTML=`<svg width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}"><defs><linearGradient id="pgrg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BEF264" stop-opacity=".42"/><stop offset=".6" stop-color="#84CC16" stop-opacity=".10"/><stop offset="1" stop-color="#84CC16" stop-opacity="0"/></linearGradient>
+    <linearGradient id="pgrl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D9F99D"/><stop offset="1" stop-color="#84CC16"/></linearGradient><filter id="pgglow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    ${[0,.25,.5,.75,1].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,${v===0?.12:.05})" ${v&&v<1?'stroke-dasharray="3 5"':''}/><text x="${pl-10}" y="${Y(v)+4}" text-anchor="end" class="ax">${v*100}%</text>`).join('')}
+    ${drop>=0&&dv>=.05?`<rect x="${X(drop)}" y="${pt}" width="${X(drop+1)-X(drop)}" height="${ih}" fill="rgba(239,68,68,.07)" rx="6"/><text x="${(X(drop)+X(drop+1))/2}" y="${pt-12}" text-anchor="middle" class="pgann">−${Math.round(dv*100)} pts</text>`:''}
+    <path class="pgarea" d="${ln} L${X(F-1)} ${Y(0)} L${X(0)} ${Y(0)} Z" fill="url(#pgrg)"/>
+    <path class="pgline" d="${ln}" fill="none" stroke="url(#pgrl)" stroke-width="3" stroke-linecap="round" filter="url(#pgglow)"/>
+    ${buy.length?`<path d="${lb}" fill="none" stroke="#FAFAFA" stroke-width="2" stroke-dasharray="5 5" opacity=".85"/>`:''}
+    ${C.R.map((v,i)=>i%every&&i!==F-1?'':`<text x="${X(i)}" y="${Hh-8}" text-anchor="middle" class="ax">${i+1}</text>`).join('')}
+    <g id="pgx" style="display:none"><line id="pgxl" y1="${pt}" y2="${pt+ih}" stroke="rgba(255,255,255,.25)"/><circle id="pgxa" r="6" fill="#0A0A0A" stroke="#BEF264" stroke-width="3"/>${buy.length?'<circle id="pgxb" r="5" fill="#0A0A0A" stroke="#FAFAFA" stroke-width="2.5"/>':''}</g>
+    <rect id="pghz" x="${pl}" y="${pt}" width="${iw}" height="${ih}" fill="transparent" style="cursor:crosshair"/></svg><div class="pgtip" id="pgtip" hidden></div>`;
+  const hz=el.querySelector('#pghz'),gx=el.querySelector('#pgx'),tip=el.querySelector('#pgtip');
+  const move=ev=>{const r=el.getBoundingClientRect(),mx=(ev.touches?ev.touches[0].clientX:ev.clientX)-r.left;const i=Math.max(0,Math.min(F-1,Math.round(F===1?0:(mx-pl)/iw*(F-1))));
+    gx.style.display='';el.querySelector('#pgxl').setAttribute('x1',X(i));el.querySelector('#pgxl').setAttribute('x2',X(i));const a=el.querySelector('#pgxa');a.setAttribute('cx',X(i));a.setAttribute('cy',Y(C.R[i]));const bb=el.querySelector('#pgxb');if(bb){bb.setAttribute('cx',X(i));bb.setAttribute('cy',Y(C.RB[i]))}
+    tip.innerHTML=`<b>Dobra ${i+1}</b><div><span>Chegam aqui</span><b>${pct(C.R[i])}</b></div><div><span>Saem aqui</span><b>${pct(C.EX[i])}</b></div><div><span>Tempo médio</span><b>${N1.format(C.TM[i])} s</b></div><div><span>Dos compradores</span><b>${buy.length?pct(C.RB[i]):'—'}</b></div>`;tip.hidden=false;
+    tip.style.left=Math.min(W-200,Math.max(0,X(i)+14))+'px';tip.style.top=Math.max(0,Y(C.R[i])-30)+'px'};
+  hz.addEventListener('mousemove',move);hz.addEventListener('touchstart',move,{passive:true});hz.addEventListener('touchmove',move,{passive:true});hz.addEventListener('mouseleave',()=>{gx.style.display='none';tip.hidden=true})}
 function heatRGB(v){const s=[[0,[59,130,246]],[.35,[34,197,94]],[.6,[250,204,21]],[.8,[249,115,22]],[1,[239,68,68]]];for(let i=1;i<s.length;i++)if(v<=s[i][0]){const [a,ca]=s[i-1],[bb,cb]=s[i],t=(v-a)/(bb-a);return ca.map((x,j)=>Math.round(x+(cb[j]-x)*t))}return s[s.length-1][1]}
 function heatCol(v,a){const [r,g2,b]=heatRGB(Math.max(0,Math.min(1,v)));return `rgba(${r},${g2},${b},${a})`}
 
@@ -3098,11 +3300,14 @@ document.addEventListener('click',e=>{
     case 'up':{const p=S.camp.parent;if(p&&p.lvl==='adset'){S.camp.parent=p.camp;S.camp.level='adset'}else{S.camp.parent=null;S.camp.level='camp'}render();break}
     case 'cst':S.camp.status=t.dataset.v;render(true);break;
     case 'clv':S.camp.level=t.dataset.l;S.camp.q='';render(true);break;
-    case 'pgopen':S.pg.host=t.dataset.h;S.pg.path=t.dataset.p;S.pg.fold=0;S.pg.dev='all';S.pg.scr=0;render();break;
-    case 'pgback':S.pg.path=null;S.pg.host=null;render();break;
+    case 'pgopen':S.pg.host=t.dataset.h;S.pg.path=t.dataset.p;S.pg.fold=0;S.pg.dev=null;S.pg.scrK=null;S.pg.zoom='fit';S.pg.layout=null;render();break;
+    case 'pgback':S.pg.path=null;S.pg.host=null;S.pg.full=false;S.pg.aud='all';S.pg.ad='all';render();break;
     case 'pgtab':S.pg.tab=t.dataset.v;render(true);break;
     case 'pgheat':S.pg.heat=t.dataset.v;render(true);break;
-    case 'pgfold':S.pg.fold=+t.dataset.i;if(t.dataset.go)S.pg.goFold=+t.dataset.i;render(true);break;
+    case 'pgfold':S.pg.fold=+t.dataset.i;if(t.dataset.go)S.pg.goFold=+t.dataset.i;if(t.dataset.tab)S.pg.tab=t.dataset.tab;render(true);break;
+    case 'pgaud':S.pg.aud=t.dataset.v;render(true);break;
+    case 'pgfull':S.pg.full=!S.pg.full;render(true);break;
+    case 'pgzoom':{const v=t.dataset.v,g=S.pg,was=g.zoom;if(v==='fit'||v==='page')g.zoom=v;else{const z=g.z||1;g.zoom=String(Math.max(.1,Math.min(3,v==='+'?z*1.25:z/1.25)))}if(was==='page'||g.zoom==='page')render(true);else pgZoom();break}
     case 'cfst':S.camp.fst=t.dataset.v;render(true);break;
     case 'csel':{const c=S.camp,k=c.level==='acc'?'acc':c.level==='camp'?'camp':c.level==='adset'?'adset':'ad';const id=t.dataset.id;c.sel[k]=c.sel[k].includes(id)?c.sel[k].filter(x=>x!==id):[...c.sel[k],id];
       if(k==='acc'){c.sel.camp=[];c.sel.adset=[];c.sel.ad=[]}if(k==='camp'){c.sel.adset=[];c.sel.ad=[]}if(k==='adset')c.sel.ad=[];render(true);break}
@@ -3146,10 +3351,12 @@ document.addEventListener('click',e=>{
     case 'saveFees':{document.querySelectorAll('[data-fee]').forEach(i=>{const v=parseFloat(i.value);if(isFinite(v)&&v>=0)S.fees[i.dataset.fee][i.dataset.k]=v});const tx=parseFloat($('#tax').value);if(isFinite(tx)&&tx>=0&&tx<=50)S.tax=tx;
       document.querySelectorAll('[data-cop]').forEach(i=>{const v=parseFloat(i.value);if(isFinite(v)&&v>=0&&v<=100)S.cop[i.dataset.cop]=v});store.set('fees',S.fees);store.set('tax',S.tax);{const at=parseFloat(($('#adtax')||{}).value);if(isFinite(at)&&at>=0&&at<=50&&at!==adTax()){S.adTax=at;store.set('adTax',at);if(RF){RF.adTax=at;RF.sb.rpc('rf_set_ad_tax',{p_ws:WSK,p_tax:at}).then(r=>{if(r.error)toast('Não deu para salvar o imposto da Meta',esc(r.error.message),icon.x)})}if(RF)loadReal();render(true)}}store.set('cop',S.cop);store.set('feesOk',true);toast('Taxas salvas','Lucro recalculado em todo o painel');$('#fsaved').textContent='Salvo agora';break}
   }});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sndPop').hidden){sndPop(false);$('#sndBtn').focus();return}if(e.key==='Escape'&&ov.classList.contains('open'))closeOv();if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr[data-act]')){e.preventDefault();e.target.click()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.pg&&S.pg.full&&route==='paginas'){S.pg.full=false;render(true);return}if(e.key==='Escape'&&!$('#sndPop').hidden){sndPop(false);$('#sndBtn').focus();return}if(e.key==='Escape'&&ov.classList.contains('open'))closeOv();if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr[data-act]')){e.preventDefault();e.target.click()}});
 document.addEventListener('change',e=>{if(e.target.id==='cacc'){S.camp.acc=e.target.value;store.set('campAcc',S.camp.acc);store.set('campAcc2',S.camp.acc);S.camp.parent=null;render(true)}
   if(e.target.id==='cfst'){S.camp.fst=e.target.value;render(true)}
   if(e.target.id==='pgdev'){S.pg.dev=e.target.value;S.pg.fold=0;render(true)}
+  if(e.target.id==='pgad'){S.pg.ad=e.target.value;S.pg.fold=0;render(true)}
+  if(e.target.id==='pgbub'){S.pg.bub=e.target.checked;pgBubbles()}
   if(e.target.id==='dacc'||e.target.id==='dplat'||e.target.id==='dprod'){S.dash=S.dash||{acc:'all',plat:'all',prod:'all'};S.dash[e.target.id.slice(1)]=e.target.value;render(true)}
   if(e.target.id==='cper'){const v=e.target.value;const bt=document.querySelector(`#period [data-p="${v}"]`);if(bt)bt.click();else{S.period=v;render(true)}}});
 document.addEventListener('input',e=>{const id=e.target.id;

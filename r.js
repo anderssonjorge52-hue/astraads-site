@@ -1,4 +1,4 @@
-/*! Astra Ads Pixel v2.7 — rastreamento first-party para Meta Ads, sem dependências
+/*! Astra Ads Pixel v2.8 — rastreamento first-party para Meta Ads, sem dependências
  *  <script src="https://SEU-DOMINIO/r.js" data-ws="SUA_CHAVE" async></script>
  *  Opções no próprio <script>:
  *    data-pixel-id="123..."   pixel desta oferta (o painel entrega o código pronto em "Pixels e CAPI").
@@ -13,7 +13,25 @@
 (function (w, d, nav) {
   'use strict';
   if (w.astraads && w.astraads.v) return; // instalado duas vezes: ignora a segunda
-  if (/[?&]astraads_preview=1/.test(location.search)) return; // página aberta no mapa de calor do painel: não conta visita
+  if (/[?&]astraads_preview=1/.test(location.search)) { // página aberta no mapa de calor do painel: não conta visita
+    // só conta ao painel onde estão os botões e links (para mostrar quantas pessoas clicaram em cada um)
+    var layout = function () {
+      try {
+        var out = [], els = d.querySelectorAll('a,button,[role=button],input[type=submit],input[type=button]');
+        for (var i = 0; i < els.length && out.length < 300; i++) {
+          var el = els[i], r = el.getBoundingClientRect();
+          if (r.width < 4 || r.height < 4) continue;
+          var t = (el.innerText || el.value || el.getAttribute('aria-label') || el.getAttribute('alt') || el.tagName || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+          out.push([t, Math.round(r.left + (w.scrollX || 0)), Math.round(r.top + (w.scrollY || 0)), Math.round(r.width), Math.round(r.height)]);
+        }
+        var b = d.body, e = d.documentElement;
+        if (w.parent !== w) w.parent.postMessage({ astraads: 'layout', h: Math.max(b ? b.scrollHeight : 0, e ? e.scrollHeight : 0), w: w.innerWidth, els: out }, '*');
+      } catch (x) {}
+    };
+    w.addEventListener('load', function () { layout(); setTimeout(layout, 1500); setTimeout(layout, 4000); });
+    setTimeout(layout, 800);
+    return;
+  }
 
   var cfg = (d.currentScript && d.currentScript.dataset) || {};
   var WS = cfg.ws || '__WS__';
@@ -261,7 +279,7 @@
       var label = (el.innerText || el.value || el.getAttribute('aria-label') || el.getAttribute('alt') || el.tagName || '').replace(/\s+/g, ' ').trim().slice(0, 40);
       var ck = 0; try { ck = el.href && kind(new URL(el.href)) === 'checkout' ? 1 : 0; } catch (x) {}
       if (!e.clientX && !e.clientY) return; // clique feito por código, não pelo dedo
-      pv.clicks.push([Math.round(Math.min(1, e.clientX / pv.vw) * 1000) / 1000, Math.round(scrollY() + e.clientY), label, ck, el.tagName === 'A' || el.tagName === 'BUTTON' || el.getAttribute('role') === 'button' ? 1 : 0]);
+      pv.clicks.push([Math.round(Math.min(1, e.clientX / pv.vw) * 1000) / 1000, Math.round(scrollY() + e.clientY), label, ck, el.tagName === 'A' || el.tagName === 'BUTTON' || el.getAttribute('role') === 'button' ? 1 : 0, Date.now() - pv.t0]); // último: hora do clique (para achar cliques de raiva)
     }, true);
     d.addEventListener('visibilitychange', function () { if (d.hidden) pvSend(); });
     w.addEventListener('pagehide', pvSend);
@@ -320,5 +338,5 @@
     if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
   });
 
-  w.astraads = { v: '2.7', vid: vid, track: track, decorate: decorate, params: params, flush: flush };
+  w.astraads = { v: '2.8', vid: vid, track: track, decorate: decorate, params: params, flush: flush };
 })(window, document, navigator);
