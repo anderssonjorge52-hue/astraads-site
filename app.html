@@ -17,7 +17,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%238B5CF6'/%3E%3Cpath d='M5 17l4.5-4.5 3 2.5L19 8.5' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* VOICE work, but luxurious: a night trading floor for media buyers
    IDEA an obsidian terminal lit by violet light: money flowing in, every sale traced back to its ad
@@ -31,11 +31,11 @@
 --v2:#D9F99D;--v3:#BEF264;--v4:#BEF264;--m:#84CC16;--pk:#F5F5F5;
 --grad:linear-gradient(120deg,#D9F99D 0%,#A3E635 30%,#84CC16 65%,#F0ABFC 100%);
 --pos:#A3E635;--posbg:rgba(163,230,53,.12);--neg:#EF4444;--negbg:rgba(239,68,68,.13);--warn:#FCD34D;--warnbg:rgba(252,211,77,.11);--blue:#7DD3FC;--bluebg:rgba(125,211,252,.11);
---fb:#1877F2;--r:20px;--disp:"Poppins",system-ui,sans-serif}
+--fb:#1877F2;--r:20px;--disp:"Geist",system-ui,sans-serif}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Poppins",system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Geist",system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit}
 code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:.88em}
@@ -56,7 +56,7 @@ svg{display:block}
 .app{position:relative;z-index:1;display:grid;grid-template-columns:256px minmax(0,1fr);height:100%}
 .side{background:rgba(12,8,24,.55);backdrop-filter:blur(26px) saturate(160%);-webkit-backdrop-filter:blur(26px) saturate(160%);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:20px 14px;gap:3px;overflow-y:auto;height:100%}
 .brand{display:flex;align-items:center;gap:12px;padding:2px 8px 20px;font:600 19px/1.1 var(--disp);letter-spacing:-.02em}
-.brand small{display:block;font:400 12px "Poppins",sans-serif;color:var(--muted);letter-spacing:0;margin-top:3px}
+.brand small{display:block;font:400 12px "Geist",sans-serif;color:var(--muted);letter-spacing:0;margin-top:3px}
 .mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(140deg,#BEF264,#65A30D 50%,#84CC16);display:grid;place-items:center;box-shadow:0 0 0 1px rgba(255,255,255,.18) inset,0 10px 30px -6px rgba(163,230,53,.8);flex:none}
 .navh{font-size:12px;color:var(--faint);padding:16px 12px 6px}
 .nav{position:relative;display:flex;align-items:center;gap:11px;padding:0 12px;height:42px;border-radius:12px;text-decoration:none;color:var(--muted);font-weight:500;transition:background .15s,color .15s}
@@ -141,7 +141,7 @@ h3{font:600 15px/1.35 var(--disp);margin:0}
 .mini .l{font-size:13px;color:var(--muted)}.mini .v{font:600 19px var(--disp);font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:2px}
 .fig{position:relative;height:300px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.fig text{font-size:12px;fill:var(--faint);font-family:"Poppins",system-ui,sans-serif}
+.fig text{font-size:12px;fill:var(--faint);font-family:"Geist",system-ui,sans-serif}
 .chartc{display:flex;flex-direction:column}.chartc .fig{flex:1;min-height:300px;height:auto}
 .tip{position:absolute;pointer-events:none;background:rgba(18,12,34,.92);backdrop-filter:blur(12px);border:1px solid rgba(217,249,157,.25);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;opacity:0;transition:opacity .12s;white-space:nowrap;z-index:2;box-shadow:0 20px 40px -10px rgba(0,0,0,.8)}
 .leg{display:flex;gap:14px;font-size:13px;color:var(--muted);flex-wrap:wrap}
@@ -160,7 +160,7 @@ h3{font:600 15px/1.35 var(--disp);margin:0}
 .fi .t{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fi .s{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fi .m{text-align:right;font:600 14px var(--disp)}
-.fi .m small{display:block;font:400 12px "Poppins",sans-serif;color:var(--faint)}
+.fi .m small{display:block;font:400 12px "Geist",sans-serif;color:var(--faint)}
 .fi.new{animation:fin .7s cubic-bezier(.2,.8,.2,1),glow 2.4s ease-out}
 @keyframes fin{from{opacity:0;transform:translateY(-10px)}}
 @keyframes glow{0%{background:rgba(163,230,53,.16);box-shadow:0 0 0 1px rgba(163,230,53,.3)}100%{background:transparent;box-shadow:none}}
@@ -468,9 +468,9 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
 .pgsizer{position:relative;overflow:hidden;background:#fff}
 .pgcanvas{position:absolute;top:0;left:0;transform-origin:0 0}.pgcanvas iframe{position:absolute;inset:0 auto auto 0;border:0;pointer-events:none;background:#fff}.pgcanvas canvas{position:absolute;inset:0;pointer-events:none}
 .pgfold{all:unset;position:absolute;left:0;right:0;cursor:pointer;border-top:2px dashed rgba(0,0,0,.28);box-sizing:border-box}
-.pgfold span{position:absolute;left:10px;top:10px;font:700 13px/1 "Poppins",sans-serif;padding:6px 10px;border-radius:9px;background:rgba(10,10,10,.82);color:#fff;backdrop-filter:blur(4px)}
+.pgfold span{position:absolute;left:10px;top:10px;font:700 13px/1 "Geist",sans-serif;padding:6px 10px;border-radius:9px;background:rgba(10,10,10,.82);color:#fff;backdrop-filter:blur(4px)}
 .pgfold:hover{background:rgba(163,230,53,.08)}.pgfold.on{background:rgba(163,230,53,.12);box-shadow:inset 0 0 0 3px #A3E635}.pgfold.on span{background:#A3E635;color:#0A0A0A}
-.pgbubs{position:absolute;inset:0;pointer-events:none}.pgbub{position:absolute;border-radius:10px;box-shadow:0 0 0 3px var(--c),0 0 24px var(--c)}.pgbub span{position:absolute;right:-6px;top:-14px;font:700 13px/1 "Poppins",sans-serif;padding:6px 9px;border-radius:99px;background:#0A0A0A;color:#fff;box-shadow:0 0 0 2px var(--c),0 6px 16px rgba(0,0,0,.4);white-space:nowrap}
+.pgbubs{position:absolute;inset:0;pointer-events:none}.pgbub{position:absolute;border-radius:10px;box-shadow:0 0 0 3px var(--c),0 0 24px var(--c)}.pgbub span{position:absolute;right:-6px;top:-14px;font:700 13px/1 "Geist",sans-serif;padding:6px 9px;border-radius:99px;background:#0A0A0A;color:#fff;box-shadow:0 0 0 2px var(--c),0 6px 16px rgba(0,0,0,.4);white-space:nowrap}
 .pgleg{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:11.5px;color:var(--faint);flex-wrap:wrap;justify-content:center}.pgleg-bar{display:block;width:140px;height:8px;border-radius:9px;background:linear-gradient(90deg,#3B82F6,#22C55E,#FACC15,#F97316,#EF4444)}
 .pglk{display:flex;align-items:center;gap:6px}.pgdot{display:inline-block;width:12px;height:12px;border-radius:50%}.pgdot.dead{background:rgba(251,146,60,.35);box-shadow:inset 0 0 0 2px #FB923C}.pgdot.rage{background:#EF4444;box-shadow:0 0 0 2px #fff inset}
 .pgbubt{display:flex;align-items:center;gap:6px;margin-left:8px;cursor:pointer;color:var(--muted)}.pgbubt input{accent-color:#A3E635}
@@ -492,7 +492,7 @@ body.pgfull-on .tabbar{display:none}
 .pgk2h{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);font-weight:600}.pgk2i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:rgba(163,230,53,.12);color:#BEF264}
 .pgk2v{font:700 30px/1.1 var(--disp);letter-spacing:-.03em;margin-top:12px;font-variant-numeric:tabular-nums}.pgk2s{font-size:12px;color:var(--faint);margin-top:4px}
 .pgchart{background:linear-gradient(180deg,#0F0F0F,#0A0A0A)}
-.pgret{position:relative;margin-top:6px}.pgret svg{display:block;overflow:visible}.pgret .ax{fill:var(--faint);font-size:11px;font-family:"Poppins",sans-serif}.pgret .pgann{fill:#FCA5A5;font-size:11.5px;font-weight:700;font-family:"Poppins",sans-serif}
+.pgret{position:relative;margin-top:6px}.pgret svg{display:block;overflow:visible}.pgret .ax{fill:var(--faint);font-size:11px;font-family:"Geist",sans-serif}.pgret .pgann{fill:#FCA5A5;font-size:11.5px;font-weight:700;font-family:"Geist",sans-serif}
 .pgret .pgline{stroke-dasharray:4000;stroke-dashoffset:4000;animation:pgdraw 1.2s cubic-bezier(.3,.7,.2,1) forwards}.pgret .pgarea{opacity:0;animation:pgfade .9s .25s forwards}
 @keyframes pgdraw{to{stroke-dashoffset:0}}@keyframes pgfade{to{opacity:1}}
 .pgtip{position:absolute;width:190px;padding:11px 13px;border-radius:14px;background:rgba(18,18,18,.92);backdrop-filter:blur(8px);border:1px solid #2A2A2A;box-shadow:0 20px 40px -16px #000;font-size:12.5px;pointer-events:none;z-index:2}.pgtip div{display:flex;justify-content:space-between;margin-top:5px;color:var(--muted)}.pgtip div b{color:var(--ink)}
@@ -522,7 +522,7 @@ body.pgfull-on .tabbar{display:none}
 @media (max-width:900px){.pgheat,.pgheat.pgfull{grid-template-columns:1fr}.pgside{position:static}.pgrail{display:none}.pgfun{flex-wrap:wrap}.pgfun>i{display:none}.pgstep{flex:1 1 40%}.pgzoom{margin-left:0}.pgmodes button span{display:none}.pgmodes button[aria-pressed=true] span{display:inline}
   .pgheat.pgfull{overflow:auto;padding:10px;--ph:calc(100dvh - 170px)}.pgheat.pgfull .pgviewer{height:auto}.pgheat.pgfull .pgside{max-height:none}}
 /* ===== Tema Neon: preto + verde-limão ===== */
-body{font-family:"Poppins",system-ui,sans-serif;font-feature-settings:"tnum" 1,"cv11" 1;-webkit-font-smoothing:antialiased;letter-spacing:-.003em}
+body{font-family:"Geist",system-ui,sans-serif;font-feature-settings:"tnum" 1,"cv11" 1;-webkit-font-smoothing:antialiased;letter-spacing:-.003em}
 h1,h2,h3,.kq .v,.v,.big{letter-spacing:-.02em}
 .kq .v,.mini .v,.fnum b,.pgm b,.pgbig,td.n,.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
 
@@ -550,6 +550,69 @@ body{background:#000}
 .gt{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sw[aria-checked=true]{background:#A3E635!important}
 .ck{accent-color:#A3E635}
+/* ===== Premium v3: tipografia Geist, superfícies sóbrias, números grandes ===== */
+:root{--disp:"Geist",system-ui,sans-serif;--r:18px;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.055)}
+body{font-family:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;font-feature-settings:"tnum" 1,"ss01" 1;letter-spacing:-.006em}
+h1{font-weight:600;letter-spacing:-.04em}h2{font-weight:600;letter-spacing:-.02em}
+.card{background:linear-gradient(180deg,#0E0E0E 0%,#0A0A0A 100%);border:1px solid rgba(255,255,255,.065);box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 24px 48px -32px rgba(0,0,0,.9)}
+.card::after{background:radial-gradient(240px circle at var(--mx,50%) var(--my,-200px),rgba(190,242,100,.38),transparent 45%)}
+.card::before{background:radial-gradient(420px circle at var(--mx,50%) var(--my,-200px),rgba(163,230,53,.045),transparent 45%)}
+.ch h2{font-size:15px}
+.dfil{background:rgba(255,255,255,.02)}.dfil .in{background:#0C0C0C;border-color:rgba(255,255,255,.08)}
+/* cartões da visão geral */
+.kq{border-top:1px solid rgba(255,255,255,.065)}.kq .l::before{display:none}
+.ovgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto auto;gap:14px}
+.ovl{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500;color:#8C8C8C;letter-spacing:.005em}
+.ovk{padding:18px 20px 0;display:flex;flex-direction:column;min-height:150px;overflow:hidden}
+.ovv{font:600 30px/1.1 var(--disp);letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin-top:12px;white-space:nowrap}
+.ovv.up{color:#BEF264}.ovv.dn{color:#F87171}
+.ovd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:#737373;min-height:22px}
+.ovdl{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:600;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.06);color:#A3A3A3;font-variant-numeric:tabular-nums}
+.ovdl.up{background:rgba(163,230,53,.12);color:#BEF264}.ovdl.dn{background:rgba(248,113,113,.12);color:#FCA5A5}
+.ovmini{display:grid;grid-template-columns:1fr 1fr;margin:auto -20px 0;border-top:1px solid rgba(255,255,255,.055)}.ovmini div{padding:11px 20px 13px}.ovmini div+div{border-left:1px solid rgba(255,255,255,.055)}.ovmini small{display:block;font-size:11px;color:#6B6B6B}.ovmini b{font:600 15px var(--disp);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ovspark{height:46px;margin:auto -20px 0;padding-top:10px}.ovspark svg,.ovhc svg{display:block}
+.taxtag{font-size:11.5px;font-weight:500;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.06);color:#A3A3A3;margin:0}
+.ovhero{grid-column:1/3;grid-row:1/3;padding:24px 26px 0;display:flex;flex-direction:column;overflow:hidden;
+  background:radial-gradient(130% 90% at 0% 0%,rgba(163,230,53,.13),transparent 55%),radial-gradient(80% 60% at 100% 100%,rgba(163,230,53,.08),transparent 60%),linear-gradient(180deg,#0F120B,#0A0A0A);border-color:rgba(190,242,100,.22)}
+.ovhero.neg{background:radial-gradient(130% 90% at 0% 0%,rgba(248,113,113,.12),transparent 55%),linear-gradient(180deg,#120B0B,#0A0A0A);border-color:rgba(248,113,113,.22)}
+.ovhh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ovlive{width:7px;height:7px;border-radius:50%;background:#A3E635;box-shadow:0 0 0 4px rgba(163,230,53,.15);animation:ovpulse 2.4s ease-in-out infinite}
+.ovhero.neg .ovlive{background:#F87171;box-shadow:0 0 0 4px rgba(248,113,113,.15)}
+@keyframes ovpulse{50%{box-shadow:0 0 0 7px rgba(163,230,53,0)}}
+.ovbig{font:600 clamp(40px,4.6vw,64px)/1 var(--disp);letter-spacing:-.055em;margin-top:18px;font-variant-numeric:tabular-nums;white-space:nowrap;
+  background:linear-gradient(180deg,#F7FEE7 10%,#BEF264 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ovhero.neg .ovbig{background:linear-gradient(180deg,#FEE2E2,#F87171);-webkit-background-clip:text;background-clip:text}
+.ovcmp{font-size:12px;color:#6B6B6B;margin-top:8px}
+.ovhs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:22px;border-top:1px solid rgba(255,255,255,.06);padding-top:16px}
+.ovhs div{padding-right:12px}.ovhs div+div{padding-left:16px;border-left:1px solid rgba(255,255,255,.06)}
+.ovhs small{display:block;font-size:11.5px;color:#7A7A7A}.ovhs b{display:block;font:600 18px/1.3 var(--disp);letter-spacing:-.03em;margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ovhc{flex:1;min-height:110px;margin:14px -26px 0}
+.ovmeter{position:relative;height:6px;border-radius:9px;background:rgba(255,255,255,.07);margin:auto 0 20px}
+.ovmeter i{position:absolute;inset:0 auto 0 0;border-radius:9px;background:linear-gradient(90deg,#65A30D,#BEF264);box-shadow:0 0 14px -2px rgba(163,230,53,.55)}
+.ovmeter em{position:absolute;top:10px;transform:translateX(-50%);font-style:normal;font-size:10.5px;color:#737373}.ovmeter em::before{content:"";position:absolute;left:50%;top:-14px;width:1px;height:10px;background:rgba(255,255,255,.35)}
+.ovmeter span{position:absolute;right:0;top:10px;font-size:10.5px;color:#525252}
+/* faixa de números secundários */
+.ovstrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0;gap:0;overflow:hidden}
+.ovs{padding:16px 20px;border-right:1px solid rgba(255,255,255,.055);border-bottom:1px solid rgba(255,255,255,.055)}
+.ovs:nth-child(4n){border-right:0}.ovs:nth-last-child(-n+4){border-bottom:0}
+.ovsv{font:600 19px/1.25 var(--disp);letter-spacing:-.035em;margin-top:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ovss{font-size:11.5px;color:#666;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* funil e aprovação */
+.fhead div{font-size:11.5px;font-weight:500;color:#8C8C8C;text-transform:uppercase;letter-spacing:.06em}
+.fpct b{color:#fff;font:600 17px/1 var(--disp);letter-spacing:-.03em;text-shadow:0 1px 12px rgba(0,0,0,.6)}
+.fnum b{font:600 20px/1.2 var(--disp);letter-spacing:-.035em}.fnum small{color:#666}
+.ovappr{display:flex;flex-direction:column;gap:16px}
+.ova small{font-size:11.5px;color:#6B6B6B}.ovar{display:flex;justify-content:space-between;align-items:baseline}.ovar b{font-size:14px;font-weight:600}.ovar .num{font:600 20px var(--disp);letter-spacing:-.035em}
+.ovab{height:6px;border-radius:9px;background:rgba(255,255,255,.07);margin:8px 0 6px;overflow:hidden}.ovab i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#65A30D,#BEF264)}
+/* gráfico, feed e tabela */
+.fig text{fill:#666;font-size:11px}.leg i{border-radius:3px}
+.fi{border-top:1px solid rgba(255,255,255,.05);padding:11px 6px}.fi .ic{width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#BEF264}.fi .ic.pend{color:#FCD34D}
+.fi .t{font-weight:500}.fi .m{font:600 14.5px var(--disp);letter-spacing:-.02em}.fi .m small{font:400 11.5px var(--disp);letter-spacing:0}
+.pf-up{color:#BEF264;background:rgba(163,230,53,.1);border:1px solid rgba(163,230,53,.22);text-shadow:none;box-shadow:none;font-weight:600}
+td.n,.num{letter-spacing:-.01em}
+thead th{font-size:11.5px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;color:#737373}
+@media (max-width:1100px){.ovgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.ovhero{grid-column:1/-1;grid-row:auto}.ovstrip{grid-template-columns:repeat(2,minmax(0,1fr))}.ovs:nth-child(4n){border-right:1px solid rgba(255,255,255,.055)}.ovs:nth-child(2n){border-right:0}.ovs:nth-last-child(-n+4){border-bottom:1px solid rgba(255,255,255,.055)}.ovs:nth-last-child(-n+2){border-bottom:0}}
+@media (max-width:600px){.ovhero{padding:20px 18px 0}.ovhc{margin:12px -18px 0;min-height:90px}.ovhs{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}.ovhs div:nth-child(3){padding-left:0;border-left:0}.ovk{min-height:0;padding:14px 16px 0}.ovv{font-size:22px}.ovspark{margin:auto -16px 0;height:38px}.ovs{padding:13px 14px}.ovsv{font-size:16px}.ovmeter{margin:14px 0 22px}}
 </style>
 </head>
 <body>
@@ -2025,26 +2088,22 @@ function chart(el,bk){const tip=el.querySelector('.tip');
     const m={l:W<520?44:62,r:10,t:16,b:28},iw=W-m.l-m.r,ih=H-m.t-m.b;
     const mx=Math.max(1,...bk.map(b=>Math.max(b.rev,b.spend)));const raw=mx/4,mag=Math.pow(10,Math.floor(Math.log10(raw)));const step=[1,2,2.5,5,10].map(v=>v*mag).find(v=>v>=raw);const top=Math.ceil(mx/step)*step;
     const y=v=>m.t+ih-v/top*ih,bw=iw/bk.length,x=i=>m.l+bw*i+bw/2;
-    let g=`<defs><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ECFCCB"/><stop offset=".45" stop-color="#BEF264"/><stop offset="1" stop-color="#3F6212" stop-opacity=".55"/></linearGradient>
-      <linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#F5F5F5"/><stop offset="1" stop-color="#D4D4D4"/></linearGradient>
-      <linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5F5F5" stop-opacity=".22"/><stop offset="1" stop-color="#F5F5F5" stop-opacity="0"/></linearGradient>
-      <filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter></defs>`;
-    for(let v=0;v<=top+1e-9;v+=step)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.06)"/><text x="${m.l-10}" y="${y(v)+4}" text-anchor="end">${v>=1000?N1.format(v/1000).replace(/,0$/,'')+'k':N0.format(v)}</text>`;
-    const every=Math.ceil(bk.length/(W<520?5:10));const w=Math.max(3,Math.min(30,bw*.6));
-    g+='<g filter="url(#glow)" opacity=".55">'+bk.map((b,i)=>`<rect x="${x(i)-w/2}" y="${y(b.rev)}" width="${w}" height="${Math.max(0,m.t+ih-y(b.rev))}" rx="${Math.min(6,w/3)}" fill="#BEF264"/>`).join('')+'</g>';
-    bk.forEach((b,i)=>{g+=`<rect x="${x(i)-w/2}" y="${y(b.rev)}" width="${w}" height="${Math.max(0,m.t+ih-y(b.rev))}" rx="${Math.min(6,w/3)}" fill="url(#gb)" opacity="${b.partial?.45:1}"/>`;
+    let g=`<defs><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6FFB0"/><stop offset=".5" stop-color="#A3E635"/><stop offset="1" stop-color="#4D7C0F" stop-opacity=".35"/></linearGradient>
+      <linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5F5F5" stop-opacity=".12"/><stop offset="1" stop-color="#F5F5F5" stop-opacity="0"/></linearGradient></defs>`;
+    for(let v=0;v<=top+1e-9;v+=step)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,${v?.05:.12})" ${v?'stroke-dasharray="2 5"':''}/><text x="${m.l-12}" y="${y(v)+4}" text-anchor="end">${v>=1000?N1.format(v/1000).replace(/,0$/,'')+'k':N0.format(v)}</text>`;
+    const every=Math.ceil(bk.length/(W<520?5:10));const w=Math.max(3,Math.min(22,bw*.52));
+    g+=`<rect class="hcol" x="0" y="${m.t}" width="${bw}" height="${ih}" rx="8" fill="rgba(255,255,255,.035)" opacity="0"/>`;
+    bk.forEach((b,i)=>{const hh=Math.max(0,m.t+ih-y(b.rev));g+=`<rect class="cbar" x="${x(i)-w/2}" y="${y(b.rev)}" width="${w}" height="${hh}" rx="${Math.min(5,w/2.5)}" fill="url(#gb)" opacity="${b.partial?.5:1}"/>`;
       if(i%every===0||(i===bk.length-1&&bk.length<14))g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${esc(b.label)}</text>`});
-    const pts=bk.map((b,i)=>`${x(i)},${y(b.spend)}`);
-    g+=`<polygon points="${x(0)},${m.t+ih} ${pts.join(' ')} ${x(bk.length-1)},${m.t+ih}" fill="url(#ga)"/>`;
-    g+=`<polyline points="${pts.join(' ')}" fill="none" stroke="#F5F5F5" stroke-width="6" opacity=".35" filter="url(#glow)"/><polyline points="${pts.join(' ')}" fill="none" stroke="url(#gl)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
-    if(bk.length<=31)bk.forEach((b,i)=>g+=`<circle cx="${x(i)}" cy="${y(b.spend)}" r="3.2" fill="#050505" stroke="#F5F5F5" stroke-width="2"/>`);
-    g+=`<line class="gl" x1="0" x2="0" y1="${m.t}" y2="${m.t+ih}" stroke="rgba(221,214,254,.5)" stroke-dasharray="3 4" opacity="0"/><rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent" class="hit"/>`;
-    s.innerHTML=g;const hit=s.querySelector('.hit'),gl=s.querySelector('.gl');
+    const SP=bk.map((b,i)=>[x(i),y(b.spend)]),sl=pgSmooth(SP);
+    g+=`<path d="${sl} L${x(bk.length-1)} ${m.t+ih} L${x(0)} ${m.t+ih} Z" fill="url(#ga)"/><path d="${sl}" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" opacity=".9"/>`;
+    g+=`<line class="gl" x1="0" x2="0" y1="${m.t}" y2="${m.t+ih}" stroke="rgba(255,255,255,.18)" opacity="0"/><circle class="gd" r="4.5" fill="#0A0A0A" stroke="#F5F5F5" stroke-width="2" opacity="0"/><rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent" class="hit"/>`;
+    s.innerHTML=g;const hit=s.querySelector('.hit'),gl=s.querySelector('.gl'),gd=s.querySelector('.gd'),hc=s.querySelector('.hcol');
     hit.onpointermove=e=>{const r=s.getBoundingClientRect();const i=Math.max(0,Math.min(bk.length-1,Math.floor((e.clientX-r.left-m.l)/bw)));const b=bk[i];
-      gl.setAttribute('x1',x(i));gl.setAttribute('x2',x(i));gl.setAttribute('opacity',1);
+      gl.setAttribute('x1',x(i));gl.setAttribute('x2',x(i));gl.setAttribute('opacity',1);gd.setAttribute('cx',x(i));gd.setAttribute('cy',y(b.spend));gd.setAttribute('opacity',1);hc.setAttribute('x',x(i)-bw/2);hc.setAttribute('opacity',1);
       tip.innerHTML=`<b>${esc(b.full)}</b><br><span class="mut">Faturamento</span> ${brl(b.rev)}<br><span class="mut">Gasto</span> ${brl(b.spend)}<br><span class="mut">Lucro</span> <b class="${b.profit<0?'dn':'up'}">${brl(b.profit)}</b> · ROAS ${x2(div(b.rev,b.spend))}`;
       tip.style.opacity=1;const tw=tip.offsetWidth;let lx=x(i)+14;if(lx+tw>W)lx=x(i)-tw-14;tip.style.left=Math.max(0,lx)+'px';tip.style.top=(m.t+6)+'px'};
-    hit.onpointerleave=()=>{tip.style.opacity=0;gl.setAttribute('opacity',0)}};
+    hit.onpointerleave=()=>{tip.style.opacity=0;gl.setAttribute('opacity',0);gd.setAttribute('opacity',0);hc.setAttribute('opacity',0)}};
   const ro=new ResizeObserver(draw);ro.observe(el);OBS.push(ro)}
 function buckets(p){const b=bounds(p),out=[];
   if(p==='hoje'||p==='ontem'){const day=b.d0,lim=p==='hoje'?NOW.getHours():23;const sp=ADS.reduce((a,ad)=>a+ad.daily[day].sp,0)/(p==='hoje'?FRAC||1:1);
@@ -2108,7 +2167,7 @@ V.painel=()=>{if(RF)return rfPainel();const b=bounds(S.period),pb=prevB(S.period
     <tbody>${top.length?top.map(r=>`<tr><td data-l="Campanha" class="nm"><b>${esc(r.e.name)}</b></td><td class="n" data-l="Gasto">${brl(r.spend)}</td><td class="n" data-l="Faturamento">${brl(r.rev)}</td><td class="n" data-l="Lucro">${money(r.profit)}</td><td class="n" data-l="ROAS">${roasPill(r.roas)}</td><td class="n" data-l="Vendas">${r.sales}</td></tr>`).join(''):`<tr><td colspan="6" class="empty">${metaOn()?'Nenhuma campanha com gasto neste período.':'Conecte o Facebook para ver suas campanhas.'}</td></tr>`}</tbody></table></div></div>`};
 function fitTbx(){const t=$('.tbx');if(!t)return;const top=t.getBoundingClientRect().top+$('#main').scrollTop;t.style.maxHeight=Math.max(200,innerHeight-top-14)+'px'}
 addEventListener('resize',()=>{if(route==='campanhas')fitTbx()});
-V.painel.after=()=>{chart($('#ch1'),buckets(S.period));countUp()};
+V.painel.after=()=>{chart($('#ch1'),buckets(S.period));if(RF)ovCharts();countUp()};
 // ---------- Visão geral (modelo Resumo da UTMify): filtros, cartões, funil de conversão e taxa de aprovação ----------
 function funnelSvg(steps){const W=1000,H=200,n=steps.length,cw=W/n,top=steps[0][1]||1;
   const h=v=>Math.max(14,Math.sqrt(Math.max(0,v)/top)*H*0.9); /* raiz: as etapas pequenas continuam visíveis */const pts=steps.map((x,i)=>({x:i*cw,y:h(x[1])}));
@@ -2116,9 +2175,9 @@ function funnelSvg(steps){const W=1000,H=200,n=steps.length,cw=W/n,top=steps[0][
     up+=` L${x0+cw*.55} ${y0} C${x0+cw*.8} ${y0} ${x1-cw*.05} ${y1} ${x1} ${y1}`});
   for(let i=n-1;i>=0;i--){const p=pts[i],x0=i*cw,x1=(i+1)*cw,nx=pts[i+1]||p,b0=(H+p.y)/2,b1=(H+nx.y)/2;dn+=` L${x1} ${b1} C${x1-cw*.05} ${b1} ${x0+cw*.8} ${b0} ${x0+cw*.55} ${b0}`}
   dn+=` L0 ${(H+pts[0].y)/2} Z`;
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="fg" x1="0" x2="1"><stop offset="0" stop-color="#F7FEE7"/><stop offset=".3" stop-color="#D9F99D"/><stop offset=".6" stop-color="#A3E635"/><stop offset="1" stop-color="#65A30D"/></linearGradient>
-    <linearGradient id="fgl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
-    <path d="${up}${dn}" fill="url(#fg)"/><path d="${up}${dn}" fill="url(#fgl)"/>${steps.slice(1).map((x,i)=>`<line x1="${(i+1)*cw}" x2="${(i+1)*cw}" y1="0" y2="${H}" stroke="rgba(255,255,255,.14)" stroke-width="2" vector-effect="non-scaling-stroke"/>`).join('')}</svg>`}
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="fg" x1="0" x2="1"><stop offset="0" stop-color="#D9F99D" stop-opacity=".34"/><stop offset=".55" stop-color="#A3E635" stop-opacity=".22"/><stop offset="1" stop-color="#65A30D" stop-opacity=".42"/></linearGradient>
+    <linearGradient id="fgs" x1="0" x2="1"><stop offset="0" stop-color="#ECFCCB"/><stop offset="1" stop-color="#84CC16"/></linearGradient></defs>
+    <path d="${up}${dn}" fill="url(#fg)"/><path d="${up}${dn}" fill="none" stroke="url(#fgs)" stroke-width="1.6" vector-effect="non-scaling-stroke" opacity=".9"/>${steps.slice(1).map((x,i)=>`<line x1="${(i+1)*cw}" x2="${(i+1)*cw}" y1="0" y2="${H}" stroke="rgba(255,255,255,.08)" stroke-width="1" stroke-dasharray="3 5" vector-effect="non-scaling-stroke"/>`).join('')}</svg>`}
 function ring(v,col){const r=15,c=2*Math.PI*r;const ok=isFinite(v)&&v>0;return `<svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><circle cx="18" cy="18" r="${r}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="4"/>${ok?`<circle cx="18" cy="18" r="${r}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(c*Math.min(1,v)).toFixed(2)} ${c.toFixed(2)}" transform="rotate(-90 18 18)"/>`:''}</svg>`}
 function syncLabel(){if(!metaOn())return '';if(S.syncing)return '<span class="livedot"></span>Buscando dados do Facebook…';const ls=lastSync();return ls?'Atualizado '+ago(ls):'Aguardando a primeira atualização'}
 function rfPainel(){const d=S.dash=S.dash||{acc:'all',plat:'all',prod:'all'};const b=bounds(S.period),pb=prevB(S.period),lbl=PLABEL[S.period];
@@ -2138,7 +2197,11 @@ function rfPainel(){const d=S.dash=S.dash||{acc:'all',plat:'all',prod:'all'};con
   const top5=entityRows('camp',b).filter(r=>r.spend>0&&(d.acc==='all'||r.e.acc===d.acc)).sort((a,c)=>c.profit-a.profit).slice(0,5);
   const realNote=!ORDERS.length?`<div class="alert a-info" style="margin-bottom:16px;align-items:center">${icon.info}<div style="flex:1"><b>Sua conta está pronta e zerada.</b> Aqui só aparecem números reais: as vendas chegam pela plataforma onde você vende e o gasto vem do Facebook.</div><a class="btn sm pri" href="#integracoes">Conectar plataforma</a></div>`:'';
   const ls=lastSync();const pc=v=>isFinite(v)&&v?pct(v):'—';const col=v=>v>0?'var(--pos)':v<0?'var(--neg)':'var(--ink)';
-  const K=(l,v,sub,extra,kc)=>`<div class="card kq${extra||''}"${kc?` style="--kc:${kc}"`:''}><div class="l">${l}</div><div class="v">${v}</div>${sub?`<div class="d">${sub}</div>`:''}</div>`;
+  const okv=v=>isFinite(v)&&v!==0;
+  const dl=(v,good=true)=>!okv(v)?'':`<span class="ovdl ${good===null?'':(v>0)===good?'up':'dn'}">${v>0?'↑':'↓'} ${N1.format(Math.abs(v*100))}%</span>`;
+  const K=(l,v,sub,dlt,spark,cls)=>`<div class="card kq ovk${cls?' '+cls:''}"><div class="ovl">${l}</div><div class="ovv">${v}</div><div class="ovd">${dlt||''}${sub?`<span>${sub}</span>`:''}</div>${spark?`<div class="ovspark" data-s="${spark}"></div>`:''}</div>`;
+  const S2=(l,v,sub)=>`<div class="ovs"><div class="ovl">${l}</div><div class="ovsv">${v}</div>${sub?`<div class="ovss">${sub}</div>`:''}</div>`;
+  const rmax=Math.max(4,Math.ceil((s.roas||0)+.5));
   return `${pushBanner()}${realNote}${metaOn()?'':connectCard()+'<div class="mt2"></div>'}
   <div class="card dfil">
     <label class="f">Período<select class="in" id="cper">${[['hoje','Hoje'],['ontem','Ontem'],['7d','Últimos 7 dias'],['30d','Últimos 30 dias']].map(([v,l])=>`<option value="${v}" ${S.period===v?'selected':''}>${l}</option>`).join('')}</select></label>
@@ -2147,38 +2210,55 @@ function rfPainel(){const d=S.dash=S.dash||{acc:'all',plat:'all',prod:'all'};con
     <label class="f">Produto<select class="in" id="dprod"><option value="all">Qualquer</option>${prods.map(x=>`<option value="${esc(x.id)}" ${d.prod===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
     <div class="dupd"><span class="fa sm">${syncLabel()}</span>${metaOn()?`<button class="btn sm pri" data-act="fbsync" ${S.syncing?'disabled':''}>${S.syncing?'<span class="spin"></span>Atualizando':'Atualizar'}</button>`:''}</div>
   </div>
-  <div class="dgrid mt">
-    <div class="dcol">${K('Faturamento líquido',`<span ${cu(s.net,'brl')}>${brl(s.net)}</span>`,`${dfmt(delta(s.net,p.net))} ${cmp}`,' big','var(--c-rev)')}${K('Faturamento bruto',`<span ${cu(s.gross,'brl')}>${brl(s.gross)}</span>`,`${n0(s.n)} ${s.n===1?'venda aprovada':'vendas aprovadas'}`,'','var(--c-rev)')}</div>
-    <div class="dcol">${K('Gastos com anúncios',`<span ${cu(s.spend,'brl')}>${brl(s.spend)}</span>${RF&&adTax()>0?`<span class="taxtag">com ${N1.format(adTax())}% de imposto</span>`:''}`,`${dfmt(delta(s.spend,p.spend),null)} ${cmp}`,'','var(--c-sp)')}${K('Vendas pendentes',brl(s.pendVal),`${n0(s.pend.length)} Pix/boleto aguardando`,'','var(--c-pend)')}${K('Vendas reembolsadas',brl(s.refVal),`${n0(s.ref.length)} ${s.ref.length===1?'reembolso':'reembolsos'}`,'','var(--c-ref)')}</div>
-    <div class="dcol">${K('ROAS',`<span style="color:${s.spend?(s.roas>=1?'var(--pos)':'var(--neg)'):'var(--ink)'}">${s.spend?x2(s.roas):'—'}</span>`,'faturamento ÷ gasto','','var(--c-roas)')}${K('ROI',`<span style="color:${col(s.roi)}">${s.spend?pct(s.roi):'—'}</span>`,'lucro ÷ gasto','','var(--c-roi)')}${K('Margem',`<span style="color:${col(s.margin)}">${s.gross?pct(s.margin):'—'}</span>`,'lucro ÷ faturamento','','var(--c-mg)')}</div>
-    <div class="dcol">${K('Lucro',`<span style="color:${col(s.profit)}" ${cu(s.profit,'brl')}>${brl(s.profit)}</span>`,`${dfmt(delta(s.profit,p.profit))} ${cmp}`,' big hero2','var(--c-pf)')}${K('Taxas das plataformas',brl(s.fees),'','','#94A3B8')}${K(`Impostos (${N1.format(S.tax)}%)`,brl(s.tax))}</div>
+  <div class="ovgrid mt">
+    <div class="card kq ovhero ${s.profit<0?'neg':''}"><div class="ovhh"><div class="ovl"><i class="ovlive"></i>Lucro · ${lbl}</div>${dl(delta(s.profit,p.profit))}</div>
+      <div class="ovbig"><span ${cu(s.profit,'brl')}>${brl(s.profit)}</span></div><div class="ovcmp">${cmp}</div>
+      <div class="ovhs"><div><small>ROI</small><b>${s.spend?pct(s.roi):'—'}</b></div><div><small>Margem</small><b>${s.gross?pct(s.margin):'—'}</b></div><div><small>Vendas</small><b>${n0(s.n)}</b></div><div><small>Ticket médio</small><b>${s.n?brl(s.tk):'—'}</b></div></div>
+      <div class="ovhc" id="ovhc"></div></div>
+    ${K('Faturamento líquido',`<span ${cu(s.net,'brl')}>${brl(s.net)}</span>`,cmp,dl(delta(s.net,p.net)),'rev')}
+    <div class="card kq ovk"><div class="ovl">Gastos com anúncios</div><div class="ovv"><span ${cu(s.spend,'brl')}>${brl(s.spend)}</span></div><div class="ovd">${dl(delta(s.spend,p.spend),null)}${RF&&adTax()>0?`<span class="taxtag">com ${N1.format(adTax())}% de imposto</span>`:`<span>${cmp}</span>`}</div>
+      <div class="ovmini"><div><small>Custo por venda</small><b>${okAd?brl(s.cpa):'—'}</b></div><div><small>Custo por clique</small><b>${s.ads.clk?brl(div(s.spend,s.ads.clk)):'—'}</b></div></div></div>
+    <div class="card kq ovk"><div class="ovl">ROAS</div><div class="ovv ${s.spend?(s.roas>=1?'up':'dn'):''}">${s.spend?x2(s.roas):'—'}</div><div class="ovd"><span>faturamento ÷ gasto</span></div>
+      <div class="ovmeter" title="1x = empate"><i style="width:${s.spend?Math.min(100,s.roas/rmax*100):0}%"></i><em style="left:${100/rmax}%">1x</em><span>${rmax}x</span></div></div>
+    ${K('Faturamento bruto',`<span ${cu(s.gross,'brl')}>${brl(s.gross)}</span>`,`${n0(s.n)} ${s.n===1?'venda aprovada':'vendas aprovadas'}`,'',null)}
+  </div>
+  <div class="card ovstrip mt">
+    ${S2('Vendas pendentes',brl(s.pendVal),`${n0(s.pend.length)} Pix/boleto aguardando`)}${S2('Vendas reembolsadas',brl(s.refVal),`${n0(s.ref.length)} ${s.ref.length===1?'reembolso':'reembolsos'}`)}
+    ${S2('Pix pagos',isFinite(s.pixRate)?pct(s.pixRate,0):'—','dos Pix gerados')}${S2('Custo por IC',s.ads.ic?brl(div(s.spend,s.ads.ic)):'—','checkout iniciado')}
+    ${S2('Vendas de anúncios',s.n?pct(s.attr,0):'—','atribuídas pela UTM')}${S2('Taxas das plataformas',brl(s.fees),'')}${S2(`Impostos (${N1.format(S.tax)}%)`,brl(s.tax),'')}${S2('Chargeback',pct(div(cb.length,s.n+cb.length)),`reembolso ${pct(div(s.ref.length,s.n+s.ref.length))}`)}
   </div>
   <div class="dgrid2 mt">
-    <div class="card fun"><div class="ch"><h2>Funil de conversão <span class="fa" style="font-weight:500">(Meta Ads)</span></h2><div class="r fa sm">${lbl}</div></div>
+    <div class="card fun"><div class="ch"><h2>Funil de conversão <span class="fa" style="font-weight:500">· Meta Ads</span></h2><div class="r fa sm">${lbl}</div></div>
       <div class="fwrap"><div class="fhead">${steps.map(x=>`<div>${x[0]}</div>`).join('')}</div>
         <div class="fband">${funnelSvg(steps)}<div class="fpct">${steps.map(x=>`<div><b>${top?pct(div(x[1],top)):'—'}</b></div>`).join('')}</div></div>
         <div class="fnum">${steps.map((x,i)=>`<div><b>${n0(x[1])}</b>${i?`<small>${steps[i-1][1]?pct(div(x[1],steps[i-1][1])):'—'} da etapa anterior</small>`:'<small>no período</small>'}</div>`).join('')}</div></div>
       ${top?'':'<p class="sm mut" style="margin:8px 0 0">Os cliques, visitas e checkouts vêm do Facebook; as vendas vêm dos webhooks com UTM.</p>'}</div>
-    <div class="dcol">
-      <div class="card"><div class="ch"><h2>Taxa de aprovação</h2></div><div class="rows" style="gap:10px">${appr.map(a=>`<div class="arow">${ring(a.v,a.m==='Pix'?'#A3E635':a.m==='Cartão'?'#BEF264':'#FCD34D')}<div style="flex:1"><b>${a.m}</b><div class="fa sm">${a.tot?`${a.ok} de ${a.tot} pagos`:'sem pedidos'}</div></div><b class="num">${a.tot?pct(a.v):'N/A'}</b></div>`).join('')}</div></div>
-      <div class="grid g2" style="gap:12px">${K('Reembolso',pct(div(s.ref.length,s.n+s.ref.length)))}${K('Chargeback',pct(div(cb.length,s.n+cb.length)))}</div>
-    </div>
+    <div class="card ovappr"><div class="ch"><h2>Taxa de aprovação</h2></div>
+      ${appr.map(a=>`<div class="ova"><div class="ovar"><b>${a.m}</b><span class="num">${a.tot?pct(a.v):'—'}</span></div><div class="ovab"><i style="width:${a.tot?a.v*100:0}%"></i></div><small>${a.tot?`${a.ok} de ${a.tot} pagos`:'sem pedidos'}</small></div>`).join('')}</div>
   </div>
   <div class="grid gm mt">
-    <div class="card chartc"><div class="ch"><h2>Faturamento e gasto ${S.period==='hoje'||S.period==='ontem'?'por hora':'por dia'}</h2><div class="r leg"><span><i style="background:linear-gradient(#ECFCCB,#BEF264)"></i>Faturamento aprovado</span><span><i style="background:#F5F5F5"></i>Gasto Meta Ads</span></div></div>
+    <div class="card chartc"><div class="ch"><h2>Faturamento e gasto ${S.period==='hoje'||S.period==='ontem'?'por hora':'por dia'}</h2><div class="r leg"><span><i style="background:#BEF264"></i>Faturamento aprovado</span><span><i style="background:#F5F5F5"></i>Gasto Meta Ads</span></div></div>
       <div class="fig" id="ch1"><svg role="img" aria-label="Gráfico de faturamento e gasto"></svg><div class="tip"></div></div></div>
     <div class="card"><div class="ch"><h2>Vendas ao vivo</h2><div class="r"><span class="live"><i class="dot"></i></span><a class="btn sm" href="#vendas">Ver todas</a></div></div><div class="feed" id="feed">${feed.length?feed.map(o=>feedItem(o)).join(''):'<div class="empty">Nenhuma venda ainda. Elas aparecem aqui assim que a plataforma avisar.</div>'}</div></div>
-  </div>
-  <div class="mini mt">
-    <div><div class="l">Ticket médio</div><div class="v">${s.n?brl(s.tk):'—'}</div></div><div><div class="l">CPA (custo por venda)</div><div class="v">${okAd?brl(s.cpa):'—'}</div></div>
-    <div><div class="l">Custo por IC</div><div class="v">${s.ads.ic?brl(div(s.spend,s.ads.ic)):'—'}</div></div><div><div class="l">Vendas atribuídas a anúncios</div><div class="v">${s.n?pct(s.attr,0):'—'}</div></div>
   </div>
   <div class="card np mt"><div class="ch" style="padding:18px 20px 0"><h2>Campanhas que mais lucraram ${lbl}</h2><div class="r"><a class="btn sm" href="#campanhas">Abrir campanhas</a></div></div>
     <div class="scroll"><table class="stack"><thead><tr><th>Campanha</th><th class="n">Gasto</th><th class="n">Faturamento</th><th class="n">Lucro</th><th class="n">ROAS</th><th class="n">Vendas</th></tr></thead>
     <tbody>${top5.length?top5.map(r=>`<tr><td data-l="Campanha" class="nm"><b>${esc(r.e.name)}</b></td><td class="n" data-l="Gasto">${brl(r.spend)}</td><td class="n" data-l="Faturamento">${brl(r.rev)}</td><td class="n" data-l="Lucro">${money(r.profit)}</td><td class="n" data-l="ROAS">${roasPill(r.roas)}</td><td class="n" data-l="Vendas">${r.sales}</td></tr>`).join(''):`<tr><td colspan="6" class="empty">${metaOn()?'Nenhuma campanha com gasto neste período.':'Conecte o Facebook para ver suas campanhas.'}</td></tr>`}</tbody></table></div></div>`}
+// Curvas da Visão geral: lucro acumulado no cartão principal e mini-gráficos de faturamento e gasto
+function ovArea(el,vals,col,hero){const W=el.clientWidth,H=el.clientHeight;if(!W||!H||!vals.length)return;const n=vals.length;
+  const mn=Math.min(0,...vals),mx=Math.max(...vals,mn+1e-9),r=mx-mn||1,pad=hero?8:3;const X=i=>n===1?W/2:i*(W-2*pad)/(n-1)+pad,Y=v=>pad+(H-2*pad)*(1-(v-mn)/r);
+  const P=vals.map((v,i)=>[X(i),Y(v)]),ln=pgSmooth(P),id='ov'+Math.random().toString(36).slice(2,7),z=Y(0);
+  el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity="${hero?.32:.22}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+    ${hero&&mn<0?`<line x1="0" x2="${W}" y1="${z}" y2="${z}" stroke="rgba(255,255,255,.14)" stroke-dasharray="3 5"/>`:''}
+    <path d="${ln} L${P[n-1][0]} ${H} L${P[0][0]} ${H} Z" fill="url(#${id})"/><path class="ovln" d="${ln}" fill="none" stroke="${col}" stroke-width="${hero?2.2:1.6}" stroke-linecap="round"/>
+    ${hero?`<circle cx="${P[n-1][0]}" cy="${P[n-1][1]}" r="9" fill="${col}" opacity=".18"/><circle cx="${P[n-1][0]}" cy="${P[n-1][1]}" r="3.6" fill="${col}"/>`:''}</svg>`}
+function ovCharts(){const bk=buckets(S.period);let acc=0;const cum=bk.map(b=>acc+=b.profit);
+  const draw=()=>{const h=$('#ovhc');if(h)ovArea(h,cum,cum[cum.length-1]>=0?'#BEF264':'#F87171',true);
+    let r=0;const cr=bk.map(b=>r+=b.rev);document.querySelectorAll('.ovspark').forEach(el=>ovArea(el,cr,'#BEF264'))};
+  draw();const m=$('.ovgrid');if(m){const ro=new ResizeObserver(draw);ro.observe(m);OBS.push(ro)}}
 
 function feedItem(o,isNew){const ok=o.status==='aprovada';
-  return `<div class="fi${isNew?' new':''}"><span class="ic" style="background:${ok?'var(--posbg)':'var(--warnbg)'};color:${ok?'var(--pos)':'var(--warn)'};box-shadow:0 0 16px -4px ${ok?'rgba(163,230,53,.5)':'rgba(252,211,77,.4)'}">${ok?icon.bag:icon.pix}</span>
+  return `<div class="fi${isNew?' new':''}"><span class="ic ${ok?'ok':'pend'}">${ok?icon.bag:icon.pix}</span>
   <div><div class="t">${ok?'Venda aprovada':'Pix gerado'} · ${esc(PROD[o.prod].name)}</div><div class="s">${o.ad?esc(o.ad.camp.name):'Orgânico / direto'}</div></div><div class="m num">${brl(o.val)}<small>${ago(o.ts)}</small></div></div>`}
 
 const RCOLS=[['status','Status',0],['budget','Orçamento',1],['sales','Vendas',1],['cpa','CPA',1],['spend','Gastos',1],['rev','Faturamento',1],['profit','Lucro',1],['roas','ROAS',1],['margin','Margem',1],['roi','ROI',1],
@@ -2538,7 +2618,7 @@ function pgDraw(){const g=S.pg,c=$('#pgheatc'),cv=$('#pgcv');if(!c||!cv)return;c
   let pp=pgPeople(rows);if(g.aud==='buy')pp=pp.filter(r=>B[r.vid]);else if(g.aud==='nobuy')pp=pp.filter(r=>!B[r.vid]);
   const cs=Math.min(1,Math.sqrt(7e6/(VW*TH)),16000/TH);c.width=Math.max(1,Math.round(VW*cs));c.height=Math.max(1,Math.round(TH*cs));c.style.width=VW+'px';c.style.height=TH+'px';
   const ctx=c.getContext('2d');ctx.setTransform(cs,0,0,cs,0,0);const C=pgCalc(pp,pp.filter(r=>B[r.vid]),F);
-  const label=(y,tx,bg)=>{ctx.font='600 13px "Poppins",sans-serif';const tw=ctx.measureText(tx).width+20;ctx.fillStyle=bg||'rgba(10,10,10,.88)';ctx.beginPath();ctx.roundRect?ctx.roundRect(VW-tw-10,y-14,tw,28,14):ctx.rect(VW-tw-10,y-14,tw,28);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(tx,VW-tw,y+5)};
+  const label=(y,tx,bg)=>{ctx.font='600 13px "Geist",sans-serif';const tw=ctx.measureText(tx).width+20;ctx.fillStyle=bg||'rgba(10,10,10,.88)';ctx.beginPath();ctx.roundRect?ctx.roundRect(VW-tw-10,y-14,tw,28,14):ctx.rect(VW-tw-10,y-14,tw,28);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(tx,VW-tw,y+5)};
   if(g.heat==='rolagem'){const gr=ctx.createLinearGradient(0,0,0,TH);for(let i=0;i<F;i++)gr.addColorStop(Math.min(1,(i+.5)/F),heatCol(C.R[i],.46));ctx.fillStyle=gr;ctx.fillRect(0,0,VW,TH);
     [.75,.5,.25].forEach(th=>{let i=0;while(i<F&&C.R[i]>=th)i++;if(i>=F)return;const y=i*VH;ctx.setLineDash([8,6]);ctx.strokeStyle='rgba(10,10,10,.9)';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(VW,y);ctx.stroke();ctx.setLineDash([]);label(y,Math.round(th*100)+'% chegam até aqui')})}
   else if(g.heat==='atencao'){const mx=Math.max(...C.TM,.01);const gr=ctx.createLinearGradient(0,0,0,TH);for(let i=0;i<F;i++)gr.addColorStop(Math.min(1,(i+.5)/F),heatCol(C.TM[i]/mx,.5));ctx.fillStyle=gr;ctx.fillRect(0,0,VW,TH);
@@ -2822,7 +2902,7 @@ V.pixels=()=>{const ev=S.ev;const evs=[['PageView','Toda visita às páginas com
     <div class="card"><div class="ch"><h2>Dados enviados por compra</h2><div class="r sm mut">últimos 7 dias</div></div><div class="rows">${cov.map(([l,v])=>`<div><div class="rowl"><span>${l}</span><span class="num">${pct(v,0)}</span></div><div class="bar"><i style="width:${v*100}%;${v>=.9?'background:linear-gradient(90deg,#84CC16,#A3E635);box-shadow:0 0 10px rgba(163,230,53,.45)':'background:linear-gradient(90deg,#F59E0B,#FCD34D)'}"></i></div></div>`).join('')}</div></div></div>
   <div class="card np mt"><div style="padding:18px 20px 6px"><h2>Registro de envios</h2></div><div class="scroll"><table class="stack"><thead><tr><th>Horário</th><th>Evento</th><th>Pedido</th><th>Pixel</th><th>Resposta</th><th class="n">Valor</th></tr></thead>
   <tbody>${log.map(o=>`<tr><td data-l="Horário" class="num">${fmtT(o.ts)}</td><td data-l="Evento">${capiEvent(o)}</td><td data-l="Pedido" class="mono">${esc(o.id)}</td><td data-l="Pixel">${o.prod==='p2'?'Mentoria Pro':'Principal'}</td><td data-l="Resposta"><span class="pill p-pos">200 · recebido</span></td><td class="n" data-l="Valor">${brl(o.val)}</td></tr>`).join('')}</tbody></table></div></div>`};
-function gauge(v){const r=27,c=2*Math.PI*r,f=v/10,col=v>=8?'#A3E635':v>=6?'#FCD34D':'#EF4444';return `<svg class="gauge" viewBox="0 0 66 66" role="img" aria-label="Nota ${N1.format(v)} de 10"><circle cx="33" cy="33" r="${r}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="6"/><circle cx="33" cy="33" r="${r}" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 33 33)" style="filter:drop-shadow(0 0 6px ${col})"/><text x="33" y="38" text-anchor="middle" font-size="16" font-weight="600" fill="#FAFAFA" font-family=""Poppins",system-ui">${N1.format(v)}</text></svg>`}
+function gauge(v){const r=27,c=2*Math.PI*r,f=v/10,col=v>=8?'#A3E635':v>=6?'#FCD34D':'#EF4444';return `<svg class="gauge" viewBox="0 0 66 66" role="img" aria-label="Nota ${N1.format(v)} de 10"><circle cx="33" cy="33" r="${r}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="6"/><circle cx="33" cy="33" r="${r}" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 33 33)" style="filter:drop-shadow(0 0 6px ${col})"/><text x="33" y="38" text-anchor="middle" font-size="16" font-weight="600" fill="#FAFAFA" font-family=""Geist",system-ui">${N1.format(v)}</text></svg>`}
 
 /* ----- Integrações ----- */
 const INT=[{id:'meta',name:'Facebook / Meta Ads',cat:'Anúncios',c:'linear-gradient(140deg,#2D88FF,#1668D9)',l:'f',desc:'Gasto, campanhas, pausas e pixels'},{id:'google',name:'Google Ads',cat:'Anúncios',c:'#4285F4',l:'G',soon:true,desc:'Em breve'},{id:'tiktok',name:'TikTok Ads',cat:'Anúncios',c:'#111',l:'T',soon:true,desc:'Em breve'},
