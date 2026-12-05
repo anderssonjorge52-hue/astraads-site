@@ -429,6 +429,17 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
 
 
 
+/* dashboards */
+.dsw{margin:4px 0 6px}.dswb{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) 16px;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:linear-gradient(180deg,#121212,#0C0C0C);border:1px solid rgba(255,255,255,.08);transition:border-color .15s}
+.dswb:hover{border-color:rgba(190,242,100,.4)}.dswb span{display:flex;flex-direction:column;min-width:0}.dswb b{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dswb small{font-size:11px;color:#737373;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dswb svg{width:16px;height:16px;color:#737373}
+.dsdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--dc);box-shadow:0 0 0 3px color-mix(in srgb,var(--dc) 22%,transparent);flex:none}.dsdot.all{background:conic-gradient(#A3E635,#22D3EE,#A78BFA,#F472B6,#FB923C,#A3E635);--dc:#A3E635}
+.dswt{display:none}.dswc{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.1);font-size:12.5px;font-weight:600;max-width:150px}.dswc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dsm{max-width:640px}.dsl{display:flex;flex-direction:column;gap:8px}.dsrow{display:flex;align-items:center;gap:8px;padding:6px;border-radius:14px;border:1px solid rgba(255,255,255,.07);background:#0C0C0C}.dsrow.on{border-color:rgba(190,242,100,.45);background:linear-gradient(180deg,rgba(163,230,53,.07),#0C0C0C)}
+.dsrb{all:unset;cursor:pointer;flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:10px}.dsrb:hover{background:rgba(255,255,255,.03)}.dsrb span{display:flex;flex-direction:column;min-width:0;flex:1}.dsrb b{font-size:14.5px}.dsrb small{font-size:12px;color:#737373;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dsrb em{font-style:normal;font-size:11.5px;font-weight:600;color:#BEF264;background:rgba(163,230,53,.12);padding:3px 8px;border-radius:99px}
+.dscol{display:flex;gap:10px;margin-top:6px}.dscb{all:unset;cursor:pointer;width:26px;height:26px;border-radius:50%;background:var(--dc);box-shadow:0 0 0 2px #0A0A0A,0 0 0 3px transparent}.dscb[aria-pressed=true]{box-shadow:0 0 0 3px #0A0A0A,0 0 0 5px var(--dc)}
+.dsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}.dsck{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:12px;border:1px solid rgba(255,255,255,.07);background:#0C0C0C;cursor:pointer}.dsck:has(input:checked){border-color:rgba(190,242,100,.45);background:rgba(163,230,53,.05)}
+.dsck input{width:17px;height:17px;accent-color:#A3E635;flex:none}.dsck span{display:flex;flex-direction:column;min-width:0}.dsck b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dsck small{font-size:11.5px;color:#6B6B6B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:900px){.dswt{display:inline-flex}}
 /* produtos do webhook */
 .whpseg{display:inline-flex;padding:4px;border-radius:12px;background:#0A0A0A;border:1px solid #1F1F1F;flex-wrap:wrap}.whpl{display:flex;flex-direction:column;gap:6px}
 .whpr{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid #1F1F1F;background:#0D0D0D;cursor:pointer}.whpr input{width:18px;height:18px;accent-color:#A3E635;flex:none}.whpr span{display:flex;flex-direction:column;min-width:0}.whpr b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whpr small{font-size:12px;color:var(--faint)}.whpr em{font-style:normal;color:#FDBA74;font-weight:600}
@@ -620,6 +631,7 @@ thead th{font-size:11.5px;font-weight:500;text-transform:uppercase;letter-spacin
 <div class="app">
   <aside class="side" id="side" aria-label="Menu principal">
     <div class="brand"><span class="mark"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="14" width="4" height="7" rx="1.2" fill="#A3E635" opacity=".45"/><rect x="10" y="10.5" width="4" height="10.5" rx="1.2" fill="#A3E635" opacity=".75"/><rect x="17" y="7" width="4" height="14" rx="1.2" fill="#A3E635"/><path d="M3.5 10.5 9 6.2l3.6 2.6L19.5 3.5" stroke="#FAFAFA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.8 3.2h3.9v3.9" stroke="#FAFAFA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div>Astra <b>Ads</b><small>Tracking &amp; lucro</small></div></div>
+    <div class="dsw" id="dsw" hidden></div>
     <div class="navh">Análise</div>
     <a class="nav" href="#painel" data-r="painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z"/></svg>Visão geral</a>
     <a class="nav" href="#campanhas" data-r="campanhas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1zM16 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>Campanhas</a>
@@ -639,7 +651,7 @@ thead th{font-size:11.5px;font-weight:500;text-transform:uppercase;letter-spacin
   <div class="main" id="main">
     <header class="top">
       <button class="btn sm menu" id="menuBtn" aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-      <div class="crumb" id="crumb">Visão geral</div>
+      <div class="crumb" id="crumb">Visão geral</div><span class="dswt" id="dswTop" hidden></span>
       <span class="demo">Dados de demonstração</span>
       <span class="live"><i class="dot"></i><span>Ao vivo</span></span>
       <button class="jrn" id="jrnBtn" data-act="jornada" hidden aria-label="Jornada de faturamento"></button>
@@ -697,10 +709,11 @@ thead th{font-size:11.5px;font-weight:500;text-transform:uppercase;letter-spacin
         sb.from('rf_webhook_log').select('platform,result,order_id,received_at,product_id,product_name').eq('workspace_key', ws).order('received_at', { ascending: false }).limit(100),
         sb.from('rf_integrations').select('platform,token,has_secret,products').eq('workspace_key', ws),
         all(function () { return sb.from('rf_meta_entities').select('level,id,parent_id,name,ad_account_id,status,effective_status,daily_budget,lifetime_budget,changed_at').eq('workspace_key', ws).order('id', { ascending: true }); }).catch(function () { return []; })
+      , sb.from('rf_dashboards').select('id,name,color,accounts,products,hosts,pos').eq('workspace_key', ws).order('pos', { ascending: true }).order('created_at', { ascending: true }).then(function (x) { return x.error ? [] : (x.data || []); }, function () { return []; })
       ]);
       [r[2], r[3], r[4], r[5], r[6]].forEach(function (x) { if (x.error) throw x.error; });
       RF.orders = r[0]; RF.spend = r[1]; RF.meta = r[2].data || []; RF.pixels = r[3].data || []; RF.capi = r[4].data || [];
-      RF.whlog = r[5].data || []; RF.ints = r[6].data || []; RF.ents = r[7] || [];
+      RF.whlog = r[5].data || []; RF.ints = r[6].data || []; RF.ents = r[7] || []; RF.dashes = r[8] || [];
     };
     // Páginas de venda: visitas com rolagem, tempo por dobra e cliques (carrega quando a tela abre)
     RF.loadPages = async function (days) {
@@ -1905,7 +1918,7 @@ const strip=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const SP=RF?'astra_'+RF.ws+'_':'rastro2_';
 const store={get(k,d){try{const v=localStorage.getItem(SP+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(SP+k,JSON.stringify(v))}catch(e){}}};
 const PLATS={Kiwify:{pre:'KW'},Hotmart:{pre:'HP'},'Perfect Pay':{pre:'PPA'}};
-const S={period:store.get('period','7d'),adTax:store.get('adTax',null),
+const S={dsel:store.get('dsel','all'),period:store.get('period','7d'),adTax:store.get('adTax',null),
   fees:store.get('fees',RF?{Kiwify:{pct:0,fix:0},Hotmart:{pct:0,fix:0},Webhook:{pct:0,fix:0}}:{Kiwify:{pct:8.99,fix:2.49},Hotmart:{pct:9.9,fix:1},'Perfect Pay':{pct:6.99,fix:2.5}}),
   tax:store.get('tax',RF?0:6),cop:store.get('cop',RF?{}:{p1:0,p2:20,p3:0,p4:0}),
   manual:store.get('manual',RF?[]:[{id:1,desc:'Google Ads · Pesquisa marca',val:640,prod:'p2',days:7},{id:2,desc:'Editor de criativos (mensal)',val:1800,prod:'',days:30}]),
@@ -2268,7 +2281,7 @@ const RTIP={budget:'Orçamento diário (ABO: soma dos conjuntos ativos)',cpa:'Cu
   pendval:'Valor dos Pix gerados e ainda não pagos',appr:'Vendas pagas ÷ (pagas + pendentes)',cpo:'Gasto ÷ (vendas + Pix gerados)',connect:'Visualizações da página ÷ cliques',ckr:'Inícios de checkout ÷ visualizações da página',conv:'Vendas ÷ inícios de checkout',pconv:'Vendas ÷ visualizações da página'};
 const RCOLS_DEF=['status','budget','sales','cpa','spend','rev','profit','roas','margin','roi','ic','cic','cpc','ctr','cpm','impr','clk'];
 function campAccs(){const b=bounds(30),sp={};(RF.spend||[]).forEach(r=>{sp[r.ad_account_id]=(sp[r.ad_account_id]||0)+(+r.spend||0)*adK()});
-  return (RF.meta||[]).filter(a=>a.sync!==false).map(a=>({id:a.ad_account_id,name:a.name||a.ad_account_id,sp:sp[a.ad_account_id]||0})).sort((x,y)=>y.sp-x.sp)}
+  return (RF.meta||[]).filter(a=>a.sync!==false&&dsInAcc(a.ad_account_id)).map(a=>({id:a.ad_account_id,name:a.name||a.ad_account_id,sp:sp[a.ad_account_id]||0})).sort((x,y)=>y.sp-x.sp)}
 function crumbs(c,info){const p=c.parent;const lvN={camp:'campanhas',adset:'conjuntos',ad:'anúncios'};const inf=info?`<span class="fa" style="margin-left:auto">${esc(info)}</span>${metaOn()?'<button class="btn sm" data-act="fbsync" style="height:30px;padding:0 10px;margin-left:8px">Atualizar</button>':''}`:'';
   if(!p)return `<div class="crumbs"><b>Todas as ${lvN[c.level]}</b>${inf}</div>`;
   const camp=p.lvl==='adset'?p.camp:p;const parts=[`<button data-act="level" data-l="camp">Todas as campanhas</button>`];
@@ -2432,7 +2445,7 @@ function pgFix(r){if(!(r.vw>800&&r.vh>r.vw*1.25))return r;const ks=[2,2.25,2.5,2
 const pgVis=r=>(r.fold_ms||[]).reduce((t,x)=>t+(+x||0),0);
 const PG_HIDE=/(^|\.)lovableproject\.com$|^id-preview--|^preview--|(^|\.)lovable\.dev$|^localhost$|^127\.|(^|\.)astraads\.online$|(^|\.)webcontainer/i;
 const pgDay=ts=>{const x=new Date(ts);return DAYS-1-Math.round((T0-new Date(x.getFullYear(),x.getMonth(),x.getDate()))/864e5)};
-function pgRows(b){const g=S.pg;return (g.data||[]).filter(r=>{if(PG_HIDE.test(r.host||''))return false;if(pgVis(r)<1000&&!(r.clicks||[]).length)return false;const i=pgDay(r.created_at);return i>=b.d0&&i<=b.d1})}
+function pgRows(b){const g=S.pg;return (g.data||[]).filter(r=>{if(PG_HIDE.test(r.host||''))return false;if(!dsInHost(r.host))return false;if(pgVis(r)<1000&&!(r.clicks||[]).length)return false;const i=pgDay(r.created_at);return i>=b.d0&&i<=b.d1})}
 function pgBuyers(){const m={};ORDERS.filter(o=>o.status==='aprovada'&&o.vid).forEach(o=>{(m[o.vid]=m[o.vid]||[]).push(o)});return m}
 function pgOrders(){const m={};ORDERS.filter(o=>o.vid).forEach(o=>{(m[o.vid]=m[o.vid]||[]).push(o)});return m}
 // uma linha por pessoa: a visita em que ela foi mais longe na página
@@ -2983,6 +2996,57 @@ V.taxas=()=>`<h1>Taxas e custos</h1><p class="sub">O lucro de todo o painel usa 
       <h3 class="mt2">Coprodução e afiliados por oferta (%)</h3><div class="rows mt">${PRODUCTS.map(p=>`<label class="row" style="justify-content:space-between"><span>${esc(p.name)}</span><input class="in num" style="width:110px" type="number" step="0.5" min="0" max="100" inputmode="decimal" data-cop="${p.id}" value="${S.cop[p.id]||0}" aria-label="Coprodução ${esc(p.name)}"></label>`).join('')}</div>
       <div class="row mt2"><button class="btn pri" data-act="saveFees">Salvar e recalcular</button><span class="sm mut" id="fsaved"></span></div></div></div>`;
 
+/* ================= Dashboards: uma operação por oferta (contas de anúncio + produtos + páginas) ================= */
+const DCOLORS=['#A3E635','#22D3EE','#A78BFA','#F472B6','#FB923C','#FACC15'];
+function DSEL(){if(!RF||!RF.dashes)return null;const id=S.dsel;return id&&id!=='all'?RF.dashes.find(d=>d.id===id)||null:null}
+function dsInAcc(a){const d=DSEL();return !d||!(d.accounts||[]).length||!a||d.accounts.includes(a)}
+function dsInProd(k){const d=DSEL();return !d||!(d.products||[]).length||d.products.includes(k)}
+function dsInHost(h){const d=DSEL();return !d||!(d.hosts||[]).length||d.hosts.includes(h)}
+function dsDot(c){return `<i class="dsdot" style="--dc:${esc(c||'#A3E635')}"></i>`}
+function renderDsw(){const box=$('#dsw'),chip=$('#dswTop');if(!RF){if(box)box.hidden=true;if(chip)chip.hidden=true;return}
+  const d=DSEL(),n=(RF.dashes||[]).length,name=d?d.name:'Todos os dashboards',sub=d?'trocar dashboard':(n?`${n} ${n===1?'dashboard':'dashboards'} · visão completa`:'separe suas ofertas');
+  if(box){box.hidden=false;box.innerHTML=`<button class="dswb" data-act="dswopen" aria-haspopup="dialog">${d?dsDot(d.color):'<i class="dsdot all"></i>'}<span><b>${esc(name)}</b><small>${sub}</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m8 10 4-4 4 4M8 14l4 4 4-4"/></svg></button>`}
+  if(chip){chip.hidden=false;chip.innerHTML=`<button class="dswc" data-act="dswopen">${d?dsDot(d.color):'<i class="dsdot all"></i>'}<span>${esc(d?d.name:'Todos')}</span></button>`}}
+// Números de cada dashboard para a lista (hoje): faturamento aprovado e gasto
+function dsQuick(d){const b=bounds('hoje');const inA=a=>!(d.accounts||[]).length||!a||d.accounts.includes(a),inP=k=>!(d.products||[]).length||d.products.includes(k);
+  const rev=(RF.orders||[]).filter(r=>r.status==='approved'&&inP(r.platform+':'+(r.product_id||r.product_name||'-'))&&new Date(r.created_at)>=T0).reduce((t,r)=>t+(+r.value||0),0);
+  const on=new Set((RF.meta||[]).filter(m=>m.sync!==false).map(m=>m.ad_account_id));const today=new Date().toLocaleDateString('sv-SE');
+  const sp=(RF.spend||[]).filter(r=>on.has(r.ad_account_id)&&inA(r.ad_account_id)&&r.date===today).reduce((t,r)=>t+(+r.spend||0)*adK(),0);return {rev,sp}}
+function dswModal(){const L=RF.dashes||[],cur=S.dsel||'all';
+  const row=(id,name,color,sub,edit)=>`<div class="dsrow ${cur===id?'on':''}"><button class="dsrb" data-act="dsel" data-id="${esc(id)}">${id==='all'?'<i class="dsdot all"></i>':dsDot(color)}<span><b>${esc(name)}</b><small>${sub}</small></span>${cur===id?'<em>Aberto</em>':''}</button>${edit?`<button class="btn sm" data-act="dedit" data-id="${esc(id)}" aria-label="Editar ${esc(name)}">Editar</button>`:''}</div>`;
+  return `<div class="modal dsm" role="dialog" aria-modal="true" aria-label="Dashboards"><div class="dh" style="border-radius:24px 24px 0 0"><div><h2>Dashboards</h2><span class="mut sm">Cada oferta com as suas contas de anúncio, produtos e páginas</span></div><button class="x" data-act="close" aria-label="Fechar">${icon.x}</button></div>
+  <div class="db"><div class="dsl">${row('all','Todos os dashboards','', 'tudo junto: todas as contas e todos os produtos',false)}
+    ${L.map(d=>{const q=dsQuick(d);return row(d.id,d.name,d.color,`hoje: ${brl(q.rev)} faturado · ${brl(q.sp)} gasto · ${(d.accounts||[]).length||'todas as'} ${(d.accounts||[]).length===1?'conta':'contas'} · ${(d.products||[]).length||'todos os'} ${(d.products||[]).length===1?'produto':'produtos'}`,true)}).join('')}</div>
+    ${(()=>{if(!L.length||L.some(d=>!(d.products||[]).length))return '';const used=new Set(L.flatMap(d=>d.products||[]));const free=dsProds().filter(x=>!used.has(x.k));return free.length?`<div class="alert a-warn mt">${icon.warn}<div><b>${free.length} ${free.length===1?'produto ainda não está':'produtos ainda não estão'} em nenhum dashboard:</b> ${free.slice(0,4).map(x=>esc(x.name)).join(', ')}${free.length>4?'…':''}. As vendas dele${free.length===1?'':'s'} só aparecem em "Todos os dashboards". Toque em Editar ou crie um dashboard novo para incluir.</div></div>`:''})()}
+    ${!L.length?`<div class="alert a-info mt">${icon.info}<div>Crie um dashboard para cada oferta: escolha as contas de anúncio e os produtos dela. O painel, as campanhas, as vendas e as páginas passam a mostrar só aquela oferta, como na UTMify, e "Todos os dashboards" continua mostrando tudo junto.</div></div>`:''}</div>
+  <div class="mf"><button class="btn" data-act="close">Fechar</button><button class="btn pri" data-act="dnew">+ Novo dashboard</button></div></div>`}
+// Produtos que já venderam (60 dias), por plataforma
+function dsProds(){const m={};(RF.orders||[]).forEach(r=>{const k=r.platform+':'+(r.product_id||r.product_name||'-');const o=m[k]||(m[k]={k,name:r.product_name||(r.product_id?'Produto '+r.product_id:'Produto sem nome'),plat:({kiwify:'Kiwify',hotmart:'Hotmart',cakto:'Cakto',wiapy:'WiaPy',wiven:'Wiven',webhook:'Webhook'})[r.platform]||r.platform,n:0,last:''});if(r.status==='approved')o.n++;if(r.created_at>o.last)o.last=r.created_at});return Object.values(m).sort((a,z)=>z.last.localeCompare(a.last))}
+function dsHosts(){const m={};((S.pg&&S.pg.data)||[]).forEach(r=>{if(PG_HIDE.test(r.host||''))return;m[r.host]=(m[r.host]||0)+1});return Object.entries(m).sort((a,z)=>z[1]-a[1]).map(([h,n])=>({h,n}))}
+function dedModal(id){const d=id?(RF.dashes||[]).find(x=>x.id===id):null;const e=S.ded={id:id||null,name:d?d.name:'',color:d?d.color:DCOLORS[(RF.dashes||[]).length%DCOLORS.length],accounts:new Set(d?d.accounts:[]),products:new Set(d?d.products:[]),hosts:new Set(d?d.hosts:[])};
+  if(!S.pg||!S.pg.data)pgLoad().then(()=>{const h=$('#dedhosts');if(h&&S.ded)h.innerHTML=dedHosts()});
+  const accs=(RF.meta||[]).map(m=>({id:m.ad_account_id,name:m.name||m.ad_account_id,on:m.sync!==false}));const prods=dsProds();
+  const ck=(grp,k,label,sub,on)=>`<label class="dsck"><input type="checkbox" data-dck="${grp}" value="${esc(k)}" ${on?'checked':''}><span><b>${esc(label)}</b>${sub?`<small>${sub}</small>`:''}</span></label>`;
+  return `<div class="modal dsm" role="dialog" aria-modal="true" aria-label="${d?'Editar dashboard':'Novo dashboard'}"><div class="dh" style="border-radius:24px 24px 0 0"><div><h2>${d?'Editar dashboard':'Novo dashboard'}</h2><span class="mut sm">O que não for marcado fica fora deste dashboard</span></div><button class="x" data-act="dswopen" aria-label="Voltar">${icon.x}</button></div>
+  <div class="db"><label class="f">Nome do dashboard<input class="in" id="dedname" maxlength="60" placeholder="Ex.: Cantigas do Xirê, Oferta Bezerro, Conta 2" value="${esc(e.name)}"></label>
+    <div class="f mt"><span>Cor</span><div class="dscol">${DCOLORS.map(c=>`<button class="dscb" data-act="dcolor" data-c="${c}" style="--dc:${c}" aria-pressed="${e.color===c}" aria-label="Cor ${c}"></button>`).join('')}</div></div>
+    <h3 class="mt2">Contas de anúncio</h3><p class="hint" style="margin:2px 0 8px">Gasto, campanhas e funil vêm só destas contas. Nenhuma marcada = todas as contas.</p>
+    <div class="dsgrid">${accs.length?accs.map(a=>ck('accounts',a.id,a.name,a.on?a.id.replace('act_',''):'desligada no painel',e.accounts.has(a.id))).join(''):'<p class="fa sm">Conecte o Facebook para escolher contas.</p>'}</div>
+    <h3 class="mt2">Produtos</h3><p class="hint" style="margin:2px 0 8px">Vendas, faturamento e lucro vêm só destes produtos. Nenhum marcado = todos os produtos.</p>
+    <div class="dsgrid">${prods.length?prods.map(p=>ck('products',p.k,p.name,`${esc(p.plat)} · ${p.n} ${p.n===1?'venda':'vendas'} em 60 dias`,e.products.has(p.k))).join(''):'<p class="fa sm">Os produtos aparecem aqui depois da primeira venda.</p>'}</div>
+    <h3 class="mt2">Páginas de venda</h3><p class="hint" style="margin:2px 0 8px">Sites que aparecem em Páginas de venda. Nenhum marcado = todos.</p>
+    <div class="dsgrid" id="dedhosts">${dedHosts()}</div></div>
+  <div class="mf">${d?`<button class="btn" data-act="ddel" style="margin-right:auto;color:#F87171">Excluir</button>`:''}<button class="btn" data-act="dswopen">Cancelar</button><button class="btn pri" data-act="dsave">${d?'Salvar':'Criar dashboard'}</button></div></div>`}
+function dedHosts(){const e=S.ded,H=dsHosts();if(!H.length)return '<p class="fa sm">Carregando os sites das suas páginas…</p>';
+  return H.map(x=>`<label class="dsck"><input type="checkbox" data-dck="hosts" value="${esc(x.h)}" ${e&&e.hosts.has(x.h)?'checked':''}><span><b>${esc(x.h)}</b><small>${x.n} visitas</small></span></label>`).join('')}
+async function dsSave(t){const e=S.ded;if(!e)return;const name=($('#dedname').value||'').trim();if(!name){toast('Dê um nome ao dashboard','Ex.: o nome da oferta ou da conta.',icon.warn);$('#dedname').focus();return}
+  const row={workspace_key:WSK,name,color:e.color,accounts:[...e.accounts],products:[...e.products],hosts:[...e.hosts]};t.disabled=true;
+  const r=e.id?await RF.sb.from('rf_dashboards').update(row).eq('id',e.id).select('id,name,color,accounts,products,hosts,pos').single():await RF.sb.from('rf_dashboards').insert({...row,pos:(RF.dashes||[]).length}).select('id,name,color,accounts,products,hosts,pos').single();
+  t.disabled=false;if(r.error){toast('Não foi possível salvar','Tente de novo em instantes.',icon.warn);return}
+  RF.dashes=RF.dashes||[];const k=RF.dashes.findIndex(x=>x.id===r.data.id);if(k<0)RF.dashes.push(r.data);else RF.dashes[k]=r.data;
+  dsUse(r.data.id);closeOv();toast(e.id?'Dashboard salvo':'Dashboard criado',`Você está vendo: ${esc(name)}`,icon.check)}
+function dsUse(id){S.dsel=id||'all';store.set('dsel',S.dsel);if(S.dash)S.dash.acc='all';if(S.camp)S.camp.acc&&(S.camp.acc='all');if(S.pg){S.pg.host=null;S.pg.path=null}loadReal();render()}
+
 /* ================= conta real: só dados reais ================= */
 function metaOn(){return RF?(RF.meta||[]).length>0:!!S.meta}
 function lastSync(){if(!RF)return 0;const t=(RF.meta||[]).filter(m=>m.sync!==false).map(m=>m.synced_at?+new Date(m.synced_at):0);return t.length?Math.max(...t):0}
@@ -3001,7 +3065,7 @@ function loadReal(){
   const camp=(id,name,acc,utm)=>{let c=CM[id];if(!c){c={id,name:name||'Campanha '+id,prod:'_meta',budget:0,lvl:'camp',acc:acc||'',utm:!!utm};CM[id]=c;CAMPS.push(c)}else if(name&&c.name==='Campanha '+id)c.name=name;return c};
   const adset=(c,id,name)=>{const k=c.id+'>'+id;let a=AS[k];if(!a){a={id:id||('?'+c.id),name:name||(id?'Conjunto '+id:'Conjunto não identificado'),camp:c,prod:'_meta',budget:0,lvl:'adset'};AS[k]=a;if(id)AS['id:'+id]=a;ADSETS.push(a)}return a};
   const ad=(as,id,name)=>{const k=as.camp.id+'>'+as.id+'>'+id;let a=AD[k];if(!a){a={id:id||('?'+as.id),name:name||(id?'Anúncio '+id:'Anúncio não identificado'),camp:as.camp,adset:as,prod:'_meta',lvl:'ad',daily:day0()};AD[k]=a;if(id)AD['id:'+id]=a;ADS.push(a)}return a};
-  const ON=new Set((RF.meta||[]).filter(m=>m.sync!==false).map(m=>m.ad_account_id));const isOn=a=>!a||ON.has(a);
+  const ON=new Set((RF.meta||[]).filter(m=>m.sync!==false).map(m=>m.ad_account_id));const isOn=a=>(!a||ON.has(a))&&dsInAcc(a);
   (RF.spend||[]).forEach(r=>{if(!isOn(r.ad_account_id))return;const i=dayIdx(r.date+'T12:00:00');if(i<0||i>=DAYS)return;
     const c=camp(r.campaign_id,r.campaign_name,r.ad_account_id),as=adset(c,r.adset_id||'',r.adset_name),a=ad(as,r.ad_id||'',r.ad_name);
     const d=a.daily[i];d.sp+=(+r.spend||0)*adK();d.impr+=+r.impressions||0;d.clk+=+r.clicks||0;d.lpv+=+r.lpv||0;d.ic+=+r.ic||0});
@@ -3033,7 +3097,7 @@ function loadReal(){
     return ad(as,pa.id||(pa.name?'utm:'+low(pa.name):''),pa.name)}
   (RF.orders||[]).forEach((r,k)=>{const st=RSTAT[r.status];if(!st)return;const ts=new Date(r.created_at);const i=dayIdx(ts);if(i<0||i>=DAYS)return;
     const plat=RPLAT[r.platform]||r.platform;PLATS[plat]=PLATS[plat]||{pre:''};
-    const pid=r.platform+':'+(r.product_id||r.product_name||'-');
+    const pid=r.platform+':'+(r.product_id||r.product_name||'-');if(!dsInProd(pid))return;
     if(!PROD[pid]){const p={id:pid,name:r.product_name||(r.product_id?'Produto '+r.product_id:'Produto sem nome'),price:+r.value||0,plat};PROD[pid]=p;PRODUCTS.push(p)}
     const u=r.utm||{};const a=attribute(u);
     ORDERS.push({id:r.order_id,day:i,ts,prod:pid,plat,platKey:r.platform,val:+r.value||0,method:method(r.method),status:st,cust:{fn:'',ln:'',em:''},ad:a,plac:u.utm_term||'',utm:u,vid:r.vid||'',n:k+1,real:true,upd:r.updated_at})});
@@ -3296,7 +3360,9 @@ function rfStart(){
   setInterval(()=>{if(!document.hidden&&!S.syncing&&Date.now()-(RF.okAt||0)>4*6e4)rfRefreshSafe()},6e4); // garantia: dados nunca ficam mais de ~5 min parados
   setInterval(()=>{if(!document.hidden)autoSync(3*6e4)},30e3);
   // vendas novas: confere a cada 20 segundos e toca o som
-  let seen=new Set(ORDERS.map(o=>o.platKey+'.'+o.id+'.'+o.status)),busyChk=false,again=false,chkOk=Date.now();RF.okAt=RF.okAt||Date.now();
+  // todas as vendas da conta (não só as do dashboard aberto), para não recarregar à toa com vendas de outra oferta
+  const seenAll=()=>new Set((RF.orders||[]).map(r=>r.platform+'.'+r.order_id+'.'+({approved:'aprovada',pending:'pendente',refused:'recusada',expired:'expirada',refunded:'reembolsada',chargeback:'chargeback'}[r.status]||r.status)));
+  let seen=seenAll(),busyChk=false,again=false,chkOk=Date.now();RF.okAt=RF.okAt||Date.now();
   async function checkNew(){if(busyChk){again=true;return}busyChk=true;try{await checkNew1()}finally{busyChk=false;if(again){again=false;checkNew()}}}
   // Aviso instantâneo: o servidor avisa no momento em que a venda chega (Realtime); a conferência a cada 20 s fica de reserva
   try{RF.sb.channel('live-'+WSK).on('postgres_changes',{event:'INSERT',schema:'public',table:'rf_live',filter:'workspace_key=eq.'+WSK},()=>checkNew()).subscribe()}catch(e){}
@@ -3311,7 +3377,7 @@ function rfStart(){
   async function checkNew1(){try{const t0=Date.now(),since=new Date(Math.min(chkOk,RF.okAt||chkOk)-3*6e4).toISOString();
     const {data,error}=await RF.sb.from('rf_orders').select('platform,order_id,status').eq('workspace_key',WSK).gte('updated_at',since).order('updated_at',{ascending:false}).limit(500);if(error||!data)return;chkOk=t0;
     const fresh=data.filter(r=>!seen.has(r.platform+'.'+r.order_id+'.'+({approved:'aprovada',pending:'pendente',refused:'recusada',expired:'expirada',refunded:'reembolsada',chargeback:'chargeback'}[r.status]||r.status)));if(!fresh.length)return;
-    await RF.load();RF.okAt=Date.now();loadReal();seen=new Set(ORDERS.map(o=>o.platKey+'.'+o.id+'.'+o.status));
+    await RF.load();RF.okAt=Date.now();loadReal();seen=seenAll();
     const busy=ov.classList.contains('open')||(document.activeElement&&document.activeElement.matches('input,select,textarea'));if(!busy)render(true);
     if(fresh.length>3){const ap=fresh.map(r=>ORDERS.find(x=>x.platKey===r.platform&&x.id===r.order_id)).filter(o=>o&&o.status==='aprovada');fresh.forEach(r=>PUSHED.add(r.platform+'.'+r.order_id+'.'+(r.status==='approved'?'aprovada':'pendente')));
       if(ap.length){playSound(S.sound.kind);jrnLoad();toast(`${ap.length} vendas novas · <b class="num">${brl(ap.reduce((t,o)=>t+o.val,0))}</b>`,'Chegaram enquanto o painel estava fechado ou em segundo plano',icon.bag)}
@@ -3364,7 +3430,7 @@ function render(keep){OBS.forEach(o=>o.disconnect());OBS=[];const r=(location.ha
   document.querySelectorAll('.nav,.tb[data-r]').forEach(a=>{if(a.dataset.r===route)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   $('#crumb').textContent=TITLES[route];document.title='Astra Ads · '+TITLES[route];
   $('#period').style.display=['painel','campanhas','vendas','ofertas','paginas'].includes(route)?'':'none';
-  document.querySelectorAll('#period button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===S.period));topbar();
+  document.querySelectorAll('#period button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===S.period));topbar();renderDsw();
   const st=$('#main').scrollTop;const v=$('#view');v.classList.toggle('wide',(route==='campanhas'||route==='painel'||route==='paginas')&&!!RF);v.innerHTML=V[route]();if(!keep){v.style.animation='none';v.offsetHeight;v.style.animation=''}
   if(V[route].after)V[route].after();$('#main').scrollTop=keep?st:0;S.anim=false;
   $('#side').classList.remove('open');$('#backdrop').classList.remove('open')}
@@ -3388,6 +3454,14 @@ document.addEventListener('click',e=>{
   if(RF&&rfAct(a,t))return;
   switch(a){
     case 'close':closeOv();break;
+    case 'dswopen':openOv(dswModal(),true);break;
+    case 'dsel':dsUse(t.dataset.id);closeOv();break;
+    case 'dnew':openOv(dedModal(null),true);break;
+    case 'dedit':openOv(dedModal(t.dataset.id),true);break;
+    case 'dcolor':if(S.ded){S.ded.color=t.dataset.c;document.querySelectorAll('.dscb').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===S.ded.color))}break;
+    case 'dsave':dsSave(t);break;
+    case 'ddel':{const e=S.ded;if(!e||!e.id)break;const d=RF.dashes.find(x=>x.id===e.id);if(!confirm(`Excluir o dashboard "${d?d.name:''}"? As vendas e os anúncios continuam no Astra Ads; só este agrupamento é apagado.`))break;
+      RF.sb.from('rf_dashboards').delete().eq('id',e.id).then(r=>{if(r.error){toast('Não foi possível excluir','Tente de novo.',icon.warn);return}RF.dashes=RF.dashes.filter(x=>x.id!==e.id);if(S.dsel===e.id)dsUse('all');else render(true);closeOv();toast('Dashboard excluído','As vendas e os anúncios continuam no painel.',icon.check)});break}
     case 'logout':if(RF){t.disabled=true;RF.sb.auth.signOut().finally(()=>location.replace('./#entrar'))}break;case 'copy':copy(t.dataset.t,t);break;case 'ccopy':try{navigator.clipboard.writeText(t.dataset.v);toast('Copiado','',icon.check)}catch(e){}break;
     case 'sndpop':sndPop($('#sndPop').hidden);break;
     case 'sndon':S.sound.on=!S.sound.on;store.set('sound',S.sound);sndUI();if(S.sound.on)playSound(S.sound.kind,true);break;
@@ -3474,6 +3548,7 @@ document.addEventListener('change',e=>{if(e.target.id==='cacc'){S.camp.acc=e.tar
   if(e.target.id==='cfst'){S.camp.fst=e.target.value;render(true)}
   if(e.target.id==='pgdev'){S.pg.dev=e.target.value;S.pg.fold=0;render(true)}
   if(e.target.dataset&&e.target.dataset.whp!=null&&S.whp){const k=e.target.dataset.whp;if(e.target.checked)S.whp.ids.add(k);else S.whp.ids.delete(k)}
+  if(e.target.dataset&&e.target.dataset.dck&&S.ded){const set=S.ded[e.target.dataset.dck];if(e.target.checked)set.add(e.target.value);else set.delete(e.target.value)}
   if(e.target.id==='pgad'){S.pg.ad=e.target.value;S.pg.fold=0;render(true)}
   if(e.target.id==='pgbub'){S.pg.bub=e.target.checked;pgBubbles()}
   if(e.target.id==='dacc'||e.target.id==='dplat'||e.target.id==='dprod'){S.dash=S.dash||{acc:'all',plat:'all',prod:'all'};S.dash[e.target.id.slice(1)]=e.target.value;render(true)}
