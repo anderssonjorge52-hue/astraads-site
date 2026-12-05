@@ -3004,7 +3004,7 @@ function dsInProd(k){const d=DSEL();return !d||!(d.products||[]).length||d.produ
 function dsInHost(h){const d=DSEL();return !d||!(d.hosts||[]).length||d.hosts.includes(h)}
 function dsDot(c){return `<i class="dsdot" style="--dc:${esc(c||'#A3E635')}"></i>`}
 function renderDsw(){const box=$('#dsw'),chip=$('#dswTop');if(!RF){if(box)box.hidden=true;if(chip)chip.hidden=true;return}
-  const d=DSEL(),n=(RF.dashes||[]).length,name=d?d.name:'Todos os dashboards',sub=d?'trocar dashboard':(n?`${n} ${n===1?'dashboard':'dashboards'} · visão completa`:'separe suas ofertas');
+  const d=DSEL(),n=(RF.dashes||[]).length,name=d?d.name:(n?'Todos (soma de tudo)':'Todos os dashboards'),sub=d?'trocar dashboard':(n?`${n} ${n===1?'dashboard':'dashboards'} · visão completa`:'separe suas ofertas');
   if(box){box.hidden=false;box.innerHTML=`<button class="dswb" data-act="dswopen" aria-haspopup="dialog">${d?dsDot(d.color):'<i class="dsdot all"></i>'}<span><b>${esc(name)}</b><small>${sub}</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m8 10 4-4 4 4M8 14l4 4 4-4"/></svg></button>`}
   if(chip){chip.hidden=false;chip.innerHTML=`<button class="dswc" data-act="dswopen">${d?dsDot(d.color):'<i class="dsdot all"></i>'}<span>${esc(d?d.name:'Todos')}</span></button>`}}
 // Números de cada dashboard para a lista (hoje): faturamento aprovado e gasto
@@ -3015,7 +3015,7 @@ function dsQuick(d){const b=bounds('hoje');const inA=a=>!(d.accounts||[]).length
 function dswModal(){const L=RF.dashes||[],cur=S.dsel||'all';
   const row=(id,name,color,sub,edit)=>`<div class="dsrow ${cur===id?'on':''}"><button class="dsrb" data-act="dsel" data-id="${esc(id)}">${id==='all'?'<i class="dsdot all"></i>':dsDot(color)}<span><b>${esc(name)}</b><small>${sub}</small></span>${cur===id?'<em>Aberto</em>':''}</button>${edit?`<button class="btn sm" data-act="dedit" data-id="${esc(id)}" aria-label="Editar ${esc(name)}">Editar</button>`:''}</div>`;
   return `<div class="modal dsm" role="dialog" aria-modal="true" aria-label="Dashboards"><div class="dh" style="border-radius:24px 24px 0 0"><div><h2>Dashboards</h2><span class="mut sm">Cada oferta com as suas contas de anúncio, produtos e páginas</span></div><button class="x" data-act="close" aria-label="Fechar">${icon.x}</button></div>
-  <div class="db"><div class="dsl">${row('all','Todos os dashboards','', 'tudo junto: todas as contas e todos os produtos',false)}
+  <div class="db"><div class="dsl">${row('all','Todos (soma de tudo)','', 'todas as contas ligadas e todos os produtos, somados',false)}
     ${L.map(d=>{const q=dsQuick(d);return row(d.id,d.name,d.color,`hoje: ${brl(q.rev)} faturado · ${brl(q.sp)} gasto · ${(d.accounts||[]).length||'todas as'} ${(d.accounts||[]).length===1?'conta':'contas'} · ${(d.products||[]).length||'todos os'} ${(d.products||[]).length===1?'produto':'produtos'}`,true)}).join('')}</div>
     ${(()=>{if(!L.length||L.some(d=>!(d.products||[]).length))return '';const used=new Set(L.flatMap(d=>d.products||[]));const free=dsProds().filter(x=>!used.has(x.k));return free.length?`<div class="alert a-warn mt">${icon.warn}<div><b>${free.length} ${free.length===1?'produto ainda não está':'produtos ainda não estão'} em nenhum dashboard:</b> ${free.slice(0,4).map(x=>esc(x.name)).join(', ')}${free.length>4?'…':''}. As vendas dele${free.length===1?'':'s'} só aparecem em "Todos os dashboards". Toque em Editar ou crie um dashboard novo para incluir.</div></div>`:''})()}
     ${!L.length?`<div class="alert a-info mt">${icon.info}<div>Crie um dashboard para cada oferta: escolha as contas de anúncio e os produtos dela. O painel, as campanhas, as vendas e as páginas passam a mostrar só aquela oferta, como na UTMify, e "Todos os dashboards" continua mostrando tudo junto.</div></div>`:''}</div>
@@ -3205,7 +3205,7 @@ function rfAct(a,t){
   }
   return false}
 
-function rfMetaView(){const m=RF.meta;
+function rfMetaView(){const m=RF.meta,D=DSEL();
   if(!m.length)return `<div class="card connect" style="min-height:400px"><div><span class="pill p-v">Contas do Facebook</span><h2 class="mt" style="font-size:clamp(26px,3vw,38px)">Conecte o Facebook</h2>
     <ul>${['Importa as contas de anúncio do seu perfil e dos seus Business Managers','Gasto, impressões e cliques por campanha dos últimos 30 dias','Encontra os pixels das suas contas para ligar a API de Conversões','Altera orçamento e pausa/ativa só quando você clicar'].map(x=>`<li><span class="ck ok">${icon.check}</span>${x}</li>`).join('')}</ul>
     <div class="row">${fbBtn('Conectar minha conta de anúncios','fbstart','lg')}</div><p class="hint mt">Login oficial da Meta. Nada muda nas suas campanhas sem você clicar.</p></div>
@@ -3217,11 +3217,12 @@ function rfMetaView(){const m=RF.meta;
   <div class="card"><div class="ch" style="margin:0"><span class="avs" style="width:46px;height:46px;border-radius:14px;font-size:16px">${esc((m[0].profile_name||'FB').slice(0,2).toUpperCase())}</span><div><h2>${esc(m[0].profile_name||'Perfil do Facebook')}</h2><div class="sm mut">${days==null?'Token sem data de expiração':days>0?`Token válido por mais ${days} dias. Depois disso, é só conectar de novo.`:'Token expirado: conecte de novo'}</div></div>
     <div class="r"><span class="pill p-pos">${icon.check}Conectado</span><button class="btn sm" data-act="fbsync">${icon.sync}Sincronizar agora</button><button class="btn sm" data-act="fbstart">Reconectar</button><button class="btn sm" data-act="fbdisc">Desconectar</button></div></div></div>
   ${store.get('editOk',false)?'':`<div class="alert a-info mt" style="align-items:center">${icon.info}<div style="flex:1" class="sm"><b>Novo: alterar orçamento e pausar/ativar pelo Astra Ads.</b> Clique em <b>Reconectar</b> uma vez e aceite a permissão de gerenciar anúncios. Nada muda nas suas campanhas sem você clicar.</div>${fbBtn('Reconectar','fbstart','sm')}</div>`}
-  <div class="card np mt"><div class="ch" style="padding:18px 20px 0"><h2>Contas de anúncio</h2><div class="r">${fbBtn('Conectar outro perfil','fbstart','sm')}</div></div>
-    <div class="scroll"><table class="stack"><thead><tr><th>Conta</th><th>Business Manager</th><th>Moeda</th><th>Status</th><th class="n">Gasto hoje</th><th class="n">Gasto 30 dias</th><th>Sincronização</th><th>Sincronizar</th></tr></thead>
+  ${D?`<div class="alert a-info mt" style="align-items:center">${dsDot(D.color)}<div style="flex:1" class="sm">Você está no dashboard <b>${esc(D.name)}</b>. Ligue só as contas de anúncio desta oferta: elas entram aqui e não aparecem nos outros dashboards. <a class="lnk" href="#" data-act="dswopen">Trocar dashboard</a></div></div>`:(RF.dashes||[]).length?`<div class="alert a-info mt" style="align-items:center">${icon.info}<div style="flex:1" class="sm">Você está em <b>Todos (soma de tudo)</b>: aqui a chave liga a conta no painel inteiro. Para escolher as contas de uma oferta, abra o dashboard dela. <a class="lnk" href="#" data-act="dswopen">Abrir um dashboard</a></div></div>`:''}
+  <div class="card np mt"><div class="ch" style="padding:18px 20px 0"><h2>Contas de anúncio${D?` <span class="fa" style="font-weight:500">· ${esc(D.name)}</span>`:''}</h2><div class="r">${fbBtn('Conectar outro perfil','fbstart','sm')}</div></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Conta</th><th>Business Manager</th><th>Moeda</th><th>Status</th><th class="n">Gasto hoje</th><th class="n">Gasto 30 dias</th><th>Sincronização</th><th>${D?'Neste dashboard':'Sincronizar'}</th></tr></thead>
     <tbody>${m.map(a=>{const st=ACCST[a.status]||['—','p-mut'],s=sp[a.ad_account_id]||{d:0,m:0};return `<tr><td data-l="Conta"><b style="font-weight:550">${esc(a.name||a.ad_account_id)}</b><div class="fa sm mono">${esc(a.ad_account_id)}</div></td><td data-l="BM">${esc(a.business_name||'—')}</td><td data-l="Moeda">${esc(a.currency||'—')}${a.currency&&a.currency!=='BRL'?' <span class="pill p-warn">não convertida</span>':''}</td>
       <td data-l="Status"><span class="pill ${st[1]}">${st[0]}</span></td><td class="n" data-l="Gasto hoje">${brl(s.d)}</td><td class="n" data-l="Gasto 30 dias">${brl(s.m)}</td><td data-l="Sincronização" class="sm mut">${a.synced_at?ago(new Date(a.synced_at)):'—'}</td>
-      <td data-l="Sincronizar"><span class="swwrap"><button class="sw" role="switch" aria-checked="${!!a.sync}" aria-label="Sincronizar ${esc(a.name||'')}" data-act="accsync" data-id="${esc(a.ad_account_id)}"></button></span></td></tr>`}).join('')}</tbody></table></div></div>
+      <td data-l="${D?'Neste dashboard':'Sincronizar'}"><span class="swwrap"><button class="sw" role="switch" aria-checked="${D?((D.accounts||[]).length?D.accounts.includes(a.ad_account_id):a.sync!==false):!!a.sync}" aria-label="${D?'Usar no dashboard':'Sincronizar'} ${esc(a.name||'')}" data-act="${D?'dacc':'accsync'}" data-id="${esc(a.ad_account_id)}"></button></span></td></tr>`}).join('')}</tbody></table></div></div>
   ${rfFoundBlock()}`}
 function rfFoundBlock(){const f=RF.found;if(!metaOn())return '';const mine=new Set(RF.pixels.map(p=>p.pixel_id));
   if(f===null||f===undefined)return `<div class="card mt"><h2>Pixels das suas contas</h2><div class="empty"><span class="spin"></span> Procurando…</div></div>`;
@@ -3455,6 +3456,10 @@ document.addEventListener('click',e=>{
   switch(a){
     case 'close':closeOv();break;
     case 'dswopen':openOv(dswModal(),true);break;
+    case 'dacc':{const D=DSEL();if(!D)break;const id=t.dataset.id;let L=(D.accounts||[]).length?[...D.accounts]:RF.meta.filter(m=>m.sync!==false).map(m=>m.ad_account_id);const on=!L.includes(id);L=on?[...L,id]:L.filter(x=>x!==id);
+      t.setAttribute('aria-checked',on);RF.sb.from('rf_dashboards').update({accounts:L}).eq('id',D.id).then(r=>{if(r.error){t.setAttribute('aria-checked',!on);toast('Não foi possível mudar','Tente de novo.',icon.warn);return}D.accounts=L;
+        const m=RF.meta.find(x=>x.ad_account_id===id);if(on&&m&&m.sync===false){m.sync=true;metaCall('account_toggle',{ad_account_id:id,sync:true}).then(()=>metaCall('sync')).then(()=>rfRefresh()).catch(()=>{loadReal();render(true)})}else{loadReal();render(true)}
+        toast(on?'Conta incluída':'Conta retirada',`${esc(m?m.name||id:id)} ${on?'agora faz parte de':'não aparece mais em'} ${esc(D.name)}`,icon.check)});break}
     case 'dsel':dsUse(t.dataset.id);closeOv();break;
     case 'dnew':openOv(dedModal(null),true);break;
     case 'dedit':openOv(dedModal(t.dataset.id),true);break;
