@@ -643,6 +643,7 @@ td.n,.num{letter-spacing:-.01em}
 thead th{font-size:11.5px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;color:#737373}
 @media (max-width:1100px){.ovgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.ovhero{grid-column:1/-1;grid-row:auto}.ovstrip{grid-template-columns:repeat(2,minmax(0,1fr))}.ovs:nth-child(4n){border-right:1px solid rgba(255,255,255,.055)}.ovs:nth-child(2n){border-right:0}.ovs:nth-last-child(-n+4){border-bottom:1px solid rgba(255,255,255,.055)}.ovs:nth-last-child(-n+2){border-bottom:0}}
 @media (max-width:600px){.ovhero{padding:20px 18px 0}.ovhc{margin:12px -18px 0;min-height:90px}.ovhs{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}.ovhs div:nth-child(3){padding-left:0;border-left:0}.ovk{min-height:0;padding:14px 16px 0}.ovv{font-size:22px}.ovspark{margin:auto -16px 0;height:38px}.ovs{padding:13px 14px}.ovsv{font-size:16px}.ovmeter{margin:14px 0 22px}}
+.whdl{display:grid;gap:8px}.whdr{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:12px 14px;border:1px solid var(--line,rgba(255,255,255,.08));border-radius:14px;background:rgba(255,255,255,.02)}.whdr.off{opacity:.6}.whdn{min-width:0}.whdn b{display:block;font-weight:550}.whdn small{color:var(--fa,#8b84a6);font-size:12px}.whds{display:flex;flex-direction:column;gap:4px;min-width:220px}.whds span{font-size:11px;color:var(--fa,#8b84a6);text-transform:uppercase;letter-spacing:.04em}@media(max-width:640px){.whdr{flex-direction:column;align-items:stretch}.whds{min-width:0}}
 </style>
 </head>
 <body>
@@ -702,7 +703,7 @@ thead th{font-size:11.5px;font-weight:500;text-transform:uppercase;letter-spacin
     var ws = b.data;
     var res = await Promise.all([
       sb.from('rf_workspaces').select('name,ad_tax').eq('key', ws).maybeSingle(),
-      sb.from('rf_integrations').select('platform,token,has_secret,products').eq('workspace_key', ws),
+      sb.from('rf_integrations').select('platform,token,has_secret,blocked').eq('workspace_key', ws),
       sb.from('rf_events').select('id', { count: 'exact', head: true }).eq('workspace_key', ws)
     ]);
     window.RF = { sb: sb, user: sess.user, ws: ws, wsName: (res[0].data && res[0].data.name) || 'Minha empresa', adTax: res[0].data && res[0].data.ad_tax != null ? +res[0].data.ad_tax : 12.5, ints: res[1].data || [], events: res[2].count || 0 };
@@ -726,7 +727,7 @@ thead th{font-size:11.5px;font-weight:500;text-transform:uppercase;letter-spacin
         sb.from('rf_pixels').select('id,pixel_id,name,test_code,is_default').eq('workspace_key', ws),
         sb.from('rf_capi_events').select('event_id,event_name,status,sent_at,created_at,response').eq('workspace_key', ws).order('created_at', { ascending: false }).limit(300),
         sb.from('rf_webhook_log').select('platform,result,order_id,received_at,product_id,product_name').eq('workspace_key', ws).order('received_at', { ascending: false }).limit(100),
-        sb.from('rf_integrations').select('platform,token,has_secret,products').eq('workspace_key', ws),
+        sb.from('rf_integrations').select('platform,token,has_secret,blocked').eq('workspace_key', ws),
         all(function () { return sb.from('rf_meta_entities').select('level,id,parent_id,name,ad_account_id,status,effective_status,daily_budget,lifetime_budget,changed_at').eq('workspace_key', ws).order('id', { ascending: true }); }).catch(function () { return []; })
       , sb.from('rf_dashboards').select('id,name,color,accounts,products,hosts,pos').eq('workspace_key', ws).order('pos', { ascending: true }).order('created_at', { ascending: true }).then(function (x) { return x.error ? [] : (x.data || []); }, function () { return []; })
       ]);
@@ -1395,8 +1396,8 @@ const CAPTURE_UNKNOWN = new Set(['wiven']); // formato ainda não documentado: g
 async function log(ws: string, platform: string, result: string, order_id: string | null = null, body_enc: string | null = null, product: { id?: string; name?: string } | null = null) {
   await db.from('rf_webhook_log').insert({ workspace_key: ws, platform, result, order_id, body_enc, product_id: product?.id || null, product_name: product?.name || null });
 }
-// Produtos de cada webhook: null = todos; [] = trava no primeiro produto que vender; lista = só estes.
-// Venda de produto fora da lista não entra no painel, não vai para a Meta e não avisa no celular.
+// Uma URL por plataforma recebe todos os produtos da conta. Produto novo entra sozinho no painel.
+// Só os produtos marcados como "não rastrear" (coluna blocked) ficam de fora: não entram no painel, não vão para a Meta e não avisam no celular.
 type Prod = { id: string; name: string };
 const sameProd = (p: Prod, id: string, name: string) => (id ? p.id === id : !!name && p.name === name);
 
@@ -1580,7 +1581,7 @@ Deno.serve(async (req: Request) => {
 
   const raw = await req.text();
   const { data: integ } = await db.from('rf_integrations')
-    .select('id, workspace_key, secret, products').eq('platform', platform).eq('token', token).maybeSingle();
+    .select('id, workspace_key, secret, blocked').eq('platform', platform).eq('token', token).maybeSingle();
   if (!integ) return new Response('not found', { status: 404 });
   const ws = integ.workspace_key;
 
@@ -1598,24 +1599,19 @@ Deno.serve(async (req: Request) => {
   let orders: any[];
   try { orders = [].concat(parse(JSON.parse(raw))); } catch { await log(ws, platform, 'recusado · formato inválido'); return new Response('bad payload', { status: 400 }); }
   const results: string[] = [];
-  const allow: Prod[] | null = Array.isArray((integ as any).products) ? (integ as any).products : null;
+  const blocked: Prod[] = Array.isArray((integ as any).blocked) ? (integ as any).blocked : [];
   for (const order of orders) {
     const pid = String(order.product_id || ''), pname = String(order.product_name || '');
-    if (allow && order.status !== 'ignored' && order.order_id && (pid || pname) && !allow.some((p) => sameProd(p, pid, pname))) {
-      if (!allow.length) { // webhook novo: fica com o primeiro produto que vender
-        allow.push({ id: pid, name: pname });
-        await db.from('rf_integrations').update({ products: allow }).eq('id', (integ as any).id);
-      } else {
-        results.push('bloqueado');
-        await log(ws, platform, 'bloqueado · produto fora deste webhook', order.order_id, null, { id: pid, name: pname });
-        continue;
-      }
+    if (blocked.length && order.status !== 'ignored' && order.order_id && (pid || pname) && blocked.some((p) => sameProd(p, pid, pname))) {
+      results.push('bloqueado');
+      await log(ws, platform, 'bloqueado · produto marcado como não rastrear', order.order_id, null, { id: pid, name: pname });
+      continue;
     }
     try { results.push(await handle(ws, platform, order)); }
     catch { await log(ws, platform, 'erro ao gravar', order.order_id || null); return new Response('db error', { status: 500 }); } // a plataforma reenvia
     // Status de transação ainda desconhecido: guarda o aviso cifrado para ajustar a leitura (sem dados de sessão/senha)
     const unk = order.status === 'ignored' && order.order_id && CAPTURE_UNKNOWN.has(platform);
-    await log(ws, platform, unk ? 'ignorado · status novo, guardado para leitura' : results[results.length - 1], order.order_id || null, unk ? await encrypt(KEY, raw.slice(0, 100000)) : null);
+    await log(ws, platform, unk ? 'ignorado · status novo, guardado para leitura' : results[results.length - 1], order.order_id || null, unk ? await encrypt(KEY, raw.slice(0, 100000)) : null, (pid || pname) ? { id: pid, name: pname } : null);
   }
   return Response.json({ ok: true, results });
 });
@@ -2964,7 +2960,7 @@ const INT=[{id:'meta',name:'Facebook / Meta Ads',cat:'Anúncios',c:'linear-gradi
   {id:'hotmart',name:'Hotmart',cat:'Plataformas de venda',c:'#F04E23',l:'H',desc:'Webhook 2.0 com hottok, sck e xcod',steps:['Na Hotmart, abra Ferramentas › Webhook (API e notificações).','Clique em Cadastrar webhook, escolha a versão 2.0.0 e cole a URL abaixo.','Marque: compra aprovada, completa, aguardando pagamento, cancelada, reembolsada, expirada e chargeback.','Copie o Hottok da sua conta e cole no campo de assinatura. A Hotmart não manda UTMs no webhook: o script envia o código do visitante em sck e xcod.']},
   {id:'cakto',name:'Cakto',cat:'Plataformas de venda',c:'#0EA5E9',l:'C',desc:'Webhook assinado com UTMs, sck e fbc',steps:['Na Cakto, abra a área de Webhooks (em Integrações) e crie um novo webhook com o nome Astra Ads.','Cole a URL abaixo e escolha os produtos que quer rastrear.','Marque os eventos: Compra aprovada, Pix gerado, Boleto gerado, Compra recusada, Pix expirado, Reembolso e Chargeback.','Copie a chave secreta (secret) do webhook e cole no campo abaixo. Ela confirma que a venda veio mesmo da Cakto.']},
   {id:'wiapy',name:'WiaPy',cat:'Plataformas de venda',c:'#65A30D',l:'W',desc:'Webhook com token, UTMs e fbc',steps:['Na WiaPy, abra Integrações › Webhook.','Cole a URL abaixo como URL de destino.','No campo de token da WiaPy, use o token que aparece abaixo (clique em Gerar token) e cole o mesmo nos dois lugares. A WiaPy envia esse token em cada venda.','A WiaPy já manda as UTMs, o fbc e o fbp da compra. O script do Astra Ads passa as UTMs da sua página para o checkout.']},
-  {id:'wiven',name:'Wiven',cat:'Plataformas de venda',c:'#111827',l:'W',desc:'Webhook de vendas (leitura em ativação)',steps:['Na Wiven, abra a área de Webhooks (em Integrações) e crie um novo webhook.','Cole a URL abaixo e marque os eventos de venda: aprovada, Pix/boleto gerado, recusada, reembolso e chargeback.','Faça uma venda de teste ou use o botão de teste da Wiven.','A Wiven não publica o formato do webhook. O Astra Ads guarda a primeira entrega (cifrada) para a leitura das vendas ser ativada. Até lá, as vendas da Wiven ainda não aparecem no painel.']},
+  {id:'wiven',name:'Wiven',cat:'Plataformas de venda',c:'#111827',l:'W',desc:'Webhook de vendas com UTMs, sck e fbc',steps:['Na Wiven, abra a área de Webhooks (em Integrações). Você só precisa de <b>um</b> webhook do Astra Ads para a conta inteira.','Cole a URL abaixo, marque <b>todos os produtos</b> e os eventos de venda: aprovada, Pix/boleto gerado, recusada, reembolso e chargeback.','Lançou um produto novo? Não crie outro webhook: se o webhook já está com todos os produtos, a venda nova já chega. Depois escolha o dashboard dele aqui embaixo.']},
   {id:'perfectpay',name:'Perfect Pay',cat:'Plataformas de venda',c:'#65A30D',l:'P',desc:'Postback de vendas'},{id:'eduzz',name:'Eduzz',cat:'Plataformas de venda',c:'#0F4C81',l:'E',desc:'Webhook de faturas'},{id:'monetizze',name:'Monetizze',cat:'Plataformas de venda',c:'#0E7C66',l:'M',desc:'Postback de vendas'},{id:'braip',name:'Braip',cat:'Plataformas de venda',c:'#3F6212',l:'B',desc:'Postback de vendas'},{id:'ticto',name:'Ticto',cat:'Plataformas de venda',c:'#DB2777',l:'T',desc:'Webhook de vendas'},
   {id:'shopify',name:'Shopify',cat:'E-commerce',c:'#5E8E3E',l:'S',desc:'Pedidos e reembolsos',steps:['No admin da Shopify, abra Configurações › Notificações › Webhooks.','Crie webhooks para Criação de pedido, Pagamento do pedido e Criação de reembolso, formato JSON, com a URL abaixo.','Instale o script no tema (theme.liquid, antes do &lt;/head&gt;).','Faça um pedido de teste e confira aqui.']},{id:'yampi',name:'Yampi',cat:'E-commerce',c:'#DC2626',l:'Y',desc:'Pedidos e status de pagamento'},{id:'cartpanda',name:'Cartpanda',cat:'E-commerce',c:'#F59E0B',l:'C',desc:'Pedidos e status de pagamento'},
   {id:'webhook',name:'Webhook genérico',cat:'Outros',c:'#374151',l:'{ }',desc:'Qualquer sistema que envie JSON',steps:['No sistema de origem, configure um webhook HTTP POST em JSON para a URL abaixo.','Envie: order_id, status, value, currency, product_id, customer {email, phone, name, city, state, zip} e o sck recebido no checkout.','Status aceitos: approved, pending, refused, expired, refunded e chargeback.','Assine o corpo com HMAC-SHA256 usando o segredo abaixo, no header X-AstraAds-Signature.']}];
@@ -2989,29 +2985,41 @@ function intModal(i){const real=RF&&REAL_INT[i.id];const url=RF?(real?'Gerando s
 function lastWh(p){const L=(RF.whlog||[]).find(x=>x.platform===p);if(!L)return `<p class="hint mt">Nenhum webhook recebido ainda desta plataforma.</p>`;
   const ok=/^ok|^recebido/.test(L.result),warn=/ignorado|bloqueado/.test(L.result);
   return `<div class="alert ${ok?'a-pos':warn?'a-info':'a-warn'} mt">${ok?icon.check:warn?icon.info:icon.warn}<div class="sm"><b>Último webhook:</b> ${ago(new Date(L.received_at))} · ${esc(L.result)}${L.product_name?' · '+esc(L.product_name):''}${L.order_id?' · pedido '+esc(L.order_id):''}</div></div>`}
-async function ensureInt(platform){let {data,error}=await RF.sb.from('rf_integrations').select('token,has_secret,products').eq('workspace_key',WSK).eq('platform',platform).maybeSingle();
-  if(error)throw error;if(!data){const r=await RF.sb.from('rf_integrations').insert({workspace_key:WSK,platform}).select('token,has_secret,products').single();if(r.error)throw r.error;data=r.data}
-  const k=RF.ints.findIndex(x=>x.platform===platform);const row={platform,token:data.token,has_secret:data.has_secret,products:data.products===undefined?[]:data.products};if(k<0)RF.ints.push(row);else RF.ints[k]=row;return data}
+async function ensureInt(platform){let {data,error}=await RF.sb.from('rf_integrations').select('token,has_secret,blocked').eq('workspace_key',WSK).eq('platform',platform).maybeSingle();
+  if(error)throw error;if(!data){const r=await RF.sb.from('rf_integrations').insert({workspace_key:WSK,platform}).select('token,has_secret,blocked').single();if(r.error)throw r.error;data=r.data}
+  const k=RF.ints.findIndex(x=>x.platform===platform);const row={platform,token:data.token,has_secret:data.has_secret,blocked:data.blocked||[]};if(k<0)RF.ints.push(row);else RF.ints[k]=row;return data}
 async function loadInt(platform){const el=$('#whurl');try{const d=await ensureInt(platform);if(!$('#whurl'))return;$('#whurl').textContent=`${FN_URL}/astraads-webhook/${platform}/${d.token}`;
-    const sec=$('#whsec');if(sec&&d.has_secret){sec.placeholder='Já configurado · cole outro para trocar';sec.value=''}S.whp=null;whpRender(platform)}
+    const sec=$('#whsec');if(sec&&d.has_secret){sec.placeholder='Já configurado · cole outro para trocar';sec.value=''}whpRender(platform)}
   catch(e){if(el)el.textContent='Não foi possível gerar a URL agora. Feche e abra de novo.'}}
-// Produtos de cada webhook: só os marcados entram no painel, vão para a Meta e avisam no celular
-function whpKnown(p){const it=(RF.ints||[]).find(x=>x.platform===p)||{},K={};const add=(k,id,name)=>{if(!k)return null;return K[k]=K[k]||{k,id,name:name||id||k,n:0,blk:0}};
-  (it.products||[]).forEach(x=>add(x.id||x.name,x.id||'',x.name));
-  ORDERS.filter(o=>o.platKey===p).forEach(o=>{const k=o.prod.slice(p.length+1),pr=PROD[o.prod]||{},hasId=k&&k!==pr.name&&k!=='-';const r=add(k==='-'?'':k,hasId?k:'',pr.name);if(r)r.n++});
-  (RF.whlog||[]).filter(l=>l.platform===p&&/^bloqueado/.test(l.result)).forEach(l=>{const r=add(l.product_id||l.product_name,l.product_id||'',l.product_name);if(r)r.blk++});
+// Produtos de cada plataforma: uma URL recebe todos os produtos da conta. Aqui a pessoa escolhe o dashboard de cada um
+// (ou "não rastrear", que bloqueia no servidor: não entra no painel, não vai para a Meta e não avisa no celular).
+function whpKnown(p){const it=(RF.ints||[]).find(x=>x.platform===p)||{},K={};const add=(k,id,name)=>{if(!k)return null;const r=K[k]=K[k]||{k,id,name:name||id||k,n:0,blk:0,last:0};if(name&&r.name===r.k)r.name=name;return r};
+  (it.blocked||[]).forEach(x=>add(x.id||x.name,x.id||'',x.name));
+  ORDERS.filter(o=>o.platKey===p).forEach(o=>{const k=o.prod.slice(p.length+1),pr=PROD[o.prod]||{},hasId=k&&k!==pr.name&&k!=='-';const r=add(k==='-'?'':k,hasId?k:'',pr.name);if(r){r.n++;r.last=Math.max(r.last,+o.ts||0)}});
+  (RF.orders||[]).filter(o=>o.platform===p&&(o.product_id||o.product_name)).forEach(o=>{const r=add(o.product_id||o.product_name,o.product_id||'',o.product_name);if(r)r.last=Math.max(r.last,+new Date(o.created_at)||0)});
+  (RF.whlog||[]).filter(l=>l.platform===p&&(l.product_id||l.product_name)).forEach(l=>{const r=add(l.product_id||l.product_name,l.product_id||'',l.product_name);if(r){if(/^bloqueado/.test(l.result))r.blk++;r.last=Math.max(r.last,+new Date(l.received_at)||0)}});
   return Object.values(K)}
+function whpWhere(p,x){const it=(RF.ints||[]).find(i=>i.platform===p)||{};if((it.blocked||[]).some(b=>(b.id||b.name)===x.k))return 'block';
+  const d=(RF.dashes||[]).find(d=>(d.products||[]).includes(p+':'+x.k));return d?d.id:''}
 function whpRender(p){const box=$('#whprods'),it=(RF.ints||[]).find(x=>x.platform===p);if(!box||!it)return;
-  if(!S.whp||S.whp.p!==p){const cur=it.products;S.whp={p,all:cur===null,ids:new Set((cur||[]).map(x=>x.id||x.name))}}
-  const w=S.whp,nm=(INT.find(x=>x.id===p)||{}).name||p,list=whpKnown(p).sort((a,z)=>(w.ids.has(z.k)-w.ids.has(a.k))||(z.n-a.n));
-  box.innerHTML=`<h3 class="mt">Produtos deste webhook</h3><p class="hint" style="margin:4px 0 10px">Venda de produto que não está marcado é bloqueada: não entra no painel, não vai para a Meta e não avisa no celular.</p>
-  <div class="pgseg whpseg"><button data-act="whpall" data-v="0" aria-pressed="${!w.all}">Só os produtos marcados</button><button data-act="whpall" data-v="1" aria-pressed="${w.all}">Todos os produtos da conta</button></div>
-  ${w.all?`<p class="hint mt">Toda venda desta conta da ${esc(nm)} entra por esta URL, de qualquer produto.</p>`:list.length?`<div class="whpl mt">${list.map(x=>`<label class="whpr"><input type="checkbox" data-whp="${esc(x.k)}" ${w.ids.has(x.k)?'checked':''}><span><b>${esc(x.name)}</b><small>${x.blk?`<em>${x.blk} ${x.blk===1?'venda bloqueada':'vendas bloqueadas'}</em> `:''}${x.n?`${x.n} ${x.n===1?'pedido':'pedidos'} no painel`:x.blk?'':'ainda sem vendas'}</small></span></label>`).join('')}</div>`:''}
-  ${!w.all&&!w.ids.size?`<p class="hint mt">Nenhum produto marcado: o primeiro produto que vender por esta URL fica sendo o produto deste webhook.</p>`:''}
-  <div class="row mt"><button class="btn sm pri" data-act="whpsave">Salvar produtos</button><span class="sm mut" id="whpmsg"></span></div>`}
-async function whpSave(t){const w=S.whp;if(!w)return;const p=w.p,it=RF.ints.find(x=>x.platform===p);const prods=w.all?null:whpKnown(p).filter(x=>w.ids.has(x.k)).map(x=>({id:x.id,name:x.name}));
-  t.disabled=true;const r=await RF.sb.from('rf_integrations').update({products:prods}).eq('workspace_key',WSK).eq('platform',p);t.disabled=false;const m=$('#whpmsg');
-  if(r.error){if(m)m.textContent='Não foi possível salvar. Tente de novo.';return}if(it)it.products=prods;if(m)m.textContent=w.all?'Salvo: todos os produtos entram.':prods.length?`Salvo: ${prods.length} ${prods.length===1?'produto':'produtos'} neste webhook.`:'Salvo: o primeiro produto que vender fica neste webhook.'}
+  const nm=(INT.find(x=>x.id===p)||{}).name||p,D=RF.dashes||[];
+  const list=whpKnown(p).map(x=>({...x,w:whpWhere(p,x)})).sort((a,z)=>((a.w==='block')-(z.w==='block'))||(z.last-a.last)||(z.n-a.n));
+  const opt=(v,l,w)=>`<option value="${esc(v)}" ${w===v?'selected':''}>${esc(l)}</option>`;
+  box.innerHTML=`<h3 class="mt">Produtos da sua conta ${esc(nm)}</h3>
+  <div class="alert a-info" style="margin:8px 0 12px">${icon.info}<div class="sm"><b>Esta URL serve para todos os produtos da sua conta ${esc(nm)}.</b> Produto novo não precisa de outro webhook: na ${esc(nm)}, deixe o webhook do Astra Ads com <b>todos os produtos</b> marcados (ou marque o produto novo nele). A primeira venda do produto novo já aparece aqui. Depois é só escolher o dashboard dele.</div></div>
+  ${list.length?`<div class="whdl">${list.map(x=>`<div class="whdr ${x.w==='block'?'off':''}"><div class="whdn"><b>${esc(x.name)}</b><small>${x.n?`${x.n} ${x.n===1?'pedido':'pedidos'} no painel`:x.w==='block'?'':'ainda sem pedidos no painel'}${x.blk?` · ${x.blk} ${x.blk===1?'venda bloqueada':'vendas bloqueadas'}`:''}</small></div>
+    <label class="whds"><span>Aparece em</span><select class="in" data-whd="${esc(x.k)}" data-whn="${esc(x.name)}" data-whid="${esc(x.id)}" data-p="${esc(p)}">${D.map(d=>opt(d.id,'Dashboard '+d.name,x.w)).join('')}${opt('','Só em Todos (sem dashboard)',x.w)}${opt('block','Não rastrear este produto',x.w)}</select></label></div>`).join('')}</div>`
+  :`<p class="hint">Nenhuma venda recebida ainda. Assim que cair a primeira venda ou Pix, o produto aparece aqui.</p>`}
+  <p class="hint mt"><b>Não rastrear</b>: a venda desse produto não entra no painel, não vai para a Meta e não avisa no celular (bom para co-produção que não é sua).</p>`}
+async function whdSet(sel){const p=sel.dataset.p,k=sel.dataset.whd,name=sel.dataset.whn,pid=sel.dataset.whid,v=sel.value,key=p+':'+k;sel.disabled=true;
+  try{const it=RF.ints.find(x=>x.platform===p);let bl=[...(it.blocked||[])];const was=bl.some(b=>(b.id||b.name)===k);
+    if(v==='block'&&!was)bl.push({id:pid,name});if(v!=='block'&&was)bl=bl.filter(b=>(b.id||b.name)!==k);
+    if(bl.length!==(it.blocked||[]).length){const r=await RF.sb.from('rf_integrations').update({blocked:bl}).eq('workspace_key',WSK).eq('platform',p);if(r.error)throw r.error;it.blocked=bl}
+    for(const d of RF.dashes||[]){const has=(d.products||[]).includes(key),want=d.id===v;if(has===want)continue;
+      const L=want?[...(d.products||[]),key]:(d.products||[]).filter(x=>x!==key);const r=await RF.sb.from('rf_dashboards').update({products:L}).eq('id',d.id);if(r.error)throw r.error;d.products=L}
+    const d=(RF.dashes||[]).find(x=>x.id===v);loadReal();whpRender(p);
+    toast(v==='block'?'Produto não é mais rastreado':'Produto atualizado',v==='block'?`As próximas vendas de ${esc(name)} ficam de fora do Astra Ads.`:d?`${esc(name)} agora aparece só no dashboard <b>${esc(d.name)}</b> (e em Todos).`:`${esc(name)} aparece só em Todos.`,icon.check)}
+  catch(e){toast('Não foi possível salvar','Tente de novo.',icon.warn);whpRender(p)}}
 async function realTest(t){const id=t.dataset.id,box=$('#itest'),sec=$('#whsec').value.trim();const cur=RF.ints.find(x=>x.platform===id);
   t.disabled=true;t.innerHTML='<span class="spin"></span>Salvando';
   if(sec){const r=await RF.sb.from('rf_integrations').update({secret:sec}).eq('workspace_key',WSK).eq('platform',id);if(r.error){t.disabled=false;t.textContent='Tentar de novo';box.innerHTML=`<div class="alert a-warn">${icon.warn}<div>Não foi possível salvar o token. Tente de novo.</div></div>`;return}
@@ -3594,8 +3602,6 @@ document.addEventListener('click',e=>{
     case 'pgheat':S.pg.heat=t.dataset.v;render(true);break;
     case 'pgfold':S.pg.fold=+t.dataset.i;if(t.dataset.go)S.pg.goFold=+t.dataset.i;if(t.dataset.tab)S.pg.tab=t.dataset.tab;render(true);break;
     case 'pgaud':S.pg.aud=t.dataset.v;render(true);break;
-    case 'whpall':if(S.whp){S.whp.all=t.dataset.v==='1';whpRender(S.whp.p)}break;
-    case 'whpsave':whpSave(t);break;
     case 'pgfull':S.pg.full=!S.pg.full;render(true);break;
     case 'pgzoom':{const v=t.dataset.v,g=S.pg,was=g.zoom;if(v==='fit'||v==='page')g.zoom=v;else{const z=g.z||1;g.zoom=String(Math.max(.1,Math.min(3,v==='+'?z*1.25:z/1.25)))}if(was==='page'||g.zoom==='page')render(true);else pgZoom();break}
     case 'cfst':S.camp.fst=t.dataset.v;render(true);break;
@@ -3642,10 +3648,9 @@ document.addEventListener('click',e=>{
       document.querySelectorAll('[data-cop]').forEach(i=>{const v=parseFloat(i.value);if(isFinite(v)&&v>=0&&v<=100)S.cop[i.dataset.cop]=v});store.set('fees',S.fees);store.set('tax',S.tax);{const at=parseFloat(($('#adtax')||{}).value);if(isFinite(at)&&at>=0&&at<=50&&at!==adTax()){S.adTax=at;store.set('adTax',at);if(RF){RF.adTax=at;RF.sb.rpc('rf_set_ad_tax',{p_ws:WSK,p_tax:at}).then(r=>{if(r.error)toast('Não deu para salvar o imposto da Meta',esc(r.error.message),icon.x)})}if(RF)loadReal();render(true)}}store.set('cop',S.cop);store.set('feesOk',true);toast('Taxas salvas','Lucro recalculado em todo o painel');$('#fsaved').textContent='Salvo agora';break}
   }});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.pg&&S.pg.full&&route==='paginas'){S.pg.full=false;render(true);return}if(e.key==='Escape'&&!$('#sndPop').hidden){sndPop(false);$('#sndBtn').focus();return}if(e.key==='Escape'&&ov.classList.contains('open'))closeOv();if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr[data-act]')){e.preventDefault();e.target.click()}});
-document.addEventListener('change',e=>{if(e.target.id==='cacc'){S.camp.acc=e.target.value;store.set('campAcc',S.camp.acc);store.set('campAcc2',S.camp.acc);S.camp.parent=null;render(true)}
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.whd!==undefined){whdSet(e.target);return}if(e.target.id==='cacc'){S.camp.acc=e.target.value;store.set('campAcc',S.camp.acc);store.set('campAcc2',S.camp.acc);S.camp.parent=null;render(true)}
   if(e.target.id==='cfst'){S.camp.fst=e.target.value;render(true)}
   if(e.target.id==='pgdev'){S.pg.dev=e.target.value;S.pg.fold=0;render(true)}
-  if(e.target.dataset&&e.target.dataset.whp!=null&&S.whp){const k=e.target.dataset.whp;if(e.target.checked)S.whp.ids.add(k);else S.whp.ids.delete(k)}
   if(e.target.dataset&&e.target.dataset.dck&&S.ded){const set=S.ded[e.target.dataset.dck];if(e.target.checked)set.add(e.target.value);else set.delete(e.target.value)}
   if(e.target.id==='pgad'){S.pg.ad=e.target.value;S.pg.fold=0;render(true)}
   if(e.target.id==='pgbub'){S.pg.bub=e.target.checked;pgBubbles()}
