@@ -3043,13 +3043,15 @@ const crvEye='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 async function crvFetch(p){const j=await metaCall('ad_creatives',p);(j.ads||[]).forEach(a=>{S.crv.ads[a.id]=a});return j.ads||[]}
 // miniaturas nas linhas de anúncio da tabela (busca só as que aparecem na tela)
 function crvThumbs(){if(!RF||!metaOn())return;const paint=()=>document.querySelectorAll('[data-crv-ad]').forEach(e=>{const a=S.crv.ads[e.dataset.crvAd];if(a&&a.thumb&&!e.querySelector('img'))e.innerHTML=`<img src="${esc(a.thumb)}" alt="" loading="lazy">${a.video_id?`<i class="crvpi">${crvPlay}</i>`:''}`});
-  paint();const need=[...new Set([...document.querySelectorAll('[data-crv-ad]')].map(e=>e.dataset.crvAd))].filter(id=>!(id in S.crv.ads)&&!S.crv.busy[id]).slice(0,50);if(!need.length)return;
+  paint();const need=[...new Set([...document.querySelectorAll('[data-crv-ad]')].map(e=>e.dataset.crvAd))].filter(id=>!(id in S.crv.ads)&&!S.crv.busy[id]).slice(0,30);if(!need.length)return;
   need.forEach(id=>S.crv.busy[id]=1);crvFetch({ids:need}).then(()=>{need.forEach(id=>{if(!(id in S.crv.ads))S.crv.ads[id]=null});paint()}).catch(()=>{need.forEach(id=>delete S.crv.busy[id])})}
 async function crvOpen(level,id,name){const c=S.crv.cur={level,id,name,sel:level==='ad'?id:null,fmt:'',list:null,err:''};openOv(crvModal(),true);
   try{if(level==='ad'){if(!S.crv.ads[id])await crvFetch({ids:[id]});c.list=[id]}
     else{const k=level+':'+id;if(!S.crv.lists[k])S.crv.lists[k]=(await crvFetch({level:level==='camp'?'campaign':'adset',id})).map(a=>a.id);c.list=S.crv.lists[k]}
     if(!c.sel)c.sel=c.list[0]||null;if(c.sel&&!S.crv.ads[c.sel])c.err='A Meta não devolveu esse anúncio. Ele pode ter sido excluído, ou a conta de anúncio está desligada.'}
-  catch(e){c.err=e.message||'Não foi possível carregar o anúncio.'}if(S.crv.cur===c&&ov.classList.contains('open'))ov.innerHTML=crvModal()}
+  catch(e){c.err=e.message||'Não foi possível carregar o anúncio.'}if(S.crv.cur===c&&ov.classList.contains('open'))crvAuto()}
+// vídeo sem arquivo liberado pela Meta: abre direto a prévia de Reels, que toca o vídeo
+function crvAuto(){const c=S.crv.cur;if(!c)return;const a=c.sel&&S.crv.ads[c.sel];if(a&&a.video_id&&!a.video&&!c.fmt)crvFmt('INSTAGRAM_REELS');else crvRefresh()}
 function crvRefresh(){if(ov.classList.contains('open')&&S.crv.cur)ov.innerHTML=crvModal()}
 async function crvFmt(f){const c=S.crv.cur;if(!c||!c.sel)return;c.fmt=f;const k=c.sel+'|'+f;if(f&&!S.crv.prev[k]){S.crv.prev[k]={loading:1};crvRefresh();
   try{const j=await metaCall('ad_preview',{ad_id:c.sel,format:f});S.crv.prev[k]={src:j.src}}catch(e){S.crv.prev[k]={err:e.message||'Prévia indisponível.'}}}crvRefresh()}
@@ -3535,7 +3537,7 @@ document.addEventListener('click',e=>{
     case 'close':closeOv();break;
     case 'dswopen':openOv(dswModal(),true);break;
     case 'crv':crvOpen(t.dataset.l,t.dataset.id,t.dataset.name);break;
-    case 'crvsel':if(S.crv.cur){S.crv.cur.sel=t.dataset.id;S.crv.cur.fmt='';crvRefresh()}break;
+    case 'crvsel':if(S.crv.cur){S.crv.cur.sel=t.dataset.id;S.crv.cur.fmt='';crvAuto()}break;
     case 'crvfmt':crvFmt(t.dataset.f);break;
     case 'dacc':{const D=DSEL();if(!D)break;const id=t.dataset.id;let L=(D.accounts||[]).length?[...D.accounts]:RF.meta.filter(m=>m.sync!==false).map(m=>m.ad_account_id);const on=!L.includes(id);L=on?[...L,id]:L.filter(x=>x!==id);
       t.setAttribute('aria-checked',on);RF.sb.from('rf_dashboards').update({accounts:L}).eq('id',D.id).then(r=>{if(r.error){t.setAttribute('aria-checked',!on);toast('Não foi possível mudar','Tente de novo.',icon.warn);return}D.accounts=L;
