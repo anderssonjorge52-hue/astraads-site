@@ -2388,6 +2388,9 @@ function accRows(b){const by={};entityRows('camp',b).forEach(r=>{const k=r.e.acc
     return {e:{id:m.ad_account_id,name:m.name||m.ad_account_id,st:m.status===1||m.status==null?'ACTIVE':'ACC_'+m.status,lvl:'acc'},...a,roas:div(a.rev,a.spend),roi:div(a.profit,a.spend),margin:div(a.profit,a.rev),cpa:div(a.spend,a.sales),ticket:div(a.rev,a.sales),
       cic:div(a.spend,a.ic),ctr:div(a.clk,a.impr),cpc:div(a.spend,a.clk),cpm:div(a.spend,a.impr)*1000,conv:div(a.sales,a.ic),cplpv:div(a.spend,a.lpv),connect:div(a.lpv,a.clk),ckr:div(a.ic,a.lpv),pconv:div(a.sales,a.lpv),appr:div(a.sales,a.sales+a.pend),cpo:div(a.spend,a.sales+a.pend),net}})}
 function rfCamp(){const c=S.camp,b=bounds(S.period);c.sel=c.sel||{acc:[],camp:[],adset:[],ad:[]};c.sel.ad=c.sel.ad||[];c.fst=c.fst||'any';if(!c.acc||c.acc==='')c.acc=store.get('campAcc2','all');
+  if(c.acc!=='all'&&!campAccs().some(x=>x.id===c.acc))c.acc='all'; // conta escolhida em outro dashboard não esconde as campanhas deste
+  if(!c.sel||!Array.isArray(c.sel.acc))c.sel={acc:[],camp:[],adset:[],ad:[]};
+  {const ok=new Set(campAccs().map(x=>x.id));c.sel.acc=c.sel.acc.filter(x=>ok.has(x))}
   if(c.level!=='acc'&&c.level!=='camp'&&c.level!=='adset'&&c.level!=='ad')c.level='camp';
   c.cols=c.cols||store.get('camCols3',RCOLS_DEF);
   const accs=campAccs();if(c.acc!=='all'&&!accs.some(a=>a.id===c.acc))c.acc='all';
@@ -3078,17 +3081,18 @@ function crvModal(){const c=S.crv.cur;if(!c)return '';const R={};entityRows('ad'
       <div class="row mt">${a.account?`<a class="btn sm" href="https://adsmanager.facebook.com/adsmanager/manage/ads?act=${esc(String(a.account).replace(/^act_/,''))}&selected_ad_ids=${esc(c.sel)}" target="_blank" rel="noopener">Abrir no Gerenciador ↗</a>`:''}${a.video_link?`<a class="btn sm" href="${esc(a.video_link)}" target="_blank" rel="noopener">Vídeo no Facebook ↗</a>`:''}${a.link?`<a class="btn sm" href="${esc(a.link)}" target="_blank" rel="noopener">Abrir página ↗</a>`:''}</div></div></div></div></div>`}
 /* ================= Dashboards: uma operação por oferta (contas de anúncio + produtos + páginas) ================= */
 const DCOLORS=['#A3E635','#22D3EE','#A78BFA','#F472B6','#FB923C','#FACC15'];
-function DSEL(){if(!RF||!RF.dashes)return null;const id=S.dsel;return id&&id!=='all'?RF.dashes.find(d=>d.id===id)||null:null}
-function dsInAcc(a){const d=DSEL();return !d||!(d.accounts||[]).length||!a||d.accounts.includes(a)}
-function dsInProd(k){const d=DSEL();return !d||!(d.products||[]).length||d.products.includes(k)}
-function dsInHost(h){const d=DSEL();return !d||!(d.hosts||[]).length||d.hosts.includes(h)}
+var DACCQ={},DACCP={};
+function DSEL(){if(!RF||!RF.dashes)return null;const id=S.dsel;const d=id&&id!=='all'?RF.dashes.find(d=>d.id===id)||null:null;if(d&&DACCP&&DACCP[d.id])d.accounts=DACCP[d.id];return d}
+function dsInAcc(a){const d=DSEL();return !d||!a||(d.accounts||[]).includes(a)}
+function dsInProd(k){const d=DSEL();return !d||(d.products||[]).includes(k)}
+function dsInHost(h){const d=DSEL();return !d||(d.hosts||[]).includes(h)}
 function dsDot(c){return `<i class="dsdot" style="--dc:${esc(c||'#A3E635')}"></i>`}
 function renderDsw(){const box=$('#dsw'),chip=$('#dswTop');if(!RF){if(box)box.hidden=true;if(chip)chip.hidden=true;return}
   const d=DSEL(),n=(RF.dashes||[]).length,name=d?d.name:(n?'Todos (soma de tudo)':'Todos os dashboards'),sub=d?'trocar dashboard':(n?`${n} ${n===1?'dashboard':'dashboards'} · visão completa`:'separe suas ofertas');
   if(box){box.hidden=false;box.innerHTML=`<button class="dswb" data-act="dswopen" aria-haspopup="dialog">${d?dsDot(d.color):'<i class="dsdot all"></i>'}<span><b>${esc(name)}</b><small>${sub}</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m8 10 4-4 4 4M8 14l4 4 4-4"/></svg></button>`}
   if(chip){chip.hidden=false;chip.innerHTML=`<button class="dswc" data-act="dswopen">${d?dsDot(d.color):'<i class="dsdot all"></i>'}<span>${esc(d?d.name:'Todos')}</span></button>`}}
 // Números de cada dashboard para a lista (hoje): faturamento aprovado e gasto
-function dsQuick(d){const b=bounds('hoje');const inA=a=>!(d.accounts||[]).length||!a||d.accounts.includes(a),inP=k=>!(d.products||[]).length||d.products.includes(k);
+function dsQuick(d){const b=bounds('hoje');const inA=a=>!a||(d.accounts||[]).includes(a),inP=k=>(d.products||[]).includes(k);
   const rev=(RF.orders||[]).filter(r=>r.status==='approved'&&inP(r.platform+':'+(r.product_id||r.product_name||'-'))&&new Date(r.created_at)>=T0).reduce((t,r)=>t+(+r.value||0),0);
   const on=new Set((RF.meta||[]).filter(m=>m.sync!==false).map(m=>m.ad_account_id));const today=new Date().toLocaleDateString('sv-SE');
   const sp=(RF.spend||[]).filter(r=>on.has(r.ad_account_id)&&inA(r.ad_account_id)&&r.date===today).reduce((t,r)=>t+(+r.spend||0)*adK(),0);return {rev,sp}}
@@ -3096,8 +3100,8 @@ function dswModal(){const L=RF.dashes||[],cur=S.dsel||'all';
   const row=(id,name,color,sub,edit)=>`<div class="dsrow ${cur===id?'on':''}"><button class="dsrb" data-act="dsel" data-id="${esc(id)}">${id==='all'?'<i class="dsdot all"></i>':dsDot(color)}<span><b>${esc(name)}</b><small>${sub}</small></span>${cur===id?'<em>Aberto</em>':''}</button>${edit?`<button class="btn sm" data-act="dedit" data-id="${esc(id)}" aria-label="Editar ${esc(name)}">Editar</button>`:''}</div>`;
   return `<div class="modal dsm" role="dialog" aria-modal="true" aria-label="Dashboards"><div class="dh" style="border-radius:24px 24px 0 0"><div><h2>Dashboards</h2><span class="mut sm">Cada oferta com as suas contas de anúncio, produtos e páginas</span></div><button class="x" data-act="close" aria-label="Fechar">${icon.x}</button></div>
   <div class="db"><div class="dsl">${row('all','Todos (soma de tudo)','', 'todas as contas ligadas e todos os produtos, somados',false)}
-    ${L.map(d=>{const q=dsQuick(d);return row(d.id,d.name,d.color,`hoje: ${brl(q.rev)} faturado · ${brl(q.sp)} gasto · ${(d.accounts||[]).length||'todas as'} ${(d.accounts||[]).length===1?'conta':'contas'} · ${(d.products||[]).length||'todos os'} ${(d.products||[]).length===1?'produto':'produtos'}`,true)}).join('')}</div>
-    ${(()=>{if(!L.length||L.some(d=>!(d.products||[]).length))return '';const used=new Set(L.flatMap(d=>d.products||[]));const free=dsProds().filter(x=>!used.has(x.k));return free.length?`<div class="alert a-warn mt">${icon.warn}<div><b>${free.length} ${free.length===1?'produto ainda não está':'produtos ainda não estão'} em nenhum dashboard:</b> ${free.slice(0,4).map(x=>esc(x.name)).join(', ')}${free.length>4?'…':''}. As vendas dele${free.length===1?'':'s'} só aparecem em "Todos os dashboards". Toque em Editar ou crie um dashboard novo para incluir.</div></div>`:''})()}
+    ${L.map(d=>{const q=dsQuick(d);return row(d.id,d.name,d.color,`hoje: ${brl(q.rev)} faturado · ${brl(q.sp)} gasto · ${(d.accounts||[]).length||'nenhuma'} ${(d.accounts||[]).length===1?'conta':'contas'} · ${(d.products||[]).length||'nenhum'} ${(d.products||[]).length===1?'produto':'produtos'}`,true)}).join('')}</div>
+    ${(()=>{if(!L.length)return '';const used=new Set(L.flatMap(d=>d.products||[]));const free=dsProds().filter(x=>!used.has(x.k));return free.length?`<div class="alert a-warn mt">${icon.warn}<div><b>${free.length} ${free.length===1?'produto ainda não está':'produtos ainda não estão'} em nenhum dashboard:</b> ${free.slice(0,4).map(x=>esc(x.name)).join(', ')}${free.length>4?'…':''}. As vendas dele${free.length===1?'':'s'} só aparecem em "Todos os dashboards". Toque em Editar ou crie um dashboard novo para incluir.</div></div>`:''})()}
     ${!L.length?`<div class="alert a-info mt">${icon.info}<div>Crie um dashboard para cada oferta: escolha as contas de anúncio e os produtos dela. O painel, as campanhas, as vendas e as páginas passam a mostrar só aquela oferta, como na UTMify, e "Todos os dashboards" continua mostrando tudo junto.</div></div>`:''}</div>
   <div class="mf"><button class="btn" data-act="close">Fechar</button><button class="btn pri" data-act="dnew">+ Novo dashboard</button></div></div>`}
 // Produtos que já venderam (60 dias), por plataforma
@@ -3125,7 +3129,7 @@ async function dsSave(t){const e=S.ded;if(!e)return;const name=($('#dedname').va
   t.disabled=false;if(r.error){toast('Não foi possível salvar','Tente de novo em instantes.',icon.warn);return}
   RF.dashes=RF.dashes||[];const k=RF.dashes.findIndex(x=>x.id===r.data.id);if(k<0)RF.dashes.push(r.data);else RF.dashes[k]=r.data;
   dsUse(r.data.id);closeOv();toast(e.id?'Dashboard salvo':'Dashboard criado',`Você está vendo: ${esc(name)}`,icon.check)}
-function dsUse(id){S.dsel=id||'all';store.set('dsel',S.dsel);if(S.dash)S.dash.acc='all';if(S.camp)S.camp.acc&&(S.camp.acc='all');if(S.pg){S.pg.host=null;S.pg.path=null}loadReal();render()}
+function dsUse(id){S.dsel=id||'all';store.set('dsel',S.dsel);if(S.dash)S.dash.acc='all';if(S.camp){S.camp.acc='all';S.camp.sel={acc:[],camp:[],adset:[],ad:[]};S.camp.parent=null;store.set('campAcc2','all')}if(S.pg){S.pg.host=null;S.pg.path=null}loadReal();render()}
 
 /* ================= conta real: só dados reais ================= */
 function metaOn(){return RF?(RF.meta||[]).length>0:!!S.meta}
@@ -3302,7 +3306,7 @@ function rfMetaView(){const m=RF.meta,D=DSEL();
     <div class="scroll"><table class="stack"><thead><tr><th>Conta</th><th>Business Manager</th><th>Moeda</th><th>Status</th><th class="n">Gasto hoje</th><th class="n">Gasto 30 dias</th><th>Sincronização</th><th>${D?'Neste dashboard':'Sincronizar'}</th></tr></thead>
     <tbody>${m.map(a=>{const st=ACCST[a.status]||['—','p-mut'],s=sp[a.ad_account_id]||{d:0,m:0};return `<tr><td data-l="Conta"><b style="font-weight:550">${esc(a.name||a.ad_account_id)}</b><div class="fa sm mono">${esc(a.ad_account_id)}</div></td><td data-l="BM">${esc(a.business_name||'—')}</td><td data-l="Moeda">${esc(a.currency||'—')}${a.currency&&a.currency!=='BRL'?' <span class="pill p-warn">não convertida</span>':''}</td>
       <td data-l="Status"><span class="pill ${st[1]}">${st[0]}</span></td><td class="n" data-l="Gasto hoje">${brl(s.d)}</td><td class="n" data-l="Gasto 30 dias">${brl(s.m)}</td><td data-l="Sincronização" class="sm mut">${a.synced_at?ago(new Date(a.synced_at)):'—'}</td>
-      <td data-l="${D?'Neste dashboard':'Sincronizar'}"><span class="swwrap"><button class="sw" role="switch" aria-checked="${D?((D.accounts||[]).length?D.accounts.includes(a.ad_account_id):a.sync!==false):!!a.sync}" aria-label="${D?'Usar no dashboard':'Sincronizar'} ${esc(a.name||'')}" data-act="${D?'dacc':'accsync'}" data-id="${esc(a.ad_account_id)}"></button></span></td></tr>`}).join('')}</tbody></table></div></div>
+      <td data-l="${D?'Neste dashboard':'Sincronizar'}"><span class="swwrap"><button class="sw" role="switch" aria-checked="${D?(D.accounts||[]).includes(a.ad_account_id):!!a.sync}" aria-label="${D?'Usar no dashboard':'Sincronizar'} ${esc(a.name||'')}" data-act="${D?'dacc':'accsync'}" data-id="${esc(a.ad_account_id)}"></button></span></td></tr>`}).join('')}</tbody></table></div></div>
   ${rfFoundBlock()}`}
 function rfFoundBlock(){const f=RF.found;if(!metaOn())return '';const mine=new Set(RF.pixels.map(p=>p.pixel_id));
   if(f===null||f===undefined)return `<div class="card mt"><h2>Pixels das suas contas</h2><div class="empty"><span class="spin"></span> Procurando…</div></div>`;
@@ -3539,10 +3543,16 @@ document.addEventListener('click',e=>{
     case 'crv':crvOpen(t.dataset.l,t.dataset.id,t.dataset.name);break;
     case 'crvsel':if(S.crv.cur){S.crv.cur.sel=t.dataset.id;S.crv.cur.fmt='';crvAuto()}break;
     case 'crvfmt':crvFmt(t.dataset.f);break;
-    case 'dacc':{const D=DSEL();if(!D)break;const id=t.dataset.id;let L=(D.accounts||[]).length?[...D.accounts]:RF.meta.filter(m=>m.sync!==false).map(m=>m.ad_account_id);const on=!L.includes(id);L=on?[...L,id]:L.filter(x=>x!==id);
-      t.setAttribute('aria-checked',on);RF.sb.from('rf_dashboards').update({accounts:L}).eq('id',D.id).then(r=>{if(r.error){t.setAttribute('aria-checked',!on);toast('Não foi possível mudar','Tente de novo.',icon.warn);return}D.accounts=L;
-        const m=RF.meta.find(x=>x.ad_account_id===id);if(on&&m&&m.sync===false){m.sync=true;metaCall('account_toggle',{ad_account_id:id,sync:true}).then(()=>metaCall('sync')).then(()=>rfRefresh()).catch(()=>{loadReal();render(true)})}else{loadReal();render(true)}
-        toast(on?'Conta incluída':'Conta retirada',`${esc(m?m.name||id:id)} ${on?'agora faz parte de':'não aparece mais em'} ${esc(D.name)}`,icon.check)});break}
+    case 'dacc':{const D=DSEL();if(!D)break;const id=t.dataset.id,did=D.id,prev=[...(D.accounts||[])];const on=!prev.includes(id);
+      const want=on?[...prev,id]:prev.filter(x=>x!==id);D.accounts=want;DACCP[did]=want;t.setAttribute('aria-checked',on);
+      const m=RF.meta.find(x=>x.ad_account_id===id);
+      DACCQ[did]=(DACCQ[did]||Promise.resolve()).then(async()=>{const d=(RF.dashes||[]).find(x=>x.id===did);if(!d)return;
+        const r=await RF.sb.from('rf_dashboards').update({accounts:want}).eq('id',did).select('accounts').single();
+        if(DACCP[did]===want)delete DACCP[did];
+        if(r.error||!r.data){if(!DACCP[did])d.accounts=prev;loadReal();render(true);toast('Não foi possível mudar','Tente de novo.',icon.warn);return}
+        if(!DACCP[did])d.accounts=r.data.accounts||[]});
+      if(on&&m&&m.sync===false){m.sync=true;metaCall('account_toggle',{ad_account_id:id,sync:true}).then(()=>metaCall('sync')).then(()=>rfRefresh()).catch(()=>{loadReal();render(true)})}else{loadReal();render(true)}
+      toast(on?'Conta incluída':'Conta retirada',`${esc(m?m.name||id:id)} ${on?'agora aparece em':'não aparece mais em'} <b>${esc(D.name)}</b>. Os outros dashboards não mudam.`,icon.check);break}
     case 'dsel':dsUse(t.dataset.id);closeOv();break;
     case 'dnew':openOv(dedModal(null),true);break;
     case 'dedit':openOv(dedModal(t.dataset.id),true);break;
