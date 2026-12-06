@@ -708,11 +708,11 @@ thead th{font-size:11.5px;font-weight:500;text-transform:uppercase;letter-spacin
     if (b.error) throw b.error;
     var ws = b.data;
     var res = await Promise.all([
-      sb.from('rf_workspaces').select('name,ad_tax').eq('key', ws).maybeSingle(),
+      sb.from('rf_workspaces').select('name,ad_tax,costs').eq('key', ws).maybeSingle(),
       sb.from('rf_integrations').select('id,platform,dashboard_id,name,token,has_secret,products,active').eq('workspace_key', ws),
       sb.from('rf_events').select('id', { count: 'exact', head: true }).eq('workspace_key', ws)
     ]);
-    window.RF = { sb: sb, user: sess.user, ws: ws, wsName: (res[0].data && res[0].data.name) || 'Minha empresa', adTax: res[0].data && res[0].data.ad_tax != null ? +res[0].data.ad_tax : 12.5, ints: res[1].data || [], events: res[2].count || 0 };
+    window.RF = { sb: sb, user: sess.user, ws: ws, wsName: (res[0].data && res[0].data.name) || 'Minha empresa', adTax: res[0].data && res[0].data.ad_tax != null ? +res[0].data.ad_tax : 12.5, costs: (res[0].data && res[0].data.costs) || null, ints: res[1].data || [], events: res[2].count || 0 };
     // Dados reais da empresa (sem nenhum número de exemplo). Pagina de 1000 em 1000.
     var all = async function (q, max) {
       var out = [];
@@ -727,7 +727,7 @@ thead th{font-size:11.5px;font-weight:500;text-transform:uppercase;letter-spacin
     RF.load = async function () {
       var since = new Date(Date.now() - 62 * 864e5).toISOString();
       var r = await Promise.all([
-        all(function () { return sb.from('rf_orders').select('platform,order_id,status,method,value,currency,product_id,product_name,vid,utm,created_at,updated_at,dashboard_id').eq('workspace_key', ws).gte('created_at', since).order('created_at', { ascending: false }); }),
+        all(function () { return sb.from('rf_orders').select('platform,order_id,status,method,value,net_value,currency,product_id,product_name,vid,utm,created_at,updated_at,dashboard_id').eq('workspace_key', ws).gte('created_at', since).order('created_at', { ascending: false }); }),
         all(function () { return sb.from('rf_ad_spend').select('ad_account_id,date,campaign_id,campaign_name,adset_id,adset_name,ad_id,ad_name,spend,impressions,clicks,lpv,ic').eq('workspace_key', ws).gte('date', since.slice(0, 10)).order('date', { ascending: true }); }),
         sb.from('rf_meta_accounts').select('ad_account_id,name,currency,timezone,token_expires,sync,synced_at,profile_name,business_name,status').eq('workspace_key', ws),
         sb.from('rf_pixels').select('id,pixel_id,name,test_code,is_default').eq('workspace_key', ws),
@@ -1331,7 +1331,14 @@ export function parseWiven(b: any) {
   let status = WIVEN[st] ?? WIVEN_EVENT[ev] ?? 'ignored';
   if (t.payedAt && (status === 'pending' || status === 'ignored')) status = 'approved';
   const c = b.client || b.data?.client || {}, tp = t.trackProps || b.trackProps || {}, item = (b.orderItems || [])[0] || {};
+  // Quanto cai para o produtor (quando a Wiven informa): valor líquido direto, ou valor menos as taxas
+  const numOf = (...vs: unknown[]) => { for (const v of vs) { const n = Number(v); if (v != null && v !== '' && Number.isFinite(n)) return n; } return null; };
+  const gross = Number(t.amount ?? t.chargeAmount ?? 0);
+  let net = numOf(t.netAmount, t.liquidAmount, t.sellerAmount, t.producerAmount, t.amountNet, t.netValue, t.receivableAmount, t.receivedAmount, b.netAmount, b.data?.netAmount);
+  if (net == null) { const fee = numOf(t.fee, t.fees, t.feeAmount, t.platformFee, t.serviceFee, t.taxAmount, t.totalFee, t.fees?.total); if (fee != null) net = gross - fee; }
+  if (net != null && !(net > 0 && net <= gross)) net = null; // valor estranho (ex.: em centavos): ignora
   return {
+    net,
     platform: 'wiven', order_id: String(oid), status,
     method: t.paymentMethod || null, value: Number(t.amount ?? t.chargeAmount ?? 0), currency: t.currency || 'BRL',
     product_id: String(item.product?.id ?? ''), product_name: item.product?.name || '',
@@ -1562,7 +1569,7 @@ async function handle(ws: string, platform: string, order: any, dash: string | n
   const { error: saveErr } = await db.from('rf_orders').upsert({
     workspace_key: ws, platform, order_id: order.order_id, status: order.status, method: order.method,
     dashboard_id: (prev as any)?.dashboard_id ?? dash, // dashboard do webhook que recebeu a venda primeiro
-    value: order.value, currency: order.currency, product_id: order.product_id, product_name: order.product_name || null, vid: order.sck || session?.vid || null,
+    value: order.value, ...(order.net != null ? { net_value: order.net } : {}), currency: order.currency, product_id: order.product_id, product_name: order.product_name || null, vid: order.sck || session?.vid || null,
     utm: session?.last ?? (hasUtm ? order.utm : null), first_touch: session?.first ?? null,
     email_hash: c.email ? await sha256(normalize.em(c.email)) : null,
     email_enc: await enc(c.email), phone_enc: await enc(c.phone), name_enc: await enc(c.name),
@@ -1621,6 +1628,14 @@ Deno.serve(async (req: Request) => {
   }
 
   let orders: any[];
+  if (platform === 'wiven') { // guarda só os números do aviso (valores e taxas), sem dados pessoais, para conferir o líquido
+    try {
+      const shape: Record<string, number> = {}, skip = /cpf|cnpj|doc|phone|fone|tel|cep|zip|card|cart[aã]o|number|ip/i;
+      const walk = (o: any, p: string, d: number) => { if (!o || typeof o !== 'object' || d > 4) return; for (const k of Object.keys(o)) { const v = o[k], q = p ? p + '.' + k : k; if (typeof v === 'number' && !skip.test(k)) shape[q] = v; else if (typeof v === 'object') walk(Array.isArray(v) ? v[0] : v, q, d + 1); } };
+      walk(JSON.parse(raw), '', 0);
+      await db.from('rf_webhook_shape').insert({ platform, shape });
+    } catch { /* só diagnóstico */ }
+  }
   try { orders = [].concat(parse(JSON.parse(raw))); } catch { await log(ws, platform, 'recusado · formato inválido'); return new Response('bad payload', { status: 400 }); }
   const results: string[] = [];
   const allow: Prod[] | null = Array.isArray((integ as any).products) ? (integ as any).products : null;
@@ -2055,7 +2070,7 @@ if(RF)setTimeout(()=>jrnLoad(),600);
 function bounds(p){const L=DAYS-1;return p==='hoje'?{d0:L,d1:L}:p==='ontem'?{d0:L-1,d1:L-1}:p==='7d'?{d0:L-6,d1:L}:{d0:L-29,d1:L}}
 function prevB(p){const L=DAYS-1;return p==='hoje'?{d0:L-1,d1:L-1,frac:true}:p==='ontem'?{d0:L-2,d1:L-2}:p==='7d'?{d0:L-13,d1:L-7}:{d0:L-59,d1:L-30}}
 const PLABEL={hoje:'hoje até agora',ontem:'ontem','7d':'nos últimos 7 dias','30d':'nos últimos 30 dias'};
-const feeOf=o=>{const f=S.fees[o.plat]||{pct:0,fix:0};return o.val*f.pct/100+f.fix};
+const feeOf=o=>{if(o.net!=null&&o.net>0&&o.net<=o.val)return o.val-o.net;const f=S.fees[o.plat]||{pct:0,fix:0};return o.val*(+f.pct||0)/100+(+f.fix||0)};
 const netOf=o=>o.val-feeOf(o)-o.val*S.tax/100-o.val*(S.cop[o.prod]||0)/100;
 function inB(o,b){if(o.day<b.d0||o.day>b.d1)return false;if(b.frac){return o.ts.getHours()+o.ts.getMinutes()/60<=NOW.getHours()+NOW.getMinutes()/60}return true}
 function spendOf(ad,b){const s={sp:0,impr:0,clk:0,lpv:0,ic:0};const f=b.frac?FRAC:1;for(let i=b.d0;i<=b.d1;i++){const d=ad.daily[i];s.sp+=d.sp*f;s.impr+=d.impr*f;s.clk+=d.clk*f;s.lpv+=d.lpv*f;s.ic+=d.ic*f}return s}
@@ -3125,9 +3140,11 @@ async function realTest(t){const id=t.dataset.id,box=$('#itest'),sec=$('#whsec')
     if(L&&L.result==='ignorado'&&!$('#ign'))box.insertAdjacentHTML('beforeend',`<div class="alert a-info mt" id="ign">${icon.info}<div>Chegou um evento que não é venda (ex.: carrinho abandonado). Continuamos escutando…</div></div>`);
     if(n<30)setTimeout(tick,4000);else{t.disabled=false;t.textContent='Escutar de novo';box.insertAdjacentHTML('beforeend',`<div class="alert a-warn mt">${icon.warn}<div>Nada chegou ainda. Confira se a URL está certa na plataforma e envie o teste de novo.</div></div>`)}};
   setTimeout(tick,3000)}
+const feePlats=()=>{const ks=new Set(Object.keys(S.fees));ORDERS.forEach(o=>o.real&&ks.add(o.plat));return [...ks].filter(p=>!RF||ORDERS.some(o=>o.plat===p)||(S.fees[p]&&(+S.fees[p].pct||+S.fees[p].fix)))};
+const netPlat=p=>ORDERS.some(o=>o.plat===p&&o.net!=null);
 V.taxas=()=>`<h1>Taxas e custos</h1><p class="sub">O lucro de todo o painel usa estes valores. ${RF?'Preencha com as taxas do seu plano em cada plataforma. Enquanto estiverem em zero, o lucro não desconta taxas nem impostos.':'Os números abaixo são exemplos: ajuste para o seu plano em cada plataforma.'}</p>
   <div class="grid g2"><div class="card np"><div class="ch" style="padding:18px 20px 0"><h2>Taxas por plataforma</h2></div><div class="scroll"><table><thead><tr><th>Plataforma</th><th>% por venda</th><th>Fixo por venda (R$)</th></tr></thead><tbody>
-    ${Object.keys(S.fees).map(p=>`<tr><td><b style="font-weight:550">${p}</b></td><td><input class="in num" style="width:110px" type="number" step="0.01" min="0" max="100" inputmode="decimal" data-fee="${p}" data-k="pct" value="${S.fees[p].pct}" aria-label="Taxa percentual ${p}"></td><td><input class="in num" style="width:110px" type="number" step="0.01" min="0" inputmode="decimal" data-fee="${p}" data-k="fix" value="${S.fees[p].fix}" aria-label="Taxa fixa ${p}"></td></tr>`).join('')}</tbody></table></div></div>
+    ${feePlats().map(p=>`<tr><td><b style="font-weight:550">${p}</b>${netPlat(p)?'<div class="sm mut">Taxa real de cada venda vem da plataforma</div>':''}</td><td><input class="in num" style="width:110px" type="number" step="0.01" min="0" max="100" inputmode="decimal" data-fee="${p}" data-k="pct" value="${(S.fees[p]||{}).pct||0}" aria-label="Taxa percentual ${p}"></td><td><input class="in num" style="width:110px" type="number" step="0.01" min="0" inputmode="decimal" data-fee="${p}" data-k="fix" value="${(S.fees[p]||{}).fix||0}" aria-label="Taxa fixa ${p}"></td></tr>`).join('')}</tbody></table></div></div>
     <div class="card"><div class="ch"><h2>Impostos e coprodução</h2></div><label class="f">Imposto da Meta sobre os anúncios (%)<input class="in" id="adtax" type="number" step="0.01" min="0" max="50" inputmode="decimal" value="${adTax()}"><span class="hint">A Meta cobra 12,5% de impostos em cima do valor gasto no Brasil (PIS, Cofins e ISS). O gasto de todo o painel já soma esse imposto.</span></label>
       <label class="f">Imposto sobre o faturamento (%)<input class="in" id="tax" type="number" step="0.1" min="0" max="50" inputmode="decimal" value="${S.tax}"><span class="hint">Confirme a alíquota com seu contador.</span></label>
       <h3 class="mt2">Coprodução e afiliados por oferta (%)</h3><div class="rows mt">${PRODUCTS.map(p=>`<label class="row" style="justify-content:space-between"><span>${esc(p.name)}</span><input class="in num" style="width:110px" type="number" step="0.5" min="0" max="100" inputmode="decimal" data-cop="${p.id}" value="${S.cop[p.id]||0}" aria-label="Coprodução ${esc(p.name)}"></label>`).join('')}</div>
@@ -3233,7 +3250,8 @@ function dsUse(id){S.dsel=id||'all';store.set('dsel',S.dsel);if(S.dash)S.dash.ac
 /* ================= conta real: só dados reais ================= */
 function metaOn(){return RF?(RF.meta||[]).length>0:!!S.meta}
 function lastSync(){if(!RF)return 0;const t=(RF.meta||[]).filter(m=>m.sync!==false).map(m=>m.synced_at?+new Date(m.synced_at):0);return t.length?Math.max(...t):0}
-function loadReal(){
+function costsFromRF(){const c=RF&&RF.costs;if(!c||S._costsOk)return;S._costsOk=1;if(c.fees&&typeof c.fees==='object')S.fees=c.fees;if(isFinite(+c.tax))S.tax=+c.tax;if(c.cop&&typeof c.cop==='object')S.cop=c.cop}
+function loadReal(){costsFromRF();
   const RSTAT={approved:'aprovada',pending:'pendente',refused:'recusada',expired:'expirada',refunded:'reembolsada',chargeback:'chargeback'};
   const RPLAT={kiwify:'Kiwify',hotmart:'Hotmart',cakto:'Cakto',wiapy:'WiaPy',wiven:'Wiven',webhook:'Webhook'};
   const method=m=>{const x=String(m||'').toLowerCase();return /pix/.test(x)?'Pix':/bol|billet|slip/.test(x)?'Boleto':/card|cart|credit|cr[eé]dit/.test(x)?'Cartão':m?String(m):'—'};
@@ -3283,7 +3301,7 @@ function loadReal(){
     const pid=r.platform+':'+(r.product_id||r.product_name||'-');if(!dsInOrder(r))return;
     if(!PROD[pid]){const p={id:pid,name:r.product_name||(r.product_id?'Produto '+r.product_id:'Produto sem nome'),price:+r.value||0,plat};PROD[pid]=p;PRODUCTS.push(p)}
     const u=r.utm||{};const a=attribute(u);
-    ORDERS.push({id:r.order_id,day:i,ts,prod:pid,plat,platKey:r.platform,val:+r.value||0,method:method(r.method),status:st,cust:{fn:'',ln:'',em:''},ad:a,plac:u.utm_term||'',utm:u,vid:r.vid||'',n:k+1,real:true,upd:r.updated_at})});
+    ORDERS.push({id:r.order_id,day:i,ts,prod:pid,plat,platKey:r.platform,val:+r.value||0,method:method(r.method),status:st,cust:{fn:'',ln:'',em:''},ad:a,plac:u.utm_term||'',utm:u,vid:r.vid||'',n:k+1,real:true,upd:r.updated_at,net:r.net_value!=null?+r.net_value:null})});
   ORDERS.sort((a,b)=>b.ts-a.ts)}
 
 async function metaCall(action,body){const ss=(await RF.sb.auth.getSession()).data.session;if(!ss)throw new Error('Sua sessão expirou. Entre de novo.');
@@ -3747,8 +3765,8 @@ document.addEventListener('click',e=>{
     case 'testint':{if(RF){realTest(t);break}const box=$('#itest'),sec=$('#whsec').value.trim();if(!sec){box.innerHTML=`<div class="alert a-warn">${icon.warn}<div>Cole o token de assinatura da plataforma antes de testar. Sem ele, o Astra Ads recusa os webhooks.</div></div>`;break}
       t.disabled=true;t.innerHTML='<span class="spin"></span>Aguardando evento';box.innerHTML=`<div class="alert a-info">${icon.info}<div>Na plataforma, use o botão de enviar teste do webhook (ou faça uma compra de teste). Estamos escutando…</div></div>`;
       setTimeout(()=>{S.conn[t.dataset.id]=true;store.set('conn',S.conn);t.disabled=false;t.textContent='Concluir';t.dataset.act='close';box.innerHTML=`<div class="alert a-pos">${icon.check}<div><b>Evento recebido e validado</b><br><span class="sm">assinatura conferida · compra aprovada · R$ 297,00 · sck presente · mapeado para Purchase</span></div></div>`;render(true)},2400);break}
-    case 'saveFees':{document.querySelectorAll('[data-fee]').forEach(i=>{const v=parseFloat(i.value);if(isFinite(v)&&v>=0)S.fees[i.dataset.fee][i.dataset.k]=v});const tx=parseFloat($('#tax').value);if(isFinite(tx)&&tx>=0&&tx<=50)S.tax=tx;
-      document.querySelectorAll('[data-cop]').forEach(i=>{const v=parseFloat(i.value);if(isFinite(v)&&v>=0&&v<=100)S.cop[i.dataset.cop]=v});store.set('fees',S.fees);store.set('tax',S.tax);{const at=parseFloat(($('#adtax')||{}).value);if(isFinite(at)&&at>=0&&at<=50&&at!==adTax()){S.adTax=at;store.set('adTax',at);if(RF){RF.adTax=at;RF.sb.rpc('rf_set_ad_tax',{p_ws:WSK,p_tax:at}).then(r=>{if(r.error)toast('Não deu para salvar o imposto da Meta',esc(r.error.message),icon.x)})}if(RF)loadReal();render(true)}}store.set('cop',S.cop);store.set('feesOk',true);toast('Taxas salvas','Lucro recalculado em todo o painel');$('#fsaved').textContent='Salvo agora';break}
+    case 'saveFees':{document.querySelectorAll('[data-fee]').forEach(i=>{const v=parseFloat(i.value);if(isFinite(v)&&v>=0){S.fees[i.dataset.fee]=S.fees[i.dataset.fee]||{pct:0,fix:0};S.fees[i.dataset.fee][i.dataset.k]=v}});const tx=parseFloat($('#tax').value);if(isFinite(tx)&&tx>=0&&tx<=50)S.tax=tx;
+      document.querySelectorAll('[data-cop]').forEach(i=>{const v=parseFloat(i.value);if(isFinite(v)&&v>=0&&v<=100)S.cop[i.dataset.cop]=v});store.set('fees',S.fees);store.set('tax',S.tax);{const at=parseFloat(($('#adtax')||{}).value);if(isFinite(at)&&at>=0&&at<=50&&at!==adTax()){S.adTax=at;store.set('adTax',at);if(RF){RF.adTax=at;RF.sb.rpc('rf_set_ad_tax',{p_ws:WSK,p_tax:at}).then(r=>{if(r.error)toast('Não deu para salvar o imposto da Meta',esc(r.error.message),icon.x)})}if(RF)loadReal();render(true)}}store.set('cop',S.cop);store.set('feesOk',true);if(RF){const costs={fees:S.fees,tax:S.tax,cop:S.cop};RF.costs=costs;RF.sb.rpc('rf_set_costs',{p_ws:WSK,p_costs:costs}).then(r=>{if(r.error)toast('Não deu para salvar as taxas na conta',esc(r.error.message),icon.x)})}toast('Taxas salvas','Lucro recalculado em todo o painel');$('#fsaved').textContent='Salvo agora';break}
   }});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.pg&&S.pg.full&&route==='paginas'){S.pg.full=false;render(true);return}if(e.key==='Escape'&&!$('#sndPop').hidden){sndPop(false);$('#sndBtn').focus();return}if(e.key==='Escape'&&ov.classList.contains('open'))closeOv();if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr[data-act]')){e.preventDefault();e.target.click()}});
 document.addEventListener('change',e=>{if(e.target.id==='cacc'){S.camp.acc=e.target.value;store.set('campAcc',S.camp.acc);store.set('campAcc2',S.camp.acc);S.camp.parent=null;render(true)}
