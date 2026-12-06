@@ -1,4 +1,4 @@
-/*! Astra Ads Pixel v2.8 — rastreamento first-party para Meta Ads, sem dependências
+/*! Astra Ads Pixel v2.9 — rastreamento first-party para Meta Ads, sem dependências
  *  <script src="https://SEU-DOMINIO/r.js" data-ws="SUA_CHAVE" async></script>
  *  Opções no próprio <script>:
  *    data-pixel-id="123..."   pixel desta oferta (o painel entrega o código pronto em "Pixels e CAPI").
@@ -120,7 +120,7 @@
     f.push = f; f.loaded = true; f.version = '2.0'; f.queue = [];
     var px = d.createElement('script'); px.async = true; px.src = 'https://connect.facebook.net/en_US/fbevents.js';
     (d.head || d.documentElement).appendChild(px);
-    f('init', String(id)); managed = true; PX = String(id);
+    f('init', String(id), { external_id: String(vid).toLowerCase() }); managed = true; PX = String(id); // a Meta faz o SHA-256; o servidor manda o mesmo hash
     done.forEach(function (e) { try { f('track', e[0], e[1], { eventID: e[2] }); } catch (x) {} });
   }
   if (cfg.pixelId) pixelOn(cfg.pixelId);
@@ -130,6 +130,16 @@
     else if (w.fetch) fetch(API + '?ws=' + encodeURIComponent(WS)).then(function (r) { return r.json(); }).then(function (j) {
       setL('_rs_px', { ws: WS, id: j.pixel || '', t: Date.now() }); pixelOn(j.pixel);
     }).catch(function () {});
+  }
+
+  // ---------- IP da pessoa (IPv6 quando existir), para o servidor mandar à Meta o mesmo IP que o Pixel manda ----------
+  var ipc = getL('_rs_ip'), IP = ipc && Date.now() - ipc.t < 36e5 ? ipc.ip : '', ipWait = !IP && !BOT && !!w.fetch, ipT0 = Date.now();
+  if (ipWait) {
+    var ipDone = function (v) { if (v && /^[0-9a-fA-F:.]{7,45}$/.test(v)) { IP = v; setL('_rs_ip', { ip: v, t: Date.now() }); } ipWait = false; if (queue.length) flush(); };
+    var ipTo = setTimeout(function () { ipDone(''); }, 1500); // não segura os eventos por mais de 1,5 s
+    fetch('https://api64.ipify.org?format=json', { cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (j) { clearTimeout(ipTo); if (ipWait) ipDone(j && j.ip); else if (j && j.ip) setL('_rs_ip', { ip: j.ip, t: Date.now() }); })
+      .catch(function () { clearTimeout(ipTo); if (ipWait) ipDone(''); });
   }
 
   // ---------- eventos: navegador + servidor com o mesmo event_id ----------
@@ -148,12 +158,15 @@
       try { w.fbq('track', name, data || {}, { eventID: id }); } catch (e) {}
     } else if (!w.fbq) done.push([name, data || {}, id]);
     queue.push({ ws: WS, event: name, event_id: id, vid: vid, url: location.href, ref: d.referrer, title: d.title,
-      px: PX || cfg.pixelId || '', fbc: st.fbc, fbp: st.fbp, first: st.first || null, last: st.last || null, data: data || {}, t: Date.now(), lang: nav.language });
+      px: PX || cfg.pixelId || '', ip6: IP || undefined, fbc: st.fbc, fbp: st.fbp, first: st.first || null, last: st.last || null, data: data || {}, t: Date.now(), lang: nav.language });
     flush();
     return id;
   }
-  function flush() {
+  function flush(ev) {
     if (!queue.length) return;
+    var leaving = ev && ev.type === 'pagehide';
+    if (ipWait && !leaving && Date.now() - ipT0 < 1500) return; // espera o IP (no máximo 1,5 s); saindo da página, manda já
+    if (IP) queue.forEach(function (e) { if (!e.ip6) e.ip6 = IP; });
     var batch = queue.splice(0, 20), body = JSON.stringify(batch), sent = false;
     try { sent = !!(nav.sendBeacon && nav.sendBeacon(API, new Blob([body], { type: 'text/plain' }))); } catch (e) {}
     if (!sent && w.fetch) {
