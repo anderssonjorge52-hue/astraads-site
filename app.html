@@ -644,6 +644,11 @@ thead th{font-size:11.5px;font-weight:500;text-transform:uppercase;letter-spacin
 @media (max-width:1100px){.ovgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.ovhero{grid-column:1/-1;grid-row:auto}.ovstrip{grid-template-columns:repeat(2,minmax(0,1fr))}.ovs:nth-child(4n){border-right:1px solid rgba(255,255,255,.055)}.ovs:nth-child(2n){border-right:0}.ovs:nth-last-child(-n+4){border-bottom:1px solid rgba(255,255,255,.055)}.ovs:nth-last-child(-n+2){border-bottom:0}}
 @media (max-width:600px){.ovhero{padding:20px 18px 0}.ovhc{margin:12px -18px 0;min-height:90px}.ovhs{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}.ovhs div:nth-child(3){padding-left:0;border-left:0}.ovk{min-height:0;padding:14px 16px 0}.ovv{font-size:22px}.ovspark{margin:auto -16px 0;height:38px}.ovs{padding:13px 14px}.ovsv{font-size:16px}.ovmeter{margin:14px 0 22px}}
 .whdl{display:grid;gap:8px}.whdr{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:12px 14px;border:1px solid var(--line,rgba(255,255,255,.08));border-radius:14px;background:rgba(255,255,255,.02)}.whdn{min-width:0}.whdn b{display:block;font-weight:550}.whdn small{color:var(--fa,#8b84a6);font-size:12px}
+.whtabs{display:flex;gap:6px;border-bottom:1px solid var(--line,rgba(255,255,255,.08));margin:6px 0 4px}.whtabs button{background:none;border:0;color:var(--mut,#ADA5CB);font:inherit;font-weight:550;padding:10px 14px;border-bottom:2px solid transparent;cursor:pointer}.whtabs button[aria-selected=true]{color:var(--tx,#fff);border-bottom-color:#A3E635}
+.whls{display:grid;gap:10px}.whit{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line,rgba(255,255,255,.08));border-radius:14px;background:rgba(255,255,255,.02)}.whit.off{opacity:.55}.whin{flex:1;min-width:0}.whin b{display:block;font-weight:600}.whin small{color:var(--fa,#8b84a6);font-size:12px}.whmn{position:relative;display:flex;gap:6px;align-items:center}.whdots{min-width:34px;justify-content:center;font-size:18px;line-height:1}
+.whpop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:190px;background:#14111f;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:6px;box-shadow:0 12px 40px rgba(0,0,0,.5);display:grid}.whpop button{background:none;border:0;color:inherit;text-align:left;padding:9px 10px;border-radius:8px;font:inherit;cursor:pointer}.whpop button:hover{background:rgba(255,255,255,.06)}.whpop .neg{color:var(--neg,#f87171)}
+.whchips{display:flex;flex-wrap:wrap;gap:8px}.whchip{display:flex;align-items:center;gap:8px;padding:8px 12px 8px 8px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:inherit;font:inherit;font-weight:550;cursor:pointer}.whchip:hover{border-color:#A3E635}.logo.whsm{width:28px;height:28px;font-size:13px;border-radius:8px}
+.whhow summary{cursor:pointer;color:#A3E635;font-weight:550}.whm .f{margin-top:12px}
 </style>
 </head>
 <body>
@@ -703,7 +708,7 @@ thead th{font-size:11.5px;font-weight:500;text-transform:uppercase;letter-spacin
     var ws = b.data;
     var res = await Promise.all([
       sb.from('rf_workspaces').select('name,ad_tax').eq('key', ws).maybeSingle(),
-      sb.from('rf_integrations').select('id,platform,dashboard_id,token,has_secret,products').eq('workspace_key', ws),
+      sb.from('rf_integrations').select('id,platform,dashboard_id,name,token,has_secret,products,active').eq('workspace_key', ws),
       sb.from('rf_events').select('id', { count: 'exact', head: true }).eq('workspace_key', ws)
     ]);
     window.RF = { sb: sb, user: sess.user, ws: ws, wsName: (res[0].data && res[0].data.name) || 'Minha empresa', adTax: res[0].data && res[0].data.ad_tax != null ? +res[0].data.ad_tax : 12.5, ints: res[1].data || [], events: res[2].count || 0 };
@@ -727,7 +732,7 @@ thead th{font-size:11.5px;font-weight:500;text-transform:uppercase;letter-spacin
         sb.from('rf_pixels').select('id,pixel_id,name,test_code,is_default').eq('workspace_key', ws),
         sb.from('rf_capi_events').select('event_id,event_name,status,sent_at,created_at,response').eq('workspace_key', ws).order('created_at', { ascending: false }).limit(300),
         sb.from('rf_webhook_log').select('platform,result,order_id,received_at,product_id,product_name').eq('workspace_key', ws).order('received_at', { ascending: false }).limit(100),
-        sb.from('rf_integrations').select('id,platform,dashboard_id,token,has_secret,products').eq('workspace_key', ws),
+        sb.from('rf_integrations').select('id,platform,dashboard_id,name,token,has_secret,products,active').eq('workspace_key', ws),
         all(function () { return sb.from('rf_meta_entities').select('level,id,parent_id,name,ad_account_id,status,effective_status,daily_budget,lifetime_budget,changed_at').eq('workspace_key', ws).order('id', { ascending: true }); }).catch(function () { return []; })
       , sb.from('rf_dashboards').select('id,name,color,accounts,products,hosts,pos').eq('workspace_key', ws).order('pos', { ascending: true }).order('created_at', { ascending: true }).then(function (x) { return x.error ? [] : (x.data || []); }, function () { return []; })
       ]);
@@ -2971,7 +2976,7 @@ const INT=[{id:'meta',name:'Facebook / Meta Ads',cat:'Anúncios',c:'linear-gradi
   {id:'shopify',name:'Shopify',cat:'E-commerce',c:'#5E8E3E',l:'S',desc:'Pedidos e reembolsos',steps:['No admin da Shopify, abra Configurações › Notificações › Webhooks.','Crie webhooks para Criação de pedido, Pagamento do pedido e Criação de reembolso, formato JSON, com a URL abaixo.','Instale o script no tema (theme.liquid, antes do &lt;/head&gt;).','Faça um pedido de teste e confira aqui.']},{id:'yampi',name:'Yampi',cat:'E-commerce',c:'#DC2626',l:'Y',desc:'Pedidos e status de pagamento'},{id:'cartpanda',name:'Cartpanda',cat:'E-commerce',c:'#F59E0B',l:'C',desc:'Pedidos e status de pagamento'},
   {id:'webhook',name:'Webhook genérico',cat:'Outros',c:'#374151',l:'{ }',desc:'Qualquer sistema que envie JSON',steps:['No sistema de origem, configure um webhook HTTP POST em JSON para a URL abaixo.','Envie: order_id, status, value, currency, product_id, customer {email, phone, name, city, state, zip} e o sck recebido no checkout.','Status aceitos: approved, pending, refused, expired, refunded e chargeback.','Assine o corpo com HMAC-SHA256 usando o segredo abaixo, no header X-AstraAds-Signature.']}];
 const GEN=n=>[`Na ${n}, procure a área de Webhook ou Postback (fica em Ferramentas ou Integrações, conforme a conta).`,'Crie um novo webhook/postback e cole a URL abaixo.','Marque todos os eventos de venda: aprovada, aguardando pagamento (Pix e boleto), recusada, reembolso e chargeback.','Se a plataforma oferecer token de segurança, cole no campo de assinatura e clique em Testar conexão.'];
-V.integracoes=()=>{const cats=[...new Set(INT.map(i=>i.cat))];const D=RF?DSEL():null;const on=id=>id==='meta'?metaOn():D?RF.ints.some(x=>x.platform===id&&x.dashboard_id===D.id):S.conn[id];
+V.integracoes=()=>{if(RF)return rfIntView();const cats=[...new Set(INT.map(i=>i.cat))];const D=RF?DSEL():null;const on=id=>id==='meta'?metaOn():D?RF.ints.some(x=>x.platform===id&&x.dashboard_id===D.id):S.conn[id];
   const dn=id=>{const d=(RF&&RF.dashes||[]).find(x=>x.id===id);return d?d.name:'Geral (sem dashboard)'};
   const hooks=RF?RF.ints.filter(x=>x.platform&&INT.some(i=>i.id===x.platform)):[];
   const scope=!RF||!(RF.dashes||[]).length?'':D?`<div class="alert a-info" style="align-items:center;margin-bottom:18px">${dsDot(D.color)}<div class="sm" style="flex:1"><b>Webhooks do dashboard ${esc(D.name)}.</b> Cada webhook criado aqui é só deste dashboard: as vendas que chegam pela URL dele aparecem só aqui (e em Todos). Na plataforma de vendas, coloque nesta URL só os produtos desta oferta. <a class="lnk" href="#" data-act="dswopen">Trocar dashboard</a></div></div>`
@@ -2992,12 +2997,70 @@ function intModal(i){const real=RF&&REAL_INT[i.id];const url=RF?(real?'Gerando s
     ${[['Compra aprovada','Aprovada','Purchase'],['Pix / boleto gerado','Aguardando','AddPaymentInfo'],['Recusada ou expirada','Recusada','Não envia'],['Reembolso','Reembolsada','Não envia · sai do lucro'],['Chargeback','Chargeback','Não envia · sai do lucro']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div><div id="itest"></div></div>
   <div class="mf"><button class="btn" data-act="close">${conn?'Fechar':'Cancelar'}</button><button class="btn pri" data-act="testint" data-id="${i.id}">Testar conexão</button></div></div>`}
 
+/* ----- Webhooks por dashboard (como na UTMify): lista, Adicionar Webhook, Editar, Desativar e Deletar ----- */
+function whList(){const D=DSEL();return (RF.ints||[]).filter(x=>REAL_INT[x.platform]&&(!D||x.dashboard_id===D.id))}
+function whUrl(x){return `${FN_URL}/astraads-webhook/${x.platform}/${x.token}`}
+function whDashName(id){const d=(RF.dashes||[]).find(x=>x.id===id);return d?d.name:'Sem dashboard'}
+function whLogo(i,sm){return `<span class="logo${sm?' whsm':''}" style="background:${i.c}">${esc(i.l)}</span>`}
+function whShell(title,body,foot){return `<div class="modal whm" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="dh" style="border-radius:24px 24px 0 0"><h2>${esc(title)}</h2><button class="x" data-act="close" aria-label="Fechar">${icon.x}</button></div><div class="db">${body}</div>${foot?`<div class="mf">${foot}</div>`:''}</div>`}
+function rfIntView(){const D=DSEL(),w=S.wh,tab=w.tab||'wh';
+  const head=`<h1>Integrações</h1><p class="sub">${D?`Dashboard <b>${esc(D.name)}</b>`:'Todos os dashboards'} · cada webhook manda as vendas só para o dashboard dele</p>
+  <div class="whtabs" role="tablist">${[['ads','Anúncios'],['wh','Webhooks']].map(([k,l])=>`<button role="tab" data-act="whtab" data-t="${k}" aria-selected="${tab===k}">${l}</button>`).join('')}</div>`;
+  if(tab==='ads')return head+`<div class="ig mt">${INT.filter(i=>i.cat==='Anúncios').map(i=>`<button class="ic2" data-act="int" data-id="${i.id}" ${i.soon?'disabled style="opacity:.5;cursor:default"':''}><div class="ich"><span class="logo" style="background:${i.c};${i.id==='meta'?'font-family:Arial;font-size:22px':''}">${esc(i.l)}</span><div><b>${esc(i.name)}</b><span>${esc(i.desc)}</span></div></div><div class="row">${i.soon?'<span class="pill p-mut">Em breve</span>':metaOn()?`<span class="pill p-pos">Conectado</span><span class="fa sm">${RF.meta.length} contas</span>`:'<span class="pill p-v">Conectar agora</span>'}</div></button>`).join('')}</div>`;
+  const L=whList();
+  const item=x=>{const i=INT.find(y=>y.id===x.platform)||{name:x.platform,c:'#333',l:'?'},off=x.active===false;
+    return `<div class="whit ${off?'off':''}">${whLogo(i)}<div class="whin"><b>${esc(x.name||i.name)}</b><small>${esc(i.name)}${D?'':' · '+esc(whDashName(x.dashboard_id))} · Status: ${off?'Desativado':'Ativado'}</small></div>
+      <div class="whmn"><button class="btn sm" data-act="whedit" data-id="${x.id}">Ver URL</button><button class="btn sm whdots" data-act="whmenu" data-id="${x.id}" aria-label="Opções" aria-expanded="${w.menu===x.id}">⋮</button>
+      ${w.menu===x.id?`<div class="whpop"><button data-act="whtoggle" data-id="${x.id}">${off?'Ativar webhook':'Desativar webhook'}</button><button data-act="whedit" data-id="${x.id}">Editar</button><button data-act="whdel" data-id="${x.id}" class="neg">Deletar</button></div>`:''}</div></div>`};
+  return head+`<div class="card mt"><h2>Webhooks</h2><p class="sm mut" style="margin:4px 0 14px">Adicione webhooks para se conectar com as plataformas de venda.${D?'':' Cada webhook pertence a um dashboard.'}</p>
+    ${L.length?`<div class="whls">${L.map(item).join('')}</div>`:`<div class="empty">Nenhum webhook${D?' neste dashboard':''} ainda.</div>`}
+    <div class="row mt"><button class="btn pri" data-act="whadd">Adicionar Webhook</button></div></div>`}
+function whAddModal(){const a=S.wh.add||{},D=DSEL();
+  if(!a.p)return whShell('Adicionar Webhook',`<p class="mut" style="margin-bottom:12px">Selecione uma plataforma para começar:</p><div class="whchips">${INT.filter(i=>REAL_INT[i.id]).map(i=>`<button class="whchip" data-act="whpick" data-p="${i.id}">${whLogo(i,1)}${esc(i.name)}</button>`).join('')}</div>`);
+  const i=INT.find(x=>x.id===a.p),steps=i.steps||GEN(i.name);
+  return whShell('Adicionar Webhook',`<div class="row" style="gap:10px;margin-bottom:12px">${whLogo(i)}<b>${esc(i.name)}</b><button class="lnk" data-act="whpick" data-p="" style="margin-left:auto">Trocar plataforma</button></div>
+    <details class="whhow"><summary>Clique aqui para ver como integrar com a ${esc(i.name)}</summary><ol class="steps mt">${steps.map(s=>`<li><span>${s}</span></li>`).join('')}</ol></details>
+    ${D?`<p class="sm mut mt">Este webhook vai ser do dashboard <b>${esc(D.name)}</b>.</p>`:`<label class="f mt">Dashboard<select class="in" id="whdash">${(RF.dashes||[]).map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('')}<option value="">Sem dashboard (só em Todos)</option></select></label>`}
+    <label class="f mt">Nome<input class="in" id="whname" placeholder="Ex.: ${esc(D?D.name:'Nome da oferta')}" value="${esc(D?D.name:'')}" autocomplete="off"></label>
+    ${NOSECRET[a.p]?'':`<label class="f">Token do Webhook <span class="fa">(opcional)</span><input class="in mono" id="whtok" placeholder="Cole o token da ${esc(i.name)}" autocomplete="off"><span class="hint">Proteção extra. Se colar, tem que ser idêntico ao da plataforma.</span></label>`}`,
+    `<button class="btn" data-act="close">Cancelar</button><button class="btn pri" data-act="whcreate">Criar Webhook</button>`)}
+function whEditModal(){const x=(RF.ints||[]).find(y=>y.id===S.wh.edit);if(!x)return '';const i=INT.find(y=>y.id===x.platform)||{name:x.platform,c:'#333',l:'?'};
+  return whShell('Editar Webhook',`<div class="row" style="gap:10px;margin-bottom:12px">${whLogo(i)}<div><b>${esc(i.name)}</b><div class="sm mut">Dashboard: ${esc(whDashName(x.dashboard_id))} · Status: ${x.active===false?'Desativado':'Ativado'}</div></div></div>
+    <label class="f">Nome<input class="in" id="whname" value="${esc(x.name||'')}" autocomplete="off"></label>
+    ${NOSECRET[x.platform]?'':`<label class="f">Token do Webhook <span class="fa">(opcional)</span><input class="in mono" id="whtok" placeholder="${x.has_secret?'Já configurado · cole outro para trocar':'Cole o token da plataforma'}" autocomplete="off"></label>`}
+    <label class="f">URL do webhook (cole na ${esc(i.name)})<div class="wrapcode"><pre class="pre" id="whurl" style="white-space:pre-wrap;word-break:break-all;padding:12px 120px 12px 14px">${esc(whUrl(x))}</pre><button class="btn sm copy" data-act="copy" data-t="whurl">${icon.copy}Copiar</button></div></label>
+    ${lastWh(x.platform)}<div id="whprods"></div>
+    <details class="whhow mt"><summary>Como integrar com a ${esc(i.name)}</summary><ol class="steps mt">${(i.steps||GEN(i.name)).map(s=>`<li><span>${s}</span></li>`).join('')}</ol></details>`,
+    `<button class="btn" data-act="close">Fechar</button><button class="btn pri" data-act="whsave">Salvar Webhook</button>`)}
+function whOpenEdit(id){S.wh.edit=id;S.wh.menu=null;const x=(RF.ints||[]).find(y=>y.id===id);S.whCur=x||null;S.whp=null;openOv(whEditModal(),true);if(x)whpRender(x.platform)}
+async function whCreate(t){const a=S.wh.add||{};if(!a.p)return;const D=DSEL(),i=INT.find(x=>x.id===a.p);
+  const dash=D?D.id:(($('#whdash')||{}).value||null),name=(($('#whname')||{}).value||'').trim()||i.name,tok=(($('#whtok')||{}).value||'').trim();
+  t.disabled=true;t.innerHTML='<span class="spin"></span>Criando';
+  const r=await RF.sb.from('rf_integrations').insert({workspace_key:WSK,platform:a.p,dashboard_id:dash,name,...(tok?{secret:tok}:{})}).select('id,platform,dashboard_id,name,token,has_secret,products,active').single();
+  if(r.error||!r.data){t.disabled=false;t.textContent='Criar Webhook';toast('Não foi possível criar o webhook',esc((r.error&&r.error.message)||'Tente de novo.'),icon.warn);return}
+  RF.ints.push(r.data);S.conn[a.p]=true;S.wh.add=null;render(true);whOpenEdit(r.data.id);toast('Webhook criado','Copie a URL e cole na '+esc(i.name)+'.',icon.check)}
+async function whSave(t){const x=(RF.ints||[]).find(y=>y.id===S.wh.edit);if(!x)return;const name=(($('#whname')||{}).value||'').trim(),tok=(($('#whtok')||{}).value||'').trim();
+  t.disabled=true;t.innerHTML='<span class="spin"></span>Salvando';
+  if(name&&name!==x.name){const r=await RF.sb.from('rf_integrations').update({name}).eq('id',x.id);if(r.error){t.disabled=false;t.textContent='Salvar Webhook';toast('Não foi possível salvar','Tente de novo.',icon.warn);return}x.name=name}
+  if(tok){const r=await RF.sb.from('rf_integrations').update({secret:tok}).eq('id',x.id);if(r.error){t.disabled=false;t.textContent='Salvar Webhook';toast('Não foi possível salvar o token','Tente de novo.',icon.warn);return}x.has_secret=true}
+  if(S.whp&&S.whp.dirty)await whpSave(t);
+  closeOv();render(true);toast('Webhook salvo',esc(x.name||''),icon.check)}
+async function whToggle(id){const x=(RF.ints||[]).find(y=>y.id===id);if(!x)return;const v=x.active===false;S.wh.menu=null;
+  const r=await RF.sb.from('rf_integrations').update({active:v}).eq('id',id);if(r.error){toast('Não foi possível mudar','Tente de novo.',icon.warn);return}
+  x.active=v;render(true);toast(v?'Webhook ativado':'Webhook desativado',v?'As vendas voltam a entrar por ele.':'As vendas que chegarem por ele ficam de fora até você ativar de novo.',icon.check)}
+function whDelModal(id){const x=(RF.ints||[]).find(y=>y.id===id);if(!x)return '';const i=INT.find(y=>y.id===x.platform)||{name:x.platform};
+  return whShell('Deletar webhook?',`<p>O webhook <b>${esc(x.name||i.name)}</b> (${esc(i.name)}) deixa de existir e a URL dele para de funcionar. As vendas que já entraram continuam no painel.</p><p class="sm mut mt">Não dá para desfazer. Se quiser só pausar, use Desativar.</p>`,
+    `<button class="btn" data-act="close">Cancelar</button><button class="btn" style="border-color:rgba(239,68,68,.4);color:var(--neg)" data-act="whdel2" data-id="${id}">Deletar</button>`)}
+async function whDelete(t){const id=t.dataset.id;t.disabled=true;const r=await RF.sb.from('rf_integrations').delete().eq('id',id);
+  if(r.error){t.disabled=false;toast('Não foi possível deletar','Tente de novo.',icon.warn);return}
+  RF.ints=RF.ints.filter(y=>y.id!==id);closeOv();render(true);toast('Webhook deletado','',icon.info)}
+
 /* ----- conta real: integrações e sessão ----- */
 function lastWh(p){const L=(RF.whlog||[]).find(x=>x.platform===p);if(!L)return `<p class="hint mt">Nenhum webhook recebido ainda desta plataforma.</p>`;
   const ok=/^ok|^recebido/.test(L.result),warn=/ignorado|bloqueado/.test(L.result);
   return `<div class="alert ${ok?'a-pos':warn?'a-info':'a-warn'} mt">${ok?icon.check:warn?icon.info:icon.warn}<div class="sm"><b>Último webhook:</b> ${ago(new Date(L.received_at))} · ${esc(L.result)}${L.product_name?' · '+esc(L.product_name):''}${L.order_id?' · pedido '+esc(L.order_id):''}</div></div>`}
 function intDash(){const d=DSEL();return d?d.id:null}
-function intOf(p){const dd=intDash();return (RF.ints||[]).find(x=>x.platform===p&&(x.dashboard_id||null)===dd)}
+function intOf(p){if(S.whCur&&S.whCur.platform===p)return S.whCur;const dd=intDash();return (RF.ints||[]).find(x=>x.platform===p&&(x.dashboard_id||null)===dd)}
 async function ensureInt(platform){const dd=intDash();let q=RF.sb.from('rf_integrations').select('id,token,has_secret,products,dashboard_id').eq('workspace_key',WSK).eq('platform',platform);q=dd?q.eq('dashboard_id',dd):q.is('dashboard_id',null);
   let {data,error}=await q.maybeSingle();
   if(error)throw error;if(!data){const r=await RF.sb.from('rf_integrations').insert({workspace_key:WSK,platform,dashboard_id:dd}).select('id,token,has_secret,products,dashboard_id').single();if(r.error)throw r.error;data=r.data}
@@ -3092,6 +3155,7 @@ function crvModal(){const c=S.crv.cur;if(!c)return '';const R={};entityRows('ad'
 /* ================= Dashboards: uma operação por oferta (contas de anúncio + produtos + páginas) ================= */
 const DCOLORS=['#A3E635','#22D3EE','#A78BFA','#F472B6','#FB923C','#FACC15'];
 var DACCQ={},DACCP={};
+S.wh=S.wh||{tab:'wh',add:null,edit:null,menu:null};
 function DSEL(){if(!RF||!RF.dashes)return null;const id=S.dsel;const d=id&&id!=='all'?RF.dashes.find(d=>d.id===id)||null:null;if(d&&DACCP&&DACCP[d.id])d.accounts=DACCP[d.id];return d}
 function dsInAcc(a){const d=DSEL();return !d||!a||(d.accounts||[]).includes(a)}
 function dsInProd(k){const d=DSEL();return !d||(d.products||[]).includes(k)}
@@ -3555,7 +3619,17 @@ document.addEventListener('click',e=>{
     case 'crv':crvOpen(t.dataset.l,t.dataset.id,t.dataset.name);break;
     case 'crvsel':if(S.crv.cur){S.crv.cur.sel=t.dataset.id;S.crv.cur.fmt='';crvAuto()}break;
     case 'crvfmt':crvFmt(t.dataset.f);break;
-    case 'whpall':if(S.whp){S.whp.all=t.dataset.v==='1';whpRender(S.whp.p)}break;
+    case 'whpall':if(S.whp){S.whp.all=t.dataset.v==='1';S.whp.dirty=1;whpRender(S.whp.p)}break;
+    case 'whtab':S.wh.tab=t.dataset.t;S.wh.menu=null;render(true);break;
+    case 'whmenu':S.wh.menu=S.wh.menu===t.dataset.id?null:t.dataset.id;render(true);break;
+    case 'whadd':S.wh.add={};S.wh.menu=null;openOv(whAddModal(),true);break;
+    case 'whpick':S.wh.add={p:t.dataset.p||null};ov.innerHTML=whAddModal();break;
+    case 'whcreate':whCreate(t);break;
+    case 'whedit':whOpenEdit(t.dataset.id);break;
+    case 'whsave':whSave(t);break;
+    case 'whtoggle':whToggle(t.dataset.id);break;
+    case 'whdel':S.wh.menu=null;render(true);openOv(whDelModal(t.dataset.id),true);break;
+    case 'whdel2':whDelete(t);break;
     case 'whpsave':whpSave(t);break;
     case 'dacc':{const D=DSEL();if(!D)break;const id=t.dataset.id,did=D.id,prev=[...(D.accounts||[])];const on=!prev.includes(id);
       const want=on?[...prev,id]:prev.filter(x=>x!==id);D.accounts=want;DACCP[did]=want;t.setAttribute('aria-checked',on);
@@ -3657,7 +3731,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.pg&&S.pg.full&&ro
 document.addEventListener('change',e=>{if(e.target.id==='cacc'){S.camp.acc=e.target.value;store.set('campAcc',S.camp.acc);store.set('campAcc2',S.camp.acc);S.camp.parent=null;render(true)}
   if(e.target.id==='cfst'){S.camp.fst=e.target.value;render(true)}
   if(e.target.id==='pgdev'){S.pg.dev=e.target.value;S.pg.fold=0;render(true)}
-  if(e.target.dataset&&e.target.dataset.whp!=null&&S.whp){const k=e.target.dataset.whp;if(e.target.checked)S.whp.ids.add(k);else S.whp.ids.delete(k)}
+  if(e.target.dataset&&e.target.dataset.whp!=null&&S.whp){const k=e.target.dataset.whp;if(e.target.checked)S.whp.ids.add(k);else S.whp.ids.delete(k);S.whp.dirty=1}
   if(e.target.dataset&&e.target.dataset.dck&&S.ded){const set=S.ded[e.target.dataset.dck];if(e.target.checked)set.add(e.target.value);else set.delete(e.target.value)}
   if(e.target.id==='pgad'){S.pg.ad=e.target.value;S.pg.fold=0;render(true)}
   if(e.target.id==='pgbub'){S.pg.bub=e.target.checked;pgBubbles()}
