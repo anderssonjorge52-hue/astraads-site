@@ -429,6 +429,25 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
 
 
 
+/* prévia do anúncio */
+.nmw{display:flex;align-items:center;gap:10px;min-width:0}.nmt{min-width:0;flex:1}
+.crvt,.crvi{all:unset;cursor:pointer;flex:none;display:grid;place-items:center;position:relative;overflow:hidden;color:#8C8C8C;transition:border-color .15s,color .15s}
+.crvt{width:40px;height:40px;border-radius:10px;background:#141414;border:1px solid rgba(255,255,255,.08)}.crvt img{width:100%;height:100%;object-fit:cover}.crvt svg,.crvi svg{width:18px;height:18px}
+.crvi{width:28px;height:28px;border-radius:8px;border:1px solid rgba(255,255,255,.08);background:#121212}.crvt:hover,.crvi:hover{border-color:rgba(190,242,100,.55);color:#BEF264}
+.crvpi{position:absolute;right:3px;bottom:3px;width:15px;height:15px;border-radius:50%;background:rgba(0,0,0,.7);display:grid;place-items:center;color:#fff}.crvpi svg{width:9px;height:9px}
+.crvm{max-width:980px;width:min(980px,96vw)}.crvh{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crvs{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:12px;scrollbar-width:thin}
+.crvsi{all:unset;cursor:pointer;flex:none;width:132px;display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:12px;border:1px solid rgba(255,255,255,.07);background:#0C0C0C}.crvsi.on{border-color:rgba(190,242,100,.6);background:rgba(163,230,53,.06)}
+.crvst{position:relative;display:block;height:82px;border-radius:8px;overflow:hidden;background:#161616}.crvst img{width:100%;height:100%;object-fit:cover}.crvsi b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crvsi small{font-size:11px;color:#737373}
+.crvg{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start}
+.crvseg{display:inline-flex;gap:3px;padding:4px;border-radius:12px;background:#0A0A0A;border:1px solid rgba(255,255,255,.07);margin-bottom:10px}.crvseg button{all:unset;cursor:pointer;padding:6px 12px;border-radius:8px;font-size:12.5px;font-weight:600;color:#8C8C8C}.crvseg button[aria-pressed=true]{background:#1A1A1A;color:#fff;box-shadow:inset 0 0 0 1px rgba(163,230,53,.45)}
+.crvbox{border-radius:16px;overflow:hidden;background:#050505;border:1px solid rgba(255,255,255,.07);display:grid;place-items:center;min-height:320px}.crvbox.pv{background:#fff}
+.crvv,.crvimg{display:block;width:100%;max-height:68vh;object-fit:contain;background:#000}.crvif{display:block;width:100%;max-width:380px;height:620px;border:0;margin:0 auto}.crvif.tall{height:680px}
+.crvph{padding:40px 20px;text-align:center;color:#8C8C8C;font-size:13px}.crvbox.pv .crvph{color:#525252}.crvnote{padding:10px 14px;font-size:12px;color:#A3A3A3;background:#0E0E0E;border-top:1px solid rgba(255,255,255,.07)}
+.crvn{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.crvn b{font-size:16px}
+.crvk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0 6px;border:1px solid rgba(255,255,255,.07);border-radius:14px;overflow:hidden}.crvk div{padding:10px 12px}.crvk div+div{border-left:1px solid rgba(255,255,255,.07)}.crvk small{display:block;font-size:11px;color:#737373}.crvk b{font:600 16px var(--disp);letter-spacing:-.02em}.crvk b.up{color:#BEF264}.crvk b.dn{color:#F87171}
+.crvt2{margin-top:12px}.crvt2 small{font-size:11.5px;color:#737373}.crvt2 p{margin:4px 0 0;font-size:13.5px;line-height:1.5;white-space:pre-wrap;max-height:220px;overflow:auto}.crvcta{display:inline-block;padding:5px 12px;border-radius:8px;background:#2563EB;color:#fff;font-weight:600;font-size:12.5px}
+@media (max-width:760px){.crvg{grid-template-columns:1fr}.crvk{grid-template-columns:repeat(2,minmax(0,1fr))}.crvk div:nth-child(3){border-left:0}.crvk div:nth-child(n+3){border-top:1px solid rgba(255,255,255,.07)}.crvif{height:560px}}
 /* dashboards */
 .dsw{margin:4px 0 6px}.dswb{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) 16px;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:linear-gradient(180deg,#121212,#0C0C0C);border:1px solid rgba(255,255,255,.08);transition:border-color .15s}
 .dswb:hover{border-color:rgba(190,242,100,.4)}.dswb span{display:flex;flex-direction:column;min-width:0}.dswb b{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dswb small{font-size:11px;color:#737373;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dswb svg{width:16px;height:16px;color:#737373}
@@ -1399,6 +1418,23 @@ const FUN = [
   'VAI TER PICANHA NO ALMOÇO HOJE, HEIN PATRÃO? 🥩',
   'O CARTÃO DE CRÉDITO TÁ ATÉ COM SAUDADE DE VOCÊ 💳',
 ];
+// Frases do banco (globais + as da empresa), guardadas por 10 min; nunca repete a última
+const PHR: Record<string, { at: number; list: string[]; last: string }> = {};
+async function funPhrase(ws: string) {
+  let c = PHR[ws];
+  if (!c || Date.now() - c.at > 600e3) {
+    let list: string[] = [];
+    try {
+      const { data } = await db.from('rf_fun_phrases').select('text').eq('active', true).or(`workspace_key.is.null,workspace_key.eq.${ws}`).limit(2000);
+      list = (data ?? []).map((x: any) => String(x.text || '')).filter(Boolean);
+    } catch { /* fica com as frases fixas */ }
+    c = PHR[ws] = { at: Date.now(), list: list.length ? list : FUN, last: c?.last || '' };
+  }
+  let p = c.list[Math.floor(Math.random() * c.list.length)];
+  if (c.list.length > 1 && p === c.last) p = c.list[(c.list.indexOf(p) + 1) % c.list.length];
+  c.last = p;
+  return p;
+}
 const brDay = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
 async function profitToday(ws: string, extra = 0) {
   const day = brDay(), start = new Date(day + 'T00:00:00-03:00').toISOString();
@@ -1450,9 +1486,10 @@ async function notify(ws: string, platform: string, order: any, wasApproved = fa
   }
   const info = { value: Number(order.value || 0), product: order.product_name, platform: PNAME[platform] || platform, campaign, pix: /pix/i.test(String(order.method || '')), pending };
   const extra = { tag: platform + '.' + order.order_id, kind: pending ? 'pix' : 'sale', url: '/app#vendas' };
+  const phrase = !pending && all.some((x) => x.fun) ? await funPhrase(ws) : '';
   const send = (list: typeof all, profit: number | null) => Promise.all(list.map(async ({ s, f, fun }) => {
     try {
-      const msg = { ...saleMsg({ ...info, profit }, f, fun, FUN[Math.floor(Math.random() * FUN.length)]), ...extra };
+      const msg = { ...saleMsg({ ...info, profit }, f, fun, phrase), ...extra };
       const st = await sendPush(s, msg, VAPID);
       if (st === 404 || st === 410) await db.from('rf_push_subs').delete().eq('id', s.id); // celular desinscrito
     } catch { /* um celular com problema não atrapalha os outros */ }
@@ -2341,7 +2378,7 @@ V.campanhas=()=>{if(RF)return rfCamp();const c=S.camp,b=bounds(S.period);let row
     <tbody>${rows.length?rows.map(r=>`<tr${RF&&c.level!=='ad'?` class="drill" data-act="drill" data-id="${esc(r.e.id)}"`:''}>${RF?'':`<td><span class="swwrap"><button class="sw" role="switch" aria-checked="${r.active}" aria-label="${r.active?'Pausar':'Ativar'} ${esc(r.e.name)}" data-act="toggle" data-id="${r.e.id}" ${(r.e.camp||r.e).old?'disabled':''}></button></span></td>`}${cols.map(([k])=>cell(r,k)).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length+1}" class="empty">${RF&&!CAMPS.length?(metaOn()?'Nenhuma campanha com gasto nos últimos 30 dias.':'Conecte o Facebook para ver suas campanhas.'):(hid?`Nenhum item ativo ou com gasto ${PLABEL[S.period]}. <button class="lnk" style="display:inline" data-act="cst" data-v="todas">Ver todos</button>`:'Nada encontrado com esse filtro.')}</td></tr>`}</tbody>
     <tfoot><tr>${RF?'':'<td></td>'}${ft}</tr></tfoot></table></div></div>`};
 
-V.campanhas.after=()=>{fitTbx();if(RF&&metaOn()&&S.canEdit==null){S.canEdit='?';metaCall('meta_perms').then(j=>{S.canEdit=!!j.manage;if(j.manage)store.set('editOk',true);if(route==='campanhas')render(true)}).catch(()=>{S.canEdit=null})}};
+V.campanhas.after=()=>{fitTbx();crvThumbs();if(RF&&metaOn()&&S.canEdit==null){S.canEdit='?';metaCall('meta_perms').then(j=>{S.canEdit=!!j.manage;if(j.manage)store.set('editOk',true);if(route==='campanhas')render(true)}).catch(()=>{S.canEdit=null})}};
 // ---------- Campanhas (modelo UTMify): abas Contas/Campanhas/Conjuntos/Anúncios, filtros com rótulo, seleção por caixinha ----------
 const LIVE=st=>/^(ACTIVE|IN_PROCESS|PENDING_REVIEW|PREAPPROVED|WITH_ISSUES|PENDING_BILLING_INFO)$/.test(st||'');
 const ISSUE=st=>/^(WITH_ISSUES|DISAPPROVED|PENDING_BILLING_INFO|ADSET_PAUSED_ISSUES)$/.test(st||'');
@@ -2380,9 +2417,10 @@ function rfCamp(){const c=S.camp,b=bounds(S.period);c.sel=c.sel||{acc:[],camp:[]
   const P=v=>`<td class="n"><span class="num ${v<0?'dn':''}">${pct(v)}</span></td>`;
   const cell=(r,k)=>{switch(k){
     case 'name':{const rid=String(r.e.id).replace(/^(\?|utm:).*/,'');const sub=c.level==='acc'?esc(rid.replace(/^act_/,'')):c.level==='camp'?(rid?'ID '+esc(rid):'só nas UTMs'):c.level==='adset'?esc(r.e.camp.name):esc(r.e.adset.name);
+      const real=/^\d{5,25}$/.test(rid)&&RF&&metaOn();const cv=!real||c.level==='acc'?'':c.level==='ad'?`<button class="crvt" data-act="crv" data-l="ad" data-id="${esc(rid)}" data-name="${esc(r.e.name)}" data-crv-ad="${esc(rid)}" title="Ver o anúncio" aria-label="Ver o anúncio ${esc(r.e.name)}">${crvEye}</button>`:`<button class="crvi" data-act="crv" data-l="${c.level}" data-id="${esc(rid)}" data-name="${esc(r.e.name)}" title="Ver os anúncios" aria-label="Ver os anúncios de ${esc(r.e.name)}">${crvEye}</button>`;
       const nm=c.level==='ad'?`<b title="${esc(r.e.name)}">${esc(r.e.name)}</b>`:`<button class="lnk" data-act="cpick" data-id="${esc(r.e.id)}" title="Ver ${c.level==='acc'?'campanhas':c.level==='camp'?'conjuntos':'anúncios'} de ${esc(r.e.name)}">${esc(r.e.name)}</button>`;
       const pz=c.level!=='acc'&&!r.e.run&&r.e.chg===DAYS-1&&/PAUSED/.test(r.e.st||'')?' · <i class="phj">pausada hoje</i>':'';
-      return `<td class="nm c1">${nm}<span>${sub}${pz}</span></td>`}
+      return cv?`<td class="nm c1"><div class="nmw ${c.level==='ad'?'ad':''}">${c.level==='ad'?cv:''}<div class="nmt">${nm}<span>${sub}${pz}</span></div>${c.level!=='ad'?cv:''}</div></td>`:`<td class="nm c1">${nm}<span>${sub}${pz}</span></td>`}
     case 'status':{const x=STN[r.e.st];const can=realId(r.e)&&(r.e.st==='ACTIVE'||r.e.st==='PAUSED');
       return `<td><div class="stc">${can?`<button class="sw" role="switch" aria-checked="${r.e.st==='ACTIVE'}" aria-label="${r.e.st==='ACTIVE'?'Pausar':'Ativar'} ${esc(r.e.name)}" data-act="mstat" data-l="${c.level}" data-id="${esc(r.e.id)}" title="${r.e.st==='ACTIVE'?'Ativa · clique para pausar':'Pausada · clique para ativar'}"></button>`:(x?`<span class="pill ${x[1]}">${x[0]}</span>`:'<span class="mut">—</span>')}${realId(r.e)?`<button class="tdel" data-act="mdel" data-l="${c.level}" data-id="${esc(r.e.id)}" title="Excluir na Meta" aria-label="Excluir ${esc(r.e.name)}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>`:''}${(c.level==='acc'||realId(r.e))?`<a class="tdel tam" href="${esc(amUrl(c.level,[r.e]))}" target="_blank" rel="noopener" title="Abrir no Gerenciador de Anúncios" aria-label="Abrir ${esc(r.e.name)} no Gerenciador de Anúncios"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>`:''}</div></td>`}
     case 'budget':return `<td class="n">${c.level==='acc'?(r.budget?brl0(r.budget):'—'):budgetCell(r.e,c.level)}</td>`;
@@ -2996,6 +3034,46 @@ V.taxas=()=>`<h1>Taxas e custos</h1><p class="sub">O lucro de todo o painel usa 
       <h3 class="mt2">Coprodução e afiliados por oferta (%)</h3><div class="rows mt">${PRODUCTS.map(p=>`<label class="row" style="justify-content:space-between"><span>${esc(p.name)}</span><input class="in num" style="width:110px" type="number" step="0.5" min="0" max="100" inputmode="decimal" data-cop="${p.id}" value="${S.cop[p.id]||0}" aria-label="Coprodução ${esc(p.name)}"></label>`).join('')}</div>
       <div class="row mt2"><button class="btn pri" data-act="saveFees">Salvar e recalcular</button><span class="sm mut" id="fsaved"></span></div></div></div>`;
 
+/* ===== Prévia do anúncio: miniatura, vídeo ou imagem, texto e como aparece no Feed/Reels/Stories ===== */
+S.crv={ads:{},lists:{},busy:{},prev:{},cur:null};
+const CTA_PT={LEARN_MORE:'Saiba mais',SHOP_NOW:'Comprar agora',BUY_NOW:'Comprar agora',SIGN_UP:'Cadastre-se',ORDER_NOW:'Peça agora',GET_OFFER:'Obter oferta',DOWNLOAD:'Baixar',SEND_MESSAGE:'Enviar mensagem',WHATSAPP_MESSAGE:'Enviar mensagem',MESSAGE_PAGE:'Enviar mensagem',CONTACT_US:'Fale conosco',SUBSCRIBE:'Assinar',WATCH_MORE:'Assistir mais',APPLY_NOW:'Inscreva-se',GET_QUOTE:'Pedir orçamento',BOOK_NOW:'Reservar',SEE_MORE:'Ver mais',GET_STARTED:'Começar',LISTEN_NOW:'Ouvir agora',SEND_UPDATES:'Receber novidades',INSTALL_APP:'Instalar'};
+const CRV_FMT=[['','Criativo'],['MOBILE_FEED_STANDARD','Feed'],['INSTAGRAM_REELS','Reels'],['INSTAGRAM_STORY','Stories']];
+const crvPlay='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>';
+const crvEye='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="8.5" r="1.5"/></svg>';
+async function crvFetch(p){const j=await metaCall('ad_creatives',p);(j.ads||[]).forEach(a=>{S.crv.ads[a.id]=a});return j.ads||[]}
+// miniaturas nas linhas de anúncio da tabela (busca só as que aparecem na tela)
+function crvThumbs(){if(!RF||!metaOn())return;const paint=()=>document.querySelectorAll('[data-crv-ad]').forEach(e=>{const a=S.crv.ads[e.dataset.crvAd];if(a&&a.thumb&&!e.querySelector('img'))e.innerHTML=`<img src="${esc(a.thumb)}" alt="" loading="lazy">${a.video_id?`<i class="crvpi">${crvPlay}</i>`:''}`});
+  paint();const need=[...new Set([...document.querySelectorAll('[data-crv-ad]')].map(e=>e.dataset.crvAd))].filter(id=>!(id in S.crv.ads)&&!S.crv.busy[id]).slice(0,50);if(!need.length)return;
+  need.forEach(id=>S.crv.busy[id]=1);crvFetch({ids:need}).then(()=>{need.forEach(id=>{if(!(id in S.crv.ads))S.crv.ads[id]=null});paint()}).catch(()=>{need.forEach(id=>delete S.crv.busy[id])})}
+async function crvOpen(level,id,name){const c=S.crv.cur={level,id,name,sel:level==='ad'?id:null,fmt:'',list:null,err:''};openOv(crvModal(),true);
+  try{if(level==='ad'){if(!S.crv.ads[id])await crvFetch({ids:[id]});c.list=[id]}
+    else{const k=level+':'+id;if(!S.crv.lists[k])S.crv.lists[k]=(await crvFetch({level:level==='camp'?'campaign':'adset',id})).map(a=>a.id);c.list=S.crv.lists[k]}
+    if(!c.sel)c.sel=c.list[0]||null;if(c.sel&&!S.crv.ads[c.sel])c.err='A Meta não devolveu esse anúncio. Ele pode ter sido excluído, ou a conta de anúncio está desligada.'}
+  catch(e){c.err=e.message||'Não foi possível carregar o anúncio.'}if(S.crv.cur===c&&ov.classList.contains('open'))ov.innerHTML=crvModal()}
+function crvRefresh(){if(ov.classList.contains('open')&&S.crv.cur)ov.innerHTML=crvModal()}
+async function crvFmt(f){const c=S.crv.cur;if(!c||!c.sel)return;c.fmt=f;const k=c.sel+'|'+f;if(f&&!S.crv.prev[k]){S.crv.prev[k]={loading:1};crvRefresh();
+  try{const j=await metaCall('ad_preview',{ad_id:c.sel,format:f});S.crv.prev[k]={src:j.src}}catch(e){S.crv.prev[k]={err:e.message||'Prévia indisponível.'}}}crvRefresh()}
+function crvModal(){const c=S.crv.cur;if(!c)return '';const R={};entityRows('ad',bounds(S.period)).forEach(r=>{R[String(r.e.id)]=r});
+  const head=`<div class="dh" style="border-radius:24px 24px 0 0"><div style="min-width:0"><h2 class="crvh">${esc(c.name||'Anúncio')}</h2><span class="mut sm">${c.level==='ad'?'Anúncio':c.level==='camp'?'Campanha':'Conjunto'}${c.list&&c.level!=='ad'?` · ${c.list.length} ${c.list.length===1?'anúncio':'anúncios'}`:''} · números ${PLABEL[S.period]}</span></div><button class="x" data-act="close" aria-label="Fechar">${icon.x}</button></div>`;
+  if(!c.list&&!c.err)return `<div class="modal crvm" role="dialog" aria-modal="true" aria-label="Prévia do anúncio">${head}<div class="db"><div class="empty"><span class="spin"></span> Buscando o anúncio na Meta…</div></div></div>`;
+  if(c.err||!c.list.length)return `<div class="modal crvm" role="dialog" aria-modal="true" aria-label="Prévia do anúncio">${head}<div class="db"><div class="alert a-warn">${icon.warn}<div>${esc(c.err||'Nenhum anúncio encontrado aqui nos últimos 30 dias.')}</div></div></div></div>`;
+  const a=S.crv.ads[c.sel]||{},r=R[c.sel],pv=c.fmt?S.crv.prev[c.sel+'|'+c.fmt]:null;
+  const strip=c.list.length>1?`<div class="crvs">${c.list.map(id=>{const x=S.crv.ads[id]||{},q=R[id];return `<button class="crvsi ${id===c.sel?'on':''}" data-act="crvsel" data-id="${esc(id)}" title="${esc(x.name||id)}"><span class="crvst">${x.thumb?`<img src="${esc(x.thumb)}" alt="" loading="lazy">`:''}${x.video_id?`<i class="crvpi">${crvPlay}</i>`:''}</span><b>${esc(x.name||'Anúncio')}</b><small>${q?`${brl(q.spend)} · ${q.sales} ${q.sales===1?'venda':'vendas'}`:'sem gasto no período'}</small></button>`}).join('')}</div>`:'';
+  const media=c.fmt?(pv&&pv.src?`<iframe class="crvif ${/REELS|STORY/.test(c.fmt)?'tall':''}" src="${esc(pv.src)}" title="Prévia na Meta" scrolling="no" referrerpolicy="no-referrer"></iframe>`:pv&&pv.err?`<div class="crvph">${esc(pv.err)}</div>`:'<div class="crvph"><span class="spin"></span> Gerando a prévia na Meta…</div>')
+    :a.video?`<video class="crvv" src="${esc(a.video)}" ${a.thumb?`poster="${esc(a.thumb)}"`:''} controls playsinline preload="metadata"></video>`
+    :a.image||a.thumb?`<img class="crvimg" src="${esc(a.image||a.thumb)}" alt="Imagem do anúncio">${a.video_id?`<div class="crvnote">A Meta não liberou o arquivo do vídeo para tocar aqui. Toque em <b>Feed</b> ou <b>Reels</b> para assistir na prévia oficial.</div>`:''}`
+    :'<div class="crvph">Sem imagem. Veja na prévia do Feed.</div>';
+  const kpi=(l,v,cl)=>`<div><small>${l}</small><b class="${cl||''}">${v}</b></div>`;
+  const st=(a.status||'').toUpperCase(),stl=st==='ACTIVE'?['Ativo','p-pos']:/PAUSED/.test(st)?['Pausado','p-mut']:st?[st.toLowerCase().replace(/_/g,' '),'p-warn']:null;
+  const host=(()=>{try{return new URL(a.link).hostname.replace(/^www\./,'')}catch(e){return ''}})();
+  return `<div class="modal crvm" role="dialog" aria-modal="true" aria-label="Prévia do anúncio">${head}<div class="db">${strip}
+  <div class="crvg"><div class="crvl"><div class="crvseg" role="group">${CRV_FMT.map(([f,l])=>`<button data-act="crvfmt" data-f="${f}" aria-pressed="${c.fmt===f}">${l}</button>`).join('')}</div><div class="crvbox ${c.fmt?'pv':''}">${media}</div></div>
+    <div class="crvr"><div class="crvn"><b>${esc(a.name||'Anúncio')}</b>${stl?`<span class="pill ${stl[1]}">${stl[0]}</span>`:''}</div><div class="fa sm mono">ID ${esc(c.sel)}${a.length?` · vídeo de ${Math.round(a.length)} s`:''}${a.carousel?` · carrossel com ${a.carousel} cards`:''}</div>
+      <div class="crvk">${kpi('Gasto',r?brl(r.spend):'—')}${kpi('Vendas',r?n0(r.sales):'—')}${kpi('Lucro',r?brl(r.profit):'—',r?(r.profit>=0?'up':'dn'):'')}${kpi('ROAS',r&&r.spend?x2(r.roas):'—')}</div>
+      ${a.text?`<div class="crvt2"><small>Texto principal</small><p>${esc(a.text)}</p></div>`:''}
+      ${a.title?`<div class="crvt2"><small>Título</small><p><b>${esc(a.title)}</b></p></div>`:''}
+      ${a.cta||host?`<div class="crvt2"><small>Botão e destino</small><p>${a.cta&&a.cta!=='NO_BUTTON'?`<span class="crvcta">${esc(CTA_PT[a.cta]||a.cta.replace(/_/g,' ').toLowerCase())}</span>`:''}${host?` <span class="mut">→ ${esc(host)}</span>`:''}</p></div>`:''}
+      <div class="row mt">${a.account?`<a class="btn sm" href="https://adsmanager.facebook.com/adsmanager/manage/ads?act=${esc(String(a.account).replace(/^act_/,''))}&selected_ad_ids=${esc(c.sel)}" target="_blank" rel="noopener">Abrir no Gerenciador ↗</a>`:''}${a.video_link?`<a class="btn sm" href="${esc(a.video_link)}" target="_blank" rel="noopener">Vídeo no Facebook ↗</a>`:''}${a.link?`<a class="btn sm" href="${esc(a.link)}" target="_blank" rel="noopener">Abrir página ↗</a>`:''}</div></div></div></div></div>`}
 /* ================= Dashboards: uma operação por oferta (contas de anúncio + produtos + páginas) ================= */
 const DCOLORS=['#A3E635','#22D3EE','#A78BFA','#F472B6','#FB923C','#FACC15'];
 function DSEL(){if(!RF||!RF.dashes)return null;const id=S.dsel;return id&&id!=='all'?RF.dashes.find(d=>d.id===id)||null:null}
@@ -3456,6 +3534,9 @@ document.addEventListener('click',e=>{
   switch(a){
     case 'close':closeOv();break;
     case 'dswopen':openOv(dswModal(),true);break;
+    case 'crv':crvOpen(t.dataset.l,t.dataset.id,t.dataset.name);break;
+    case 'crvsel':if(S.crv.cur){S.crv.cur.sel=t.dataset.id;S.crv.cur.fmt='';crvRefresh()}break;
+    case 'crvfmt':crvFmt(t.dataset.f);break;
     case 'dacc':{const D=DSEL();if(!D)break;const id=t.dataset.id;let L=(D.accounts||[]).length?[...D.accounts]:RF.meta.filter(m=>m.sync!==false).map(m=>m.ad_account_id);const on=!L.includes(id);L=on?[...L,id]:L.filter(x=>x!==id);
       t.setAttribute('aria-checked',on);RF.sb.from('rf_dashboards').update({accounts:L}).eq('id',D.id).then(r=>{if(r.error){t.setAttribute('aria-checked',!on);toast('Não foi possível mudar','Tente de novo.',icon.warn);return}D.accounts=L;
         const m=RF.meta.find(x=>x.ad_account_id===id);if(on&&m&&m.sync===false){m.sync=true;metaCall('account_toggle',{ad_account_id:id,sync:true}).then(()=>metaCall('sync')).then(()=>rfRefresh()).catch(()=>{loadReal();render(true)})}else{loadReal();render(true)}
