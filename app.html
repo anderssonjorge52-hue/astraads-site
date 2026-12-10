@@ -609,7 +609,7 @@ h1{font-weight:600;letter-spacing:-.04em}h2{font-weight:600;letter-spacing:-.02e
 .ovlive{width:7px;height:7px;border-radius:50%;background:#A3E635;box-shadow:0 0 0 4px rgba(163,230,53,.15);animation:ovpulse 2.4s ease-in-out infinite}
 .ovhero.neg .ovlive{background:#F87171;box-shadow:0 0 0 4px rgba(248,113,113,.15)}
 @keyframes ovpulse{50%{box-shadow:0 0 0 7px rgba(163,230,53,0)}}
-.ovbig{font:600 clamp(40px,4.6vw,64px)/1 var(--disp);letter-spacing:-.055em;margin-top:18px;font-variant-numeric:tabular-nums;white-space:nowrap;
+.ovwait{display:inline-flex;align-items:center;gap:10px;font-size:.42em;font-weight:600;opacity:.85}.ovbig{font:600 clamp(40px,4.6vw,64px)/1 var(--disp);letter-spacing:-.055em;margin-top:18px;font-variant-numeric:tabular-nums;white-space:nowrap;
   background:linear-gradient(180deg,#F7FEE7 10%,#BEF264 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .ovhero.neg .ovbig{background:linear-gradient(180deg,#FEE2E2,#F87171);-webkit-background-clip:text;background-clip:text}
 .ovcmp{font-size:12px;color:#6B6B6B;margin-top:8px}
@@ -715,12 +715,18 @@ thead th{font-size:11.5px;font-weight:500;text-transform:uppercase;letter-spacin
     window.RF = { sb: sb, user: sess.user, ws: ws, wsName: (res[0].data && res[0].data.name) || 'Minha empresa', adTax: res[0].data && res[0].data.ad_tax != null ? +res[0].data.ad_tax : 12.5, costs: (res[0].data && res[0].data.costs) || null, ints: res[1].data || [], events: res[2].count || 0 };
     // Dados reais da empresa (sem nenhum número de exemplo). Pagina de 1000 em 1000.
     var all = async function (q, max) {
-      var out = [];
-      for (var i = 0; i < (max || 10); i++) {
-        var r = await q().range(i * 1000, i * 1000 + 999);
-        if (r.error) throw r.error;
-        out = out.concat(r.data || []);
-        if (!r.data || r.data.length < 1000) break;
+      // busca 3 páginas de 1000 ao mesmo tempo (antes era uma depois da outra)
+      var out = [], lim = max || 10;
+      for (var i = 0; i < lim; i += 3) {
+        var idx = [i, i + 1, i + 2].filter(function (k) { return k < lim; });
+        var rs = await Promise.all(idx.map(function (k) { return q().range(k * 1000, k * 1000 + 999); }));
+        var stop = false;
+        for (var j = 0; j < rs.length; j++) {
+          if (rs[j].error) throw rs[j].error;
+          out = out.concat(rs[j].data || []);
+          if (!rs[j].data || rs[j].data.length < 1000) { stop = true; break; }
+        }
+        if (stop) break;
       }
       return out;
     };
@@ -1228,6 +1234,9 @@ export async function verifyWebhook(platform: string, req: Request, rawBody: str
 }
 
 // ---------- leitura das plataformas → formato único ----------
+// net = quanto cai para o produtor depois das taxas da plataforma (null quando a plataforma não informa)
+const numOr = (...vs: unknown[]) => { for (const v of vs) { if (v == null || v === '') continue; const n = Number(v); if (Number.isFinite(n)) return n; } return null; };
+const netOk = (net: number | null, gross: number) => (net != null && net > 0 && net <= gross + 0.01 ? Math.round(net * 100) / 100 : null);
 // status: approved | pending | refused | expired | refunded | chargeback | ignored
 const pick = (o: any, keys: string[]) => Object.fromEntries(keys.filter((k) => o?.[k]).map((k) => [k, String(o[k])]));
 const KIWIFY: Record<string, string> = { paid: 'approved', approved: 'approved', waiting_payment: 'pending', refused: 'refused', refunded: 'refunded', chargedback: 'chargeback' };
@@ -1244,6 +1253,8 @@ export function parseKiwify(b: any) {
   const t = b.TrackingParameters || b.tracking || {}, c = b.Customer || b.customer || {}, cm = b.Commissions || b.payment || {};
   const p = b.Product || b.product || {};
   return {
+    net: (() => { const g = Number(cm.charge_amount ?? 0) / 100, my = numOr(cm.my_commission), fee = numOr(cm.kiwify_fee);
+      return netOk(my != null ? my / 100 : fee != null ? g - fee / 100 : null, g); })(),
     platform: 'kiwify', order_id: String(b.order_id), status: KIWIFY[b.order_status] ?? 'ignored',
     method: b.payment_method || null, value: Number(cm.charge_amount ?? 0) / 100, currency: cm.currency || cm.charge_currency || 'BRL', // centavos
     product_id: String(p.product_id ?? p.id ?? ''), product_name: p.product_name || p.name || '',
@@ -1258,6 +1269,9 @@ const HOTMART: Record<string, string> = {
 export function parseHotmart(b: any) {
   const d = b.data || {}, p = d.purchase || {}, buyer = d.buyer || {}, a = buyer.address || {}, o = p.origin || {};
   return {
+    net: (() => { const g = Number(p.price?.value ?? 0), cs = Array.isArray(d.commissions) ? d.commissions : [];
+      const pr = cs.find((x: any) => String(x?.source || '').toUpperCase() === 'PRODUCER');
+      return netOk(pr ? numOr(pr.value) : null, g); })(),
     platform: 'hotmart', order_id: String(p.transaction), status: HOTMART[b.event] ?? 'ignored',
     method: p.payment?.type || null, value: Number(p.price?.value ?? 0), currency: p.price?.currency_value || 'BRL',
     product_id: String(d.product?.id ?? ''), product_name: d.product?.name || '',
@@ -1286,6 +1300,9 @@ export function parseCakto(b: any) {
   return list.map((d: any) => {
     const c = d.customer || {}, p = d.product || {};
     return {
+      net: (() => { const g = Number(d.amount ?? 0), cs = Array.isArray(d.commissions) ? d.commissions : [];
+        const pr = cs.find((x: any) => String(x?.type || '').toLowerCase() === 'producer'), fee = numOr(d.fees);
+        return netOk(pr ? numOr(pr.totalAmount) : fee != null ? g - fee : null, g); })(),
       platform: 'cakto', order_id: String(d.id ?? ''), status: CAKTO_EVENT[b.event] ?? 'ignored',
       method: d.paymentMethod || null, value: Number(d.amount ?? 0), currency: d.currency || 'BRL',
       product_id: String(p.id ?? ''), product_name: p.name || '',
@@ -1302,6 +1319,7 @@ export function parseWiapy(b: any) {
   if (!p) return { platform: 'wiapy', order_id: '', status: 'ignored' }; // carrinho abandonado
   const c = b.customer || {}, t = b.tracking || {}, prod = (b.products && b.products[0]) || b.checkout || {};
   return {
+    net: (() => { const g = Number(p.amount ?? 0) / 100, fee = numOr(p.fee); return netOk(fee != null ? g - fee / 100 : null, g); })(),
     platform: 'wiapy', order_id: String(p.id ?? ''), status: WIAPY[p.status] ?? 'ignored',
     method: p.payment_method || null, value: Number(p.amount ?? 0) / 100, currency: 'BRL',
     product_id: String(prod.id ?? ''), product_name: prod.title || '',
@@ -1331,14 +1349,13 @@ export function parseWiven(b: any) {
   let status = WIVEN[st] ?? WIVEN_EVENT[ev] ?? 'ignored';
   if (t.payedAt && (status === 'pending' || status === 'ignored')) status = 'approved';
   const c = b.client || b.data?.client || {}, tp = t.trackProps || b.trackProps || {}, item = (b.orderItems || [])[0] || {};
-  // Quanto cai para o produtor (quando a Wiven informa): valor líquido direto, ou valor menos as taxas
+  // Quanto cai para o produtor: a Wiven manda em transaction.commissionAmount (ex.: 19,90 → 17,42)
   const numOf = (...vs: unknown[]) => { for (const v of vs) { const n = Number(v); if (v != null && v !== '' && Number.isFinite(n)) return n; } return null; };
   const gross = Number(t.amount ?? t.chargeAmount ?? 0);
-  let net = numOf(t.netAmount, t.liquidAmount, t.sellerAmount, t.producerAmount, t.amountNet, t.netValue, t.receivableAmount, t.receivedAmount, b.netAmount, b.data?.netAmount);
+  let net = numOf(t.commissionAmount, t.netAmount, t.liquidAmount, t.sellerAmount, t.producerAmount, t.amountNet, t.netValue, t.receivableAmount, t.receivedAmount, b.netAmount, b.data?.netAmount);
   if (net == null) { const fee = numOf(t.fee, t.fees, t.feeAmount, t.platformFee, t.serviceFee, t.taxAmount, t.totalFee, t.fees?.total); if (fee != null) net = gross - fee; }
-  if (net != null && !(net > 0 && net <= gross)) net = null; // valor estranho (ex.: em centavos): ignora
   return {
-    net,
+    net: netOk(net, gross), // valor estranho (ex.: em centavos) fica de fora
     platform: 'wiven', order_id: String(oid), status,
     method: t.paymentMethod || null, value: Number(t.amount ?? t.chargeAmount ?? 0), currency: t.currency || 'BRL',
     product_id: String(item.product?.id ?? ''), product_name: item.product?.name || '',
@@ -1628,14 +1645,6 @@ Deno.serve(async (req: Request) => {
   }
 
   let orders: any[];
-  if (platform === 'wiven') { // guarda só os números do aviso (valores e taxas), sem dados pessoais, para conferir o líquido
-    try {
-      const shape: Record<string, number> = {}, skip = /cpf|cnpj|doc|phone|fone|tel|cep|zip|card|cart[aã]o|number|ip/i;
-      const walk = (o: any, p: string, d: number) => { if (!o || typeof o !== 'object' || d > 4) return; for (const k of Object.keys(o)) { const v = o[k], q = p ? p + '.' + k : k; if (typeof v === 'number' && !skip.test(k)) shape[q] = v; else if (typeof v === 'object') walk(Array.isArray(v) ? v[0] : v, q, d + 1); } };
-      walk(JSON.parse(raw), '', 0);
-      await db.from('rf_webhook_shape').insert({ platform, shape });
-    } catch { /* só diagnóstico */ }
-  }
   try { orders = [].concat(parse(JSON.parse(raw))); } catch { await log(ws, platform, 'recusado · formato inválido'); return new Response('bad payload', { status: 400 }); }
   const results: string[] = [];
   const allow: Prod[] | null = Array.isArray((integ as any).products) ? (integ as any).products : null;
@@ -2289,6 +2298,7 @@ function rfPainel(){const d=S.dash=S.dash||{acc:'all',plat:'all',prod:'all'};con
   const feed=ORDERS.filter(o=>(o.status==='aprovada'||o.status==='pendente')&&flt(o)).slice(0,7);
   const top5=entityRows('camp',b).filter(r=>r.spend>0&&(d.acc==='all'||r.e.acc===d.acc)).sort((a,c)=>c.profit-a.profit).slice(0,5);
   const realNote=!ORDERS.length?`<div class="alert a-info" style="margin-bottom:16px;align-items:center">${icon.info}<div style="flex:1"><b>Sua conta está pronta e zerada.</b> Aqui só aparecem números reais: as vendas chegam pela plataforma onde você vende e o gasto vem do Facebook.</div><a class="btn sm pri" href="#integracoes">Conectar plataforma</a></div>`:'';
+  const stale=spendStale();
   const ls=lastSync();const pc=v=>isFinite(v)&&v?pct(v):'—';const col=v=>v>0?'var(--pos)':v<0?'var(--neg)':'var(--ink)';
   const okv=v=>isFinite(v)&&v!==0;
   const dl=(v,good=true)=>!okv(v)?'':`<span class="ovdl ${good===null?'':(v>0)===good?'up':'dn'}">${v>0?'↑':'↓'} ${N1.format(Math.abs(v*100))}%</span>`;
@@ -2304,14 +2314,14 @@ function rfPainel(){const d=S.dash=S.dash||{acc:'all',plat:'all',prod:'all'};con
     <div class="dupd"><span class="fa sm">${syncLabel()}</span>${metaOn()?`<button class="btn sm pri" data-act="fbsync" ${S.syncing?'disabled':''}>${S.syncing?'<span class="spin"></span>Atualizando':'Atualizar'}</button>`:''}</div>
   </div>
   <div class="ovgrid mt">
-    <div class="card kq ovhero ${s.profit<0?'neg':''}"><div class="ovhh"><div class="ovl"><i class="ovlive"></i>Lucro · ${lbl}</div>${dl(delta(s.profit,p.profit))}</div>
-      <div class="ovbig"><span ${cu(s.profit,'brl')}>${brl(s.profit)}</span></div><div class="ovcmp">${cmp}</div>
-      <div class="ovhs"><div><small>ROI</small><b>${s.spend?pct(s.roi):'—'}</b></div><div><small>Margem</small><b>${s.gross?pct(s.margin):'—'}</b></div><div><small>Vendas</small><b>${n0(s.n)}</b></div><div><small>Ticket médio</small><b>${s.n?brl(s.tk):'—'}</b></div></div>
+    <div class="card kq ovhero ${!stale&&s.profit<0?'neg':''}"><div class="ovhh"><div class="ovl"><i class="ovlive"></i>Lucro · ${lbl}</div>${dl(delta(s.profit,p.profit))}</div>
+      <div class="ovbig">${stale?'<span class="ovwait"><span class="spin"></span>Buscando o gasto de hoje…</span>':`<span ${cu(s.profit,'brl')}>${brl(s.profit)}</span>`}</div><div class="ovcmp">${stale?'O lucro aparece assim que o gasto do Facebook chegar':cmp}</div>
+      <div class="ovhs"><div><small>ROI</small><b>${s.spend?pct(s.roi):'—'}</b></div><div><small>Margem</small><b>${!stale&&s.gross?pct(s.margin):'—'}</b></div><div><small>Vendas</small><b>${n0(s.n)}</b></div><div><small>Ticket médio</small><b>${s.n?brl(s.tk):'—'}</b></div></div>
       <div class="ovhc" id="ovhc"></div></div>
     ${K('Faturamento líquido',`<span ${cu(s.net,'brl')}>${brl(s.net)}</span>`,cmp,dl(delta(s.net,p.net)),'rev')}
-    <div class="card kq ovk"><div class="ovl">Gastos com anúncios</div><div class="ovv"><span ${cu(s.spend,'brl')}>${brl(s.spend)}</span></div><div class="ovd">${dl(delta(s.spend,p.spend),null)}${RF&&adTax()>0?`<span class="taxtag">com ${N1.format(adTax())}% de imposto</span>`:`<span>${cmp}</span>`}</div>
+    <div class="card kq ovk"><div class="ovl">Gastos com anúncios</div><div class="ovv">${stale?'<span class="spin"></span>':`<span ${cu(s.spend,'brl')}>${brl(s.spend)}</span>`}</div><div class="ovd">${dl(delta(s.spend,p.spend),null)}${RF&&adTax()>0?`<span class="taxtag">com ${N1.format(adTax())}% de imposto</span>`:`<span>${cmp}</span>`}</div>
       <div class="ovmini"><div><small>Custo por venda</small><b>${okAd?brl(s.cpa):'—'}</b></div><div><small>Custo por clique</small><b>${s.ads.clk?brl(div(s.spend,s.ads.clk)):'—'}</b></div></div></div>
-    <div class="card kq ovk"><div class="ovl">ROAS</div><div class="ovv ${s.spend?(s.roas>=1?'up':'dn'):''}">${s.spend?x2(s.roas):'—'}</div><div class="ovd"><span>faturamento ÷ gasto</span></div>
+    <div class="card kq ovk"><div class="ovl">ROAS</div><div class="ovv ${!stale&&s.spend?(s.roas>=1?'up':'dn'):''}">${stale?'<span class="spin"></span>':s.spend?x2(s.roas):'—'}</div><div class="ovd"><span>faturamento ÷ gasto</span></div>
       <div class="ovmeter" title="1x = empate"><i style="width:${s.spend?Math.min(100,s.roas/rmax*100):0}%"></i><em style="left:${100/rmax}%">1x</em><span>${rmax}x</span></div></div>
     ${K('Faturamento bruto',`<span ${cu(s.gross,'brl')}>${brl(s.gross)}</span>`,`${n0(s.n)} ${s.n===1?'venda aprovada':'vendas aprovadas'}`,'',null)}
   </div>
@@ -3249,6 +3259,9 @@ function dsUse(id){S.dsel=id||'all';store.set('dsel',S.dsel);if(S.dash)S.dash.ac
 
 /* ================= conta real: só dados reais ================= */
 function metaOn(){return RF?(RF.meta||[]).length>0:!!S.meta}
+// Gasto de hoje ainda não veio do Facebook (nenhuma sincronização desde a meia-noite): não mostra faturamento como se fosse lucro
+function brMidnight(){const d=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo'}).format(new Date());return Date.parse(d+'T00:00:00-03:00')}
+function spendStale(per){return !!(RF&&metaOn()&&(per||S.period)!=='ontem'&&lastSync()<brMidnight())}
 function lastSync(){if(!RF)return 0;const t=(RF.meta||[]).filter(m=>m.sync!==false).map(m=>m.synced_at?+new Date(m.synced_at):0);return t.length?Math.max(...t):0}
 function costsFromRF(){const c=RF&&RF.costs;if(!c||S._costsOk)return;S._costsOk=1;if(c.fees&&typeof c.fees==='object')S.fees=c.fees;if(isFinite(+c.tax))S.tax=+c.tax;if(c.cop&&typeof c.cop==='object')S.cop=c.cop}
 function loadReal(){costsFromRF();
@@ -3383,7 +3396,7 @@ function rfAct(a,t){
     case 'fbstart':openOv(rfFbModal('load'),true);metaCall('config').then(c=>{if(ov.classList.contains('open'))ov.innerHTML=rfFbModal(c.oauth?'on':'off')}).catch(e=>{ov.innerHTML=rfFbModal('off')});return true;
     case 'int':if(t.dataset.id!=='meta')return false;if(metaOn())location.hash='meta';else rfAct('fbstart',t);return true;
     case 'rfoauth':t.disabled=true;t.innerHTML='<span class="spin"></span>Abrindo o Facebook';metaCall('oauth_url',{redirect_uri:location.origin+location.pathname}).then(j=>{location.href=j.url}).catch(e=>{t.disabled=false;t.innerHTML='<span class="fbg">f</span>Continuar com Facebook';$('#fberr').innerHTML=`<div class="alert a-warn mt">${icon.warn}<div>${esc(e.message)}</div></div>`});return true;
-    case 'fbsync':t.disabled=true;t.innerHTML='<span class="spin"></span>Atualizando';S.syncing=Date.now();metaCall('sync').finally(()=>{S.syncing=0}).then(async j=>{await rfRefresh();toast('Gasto sincronizado',j.errors&&j.errors.length?esc(j.errors[0]):`${n0(j.rows)} linhas de campanha atualizadas`,icon.sync)}).catch(e=>{t.disabled=false;t.textContent='Tentar de novo';toast('Não sincronizou',esc(e.message),icon.warn)});return true;
+    case 'fbsync':t.disabled=true;t.innerHTML='<span class="spin"></span>Atualizando';S.syncing=Date.now();metaCall('sync',{quick:true}).finally(()=>{S.syncing=0}).then(async j=>{await rfRefresh();toast('Gasto sincronizado',j.errors&&j.errors.length?esc(j.errors[0]):`${n0(j.rows)} linhas de campanha atualizadas`,icon.sync)}).catch(e=>{t.disabled=false;t.textContent='Tentar de novo';toast('Não sincronizou',esc(e.message),icon.warn)});return true;
     case 'fbdisc':openOv(`<div class="modal" role="dialog" aria-modal="true"><div class="db"><h2>Desconectar o Facebook?</h2><p class="mut">O gasto das campanhas para de sincronizar e é apagado do painel. Também removemos a permissão do Astra Ads no seu Facebook. Os pixels e as vendas continuam funcionando.</p><div id="derr"></div></div><div class="mf"><button class="btn" data-act="close">Cancelar</button><button class="btn" style="border-color:rgba(239,68,68,.4);color:var(--neg)" data-act="rfdisc">Desconectar</button></div></div>`,true);return true;
     case 'rfdisc':t.disabled=true;t.innerHTML='<span class="spin"></span>Desconectando';metaCall('disconnect').then(async()=>{closeOv();RF.found=undefined;await rfRefresh();toast('Facebook desconectado','',icon.info)}).catch(e=>{t.disabled=false;t.textContent='Tentar de novo';$('#derr').innerHTML=`<div class="alert a-warn mt">${icon.warn}<div>${esc(e.message)}</div></div>`});return true;
     case 'accsync':{const id=t.dataset.id,m=RF.meta.find(x=>x.ad_account_id===id);if(!m)return true;const v=!m.sync;t.setAttribute('aria-checked',v);m.sync=v;loadReal();metaCall('account_toggle',{ad_account_id:id,sync:v}).then(()=>{if(v)metaCall('sync').then(()=>rfRefresh()).catch(()=>{})}).catch(e=>{m.sync=!v;t.setAttribute('aria-checked',!v);toast('Não foi possível mudar',esc(e.message),icon.warn)});return true}
@@ -3555,7 +3568,7 @@ function rfStart(){
       .catch(e=>{$('#oauthmsg').innerHTML=`<span style="color:var(--neg)">${esc(e.message)}</span>`;$('#oauthf').innerHTML=`<button class="btn" data-act="close">Fechar</button>${fbBtn('Tentar de novo','fbstart')}`})},200)}}
   // Sincronização automática com o Facebook: sempre ao abrir o painel, ao voltar para a aba/app e a cada 3 min com ele aberto
   window.autoSync=(minAge)=>{if(!metaOn()||S.syncing||qp.get('code'))return;if(Date.now()-lastSync()<minAge)return;
-    S.syncing=Date.now();render(true);metaCall('sync').then(()=>rfRefresh()).catch(()=>{}).finally(()=>{S.syncing=0;render(true)})};
+    S.syncing=Date.now();render(true);metaCall('sync',{quick:true}).then(()=>rfRefresh()).catch(()=>{}).finally(()=>{S.syncing=0;render(true)})};
   autoSync(20e3);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){autoSync(60e3);if(!S.syncing)rfRefreshSafe()}});
   window.addEventListener('pageshow',e=>{if(e.persisted)rfRefreshSafe()});
