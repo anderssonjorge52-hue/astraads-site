@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="/manifest.webmanifest?v=3">
+<link rel="manifest" href="/manifest.webmanifest?v=4">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Astra Ads">
-<link rel="apple-touch-icon" href="/apple-touch-icon-v3.png">
-<link rel="icon" type="image/png" sizes="192x192" href="/icon-192-v3.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon-xmas.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192-xmas.png">
 
 <title>Astra Ads</title>
 <meta name="robots" content="noindex">
@@ -3469,10 +3469,11 @@ const VAPID_PUB='BMI3HRYC_Bop5iu_E6kTt4tyGOnrLSTvbNwUJqcpF1yosfY-P7hKHmq1JErm26N
 const PUSH={st:'?',ip:null,hours:[9,12,15,18,21,23],fun:true,fmt:null};
 const PFMT_DEF=()=>({value:true,product:true,platform:true,campaign:false,profit:PUSH.fun!==false});const pfmt=()=>({...PFMT_DEF(),...(PUSH.fmt||{})});
 const PFMT_OPTS=[['value','Valor da venda'],['product','Nome do produto'],['platform','Plataforma'],['campaign','Campanha'],['profit','Lucro do dia']];
-function pushPreview(){const f=pfmt(),fun=PUSH.fun!==false,v='R$ 97,00',p='R$ 350,00';let t;
-  if(fun)t=`💸 ${f.value?'+'+v:'Nova venda!'}${f.profit?' · lucro hoje '+p:''}`;else t=`Venda aprovada${f.value?' · '+v:''}${f.profit?' · lucro hoje '+p:''}`;
-  const info=[f.product&&'Cantigas do Xirê',f.platform&&'Wiven',f.campaign&&'XIRÊ · ABO'].filter(Boolean).join(' · ');const b=[fun?'QUE ISSO MEU PATRÃO, JÁ COMPROU A VIAGEM PRA DUBAI?? ✈️':'',info].filter(Boolean).join('<br>')||'Toque para ver a venda';
-  return `<div class="npv"><img src="/icon-192-v3.png" alt=""><div><div class="npt"><b>Astra Ads</b><span>agora</span></div><b class="npti">${esc(t)}</b><div class="npb">${b}</div></div></div>`}
+const isXmas=(d=new Date())=>{const k=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',month:'2-digit',day:'2-digit'}).format(d);return k>='12-01'||k<='01-06'};
+function pushPreview(){const f=pfmt(),fun=PUSH.fun!==false,v='R$ 97,00',p='R$ 350,00',X=isXmas();let t;
+  if(fun)t=`${X?'🎅':'💸'} ${f.value?'+'+v:'Nova venda!'}${f.profit?' · lucro hoje '+p:''}`;else t=`${X?'🎄 ':''}Venda aprovada${f.value?' · '+v:''}${f.profit?' · lucro hoje '+p:''}`;
+  const info=[f.product&&'Cantigas do Xirê',f.platform&&'Wiven',f.campaign&&'XIRÊ · ABO'].filter(Boolean).join(' · ');const b=[fun?(X?'HO HO HO! O PAPAI NOEL PASSOU AQUI E DEIXOU MAIS UMA VENDA 🎅':'QUE ISSO MEU PATRÃO, JÁ COMPROU A VIAGEM PRA DUBAI?? ✈️'):'',info].filter(Boolean).join('<br>')||'Toque para ver a venda';
+  return `<div class="npv"><img src="${X?'/icon-192-xmas.png':'/icon-192-v3.png'}" alt=""><div><div class="npt"><b>Astra Ads</b><span>agora</span></div><b class="npti">${esc(t)}</b><div class="npb">${b}</div></div></div>`}
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isPhone=()=>/android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent)||isIOS();
