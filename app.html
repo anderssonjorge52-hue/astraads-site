@@ -2136,9 +2136,11 @@ function amUrl(lv,list){const L=(list||[]).filter(Boolean);if(!L.length)return '
   const acc=accOf(L[0]),same=L.filter(e=>accOf(e)===acc),ids=same.map(e=>e.id).filter(id=>/^\d+$/.test(String(id))).join(',');
   const b='https://adsmanager.facebook.com/adsmanager/manage/',q='?act='+acc;
   if(lv==='acc'||!ids)return b+'campaigns'+q;
-  if(lv==='camp')return b+'campaigns'+q+'&selected_campaign_ids='+ids;
-  if(lv==='adset')return b+'adsets'+q+'&selected_adset_ids='+ids;
-  return b+'ads'+q+'&selected_ad_ids='+ids}
+  // filtro do próprio Gerenciador: a lista mostra só os itens escolhidos (como no UTMify), e não as centenas de campanhas desativadas
+  const fs=k=>'&filter_set=SEARCH_BY_'+k+'-STRING_SET%1EEQUAL%1E%22'+ids+'%22';
+  if(lv==='camp')return b+'campaigns'+q+'&selected_campaign_ids='+ids+fs('CAMPAIGN_GROUP_IDS');
+  if(lv==='adset')return b+'adsets'+q+'&selected_adset_ids='+ids+fs('CAMPAIGN_ID');
+  return b+'ads'+q+'&selected_ad_ids='+ids+fs('ADGROUP_ID')}
 function bulkModal(to){const c=S.camp,lv=c.level,k=lv;const ids=c.sel[k].filter(id=>{const e=entOf(lv,id);return e&&/^\d+$/.test(String(id))&&(to==='DELETED'||e.st!==to)});
   const W={camp:['campanha','campanhas'],adset:['conjunto','conjuntos'],ad:['anúncio','anúncios']}[lv];const n=ids.length;
   if(!n){toast(to==='ACTIVE'?'Já estão ativos':'Já estão pausados','Nada para mudar nos itens marcados.',icon.info);return}
@@ -3201,7 +3203,7 @@ function crvModal(){const c=S.crv.cur;if(!c)return '';const R={};entityRows('ad'
       ${a.text?`<div class="crvt2"><small>Texto principal</small><p>${esc(a.text)}</p></div>`:''}
       ${a.title?`<div class="crvt2"><small>Título</small><p><b>${esc(a.title)}</b></p></div>`:''}
       ${a.cta||host?`<div class="crvt2"><small>Botão e destino</small><p>${a.cta&&a.cta!=='NO_BUTTON'?`<span class="crvcta">${esc(CTA_PT[a.cta]||a.cta.replace(/_/g,' ').toLowerCase())}</span>`:''}${host?` <span class="mut">→ ${esc(host)}</span>`:''}</p></div>`:''}
-      <div class="row mt">${a.account?`<a class="btn sm" href="https://adsmanager.facebook.com/adsmanager/manage/ads?act=${esc(String(a.account).replace(/^act_/,''))}&selected_ad_ids=${esc(c.sel)}" target="_blank" rel="noopener">Abrir no Gerenciador ↗</a>`:''}${a.video_link?`<a class="btn sm" href="${esc(a.video_link)}" target="_blank" rel="noopener">Vídeo no Facebook ↗</a>`:''}${a.link?`<a class="btn sm" href="${esc(a.link)}" target="_blank" rel="noopener">Abrir página ↗</a>`:''}</div></div></div></div></div>`}
+      <div class="row mt">${a.account?`<a class="btn sm" href="https://adsmanager.facebook.com/adsmanager/manage/ads?act=${esc(String(a.account).replace(/^act_/,''))}&selected_ad_ids=${esc(c.sel)}&filter_set=SEARCH_BY_ADGROUP_ID-STRING_SET%1EEQUAL%1E%22${esc(c.sel)}%22" target="_blank" rel="noopener">Abrir no Gerenciador ↗</a>`:''}${a.video_link?`<a class="btn sm" href="${esc(a.video_link)}" target="_blank" rel="noopener">Vídeo no Facebook ↗</a>`:''}${a.link?`<a class="btn sm" href="${esc(a.link)}" target="_blank" rel="noopener">Abrir página ↗</a>`:''}</div></div></div></div></div>`}
 /* ================= Dashboards: uma operação por oferta (contas de anúncio + produtos + páginas) ================= */
 const DCOLORS=['#A3E635','#22D3EE','#A78BFA','#F472B6','#FB923C','#FACC15'];
 var DACCQ={},DACCP={};
