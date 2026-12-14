@@ -882,7 +882,7 @@ thead th{font-size:11.5px;font-weight:500;text-transform:uppercase;letter-spacin
   // Usa o pixel principal salvo no painel. Se o site já tem o código do Pixel, não carrega outro (nada em dobro).
   var managed = false, done = [], PX = ''; // PX: pixel em uso nesta página (vai junto em cada evento) // eventos desta página, para repetir no Pixel quando ele chegar
   function pixelOn(id) {
-    if (managed || !id || !/^\d{15,16}$/.test(String(id)) || BOT) return;
+    if (managed || !id || !/^\d{12,20}$/.test(String(id)) || BOT) return;
     if (w.fbq) return; // pixel do próprio site
     var f = w.fbq = function () { f.callMethod ? f.callMethod.apply(f, arguments) : f.queue.push(arguments); };
     if (!w._fbq) w._fbq = f;
@@ -1743,7 +1743,7 @@ Deno.serve(async (req: Request) => {
     if (e.fbp) session.fbp = String(e.fbp).slice(0, 300);
     if (e.first) session.first = e.first;
     if (e.last) session.last = e.last;
-    const px = /^\d{15,16}$/.test(String(e.px || '')) ? String(e.px) : null; // pixel da oferta em uso na página
+    const px = /^\d{12,20}$/.test(String(e.px || '')) ? String(e.px) : null; // pixel da oferta em uso na página
     if (px) session.pixel_id = px;
     await db.from('rf_sessions').upsert(session, { onConflict: 'workspace_key,vid' });
     await db.from('rf_events').insert({ workspace_key: e.ws, vid: e.vid, event_id: e.event_id, name: e.event, url: session.url, data: e.data ?? {} });
@@ -1822,7 +1822,7 @@ create table public.rf_meta_accounts (
 create table public.rf_pixels (
   id            uuid primary key default gen_random_uuid(),
   workspace_key text not null references public.rf_workspaces(key) on delete cascade,
-  pixel_id      text not null check (pixel_id ~ '^\d{15,16}$'),
+  pixel_id      text not null check (pixel_id ~ '^\d{12,20}$'),
   name          text,
   token_enc     text not null,
   test_code     text,
@@ -3354,7 +3354,7 @@ function rfOrderDrawer(o){const u=o.utm||{},ev=capiOf(o),e=ev[0];const resp=e&&e
 function pixelForm(pre){pre=pre||{};return `<div class="modal" role="dialog" aria-modal="true" aria-label="Conectar pixel"><div class="dh" style="border-radius:24px 24px 0 0"><h2>Conectar pixel do Facebook</h2><button class="x" data-act="close" aria-label="Fechar">${icon.x}</button></div><div class="db"><form class="rows" novalidate onsubmit="return false">
   <div class="alert a-info">${icon.info}<div class="sm">É isso que manda suas vendas para o Facebook pela API de Conversões. Vale para qualquer conta, sem precisar do login com Facebook.</div></div>
   <div class="alert a-warn">${icon.warn}<div class="sm"><b>Evite compra contada em dobro.</b> Se esse mesmo pixel também estiver configurado dentro da Kiwify, Hotmart, Cakto, WiaPy ou Wiven, a plataforma manda a compra dela e o Astra Ads manda outra, com códigos diferentes, e a Meta conta duas vezes. Use o pixel em um lugar só: ou tire o pixel da plataforma, ou não conecte ele aqui.</div></div>
-  <label class="f">ID do pixel (conjunto de dados)<input class="in mono" id="pid" inputmode="numeric" placeholder="15 ou 16 números" value="${esc(pre.id||'')}"><span class="hint">Gerenciador de Eventos › Fontes de dados › o número abaixo do nome do pixel.</span></label>
+  <label class="f">ID do pixel (conjunto de dados)<input class="in mono" id="pid" inputmode="numeric" placeholder="Só números, ex.: 40545422971772277" value="${esc(pre.id||'')}"><span class="hint">Gerenciador de Eventos › Fontes de dados › o número abaixo do nome do pixel.</span></label>
   <label class="f">Token da API de Conversões<input class="in mono" id="ptk" placeholder="EAA…" autocomplete="off" spellcheck="false"><span class="hint">${TOKHOW} Fica cifrado e não aparece de novo na tela.</span></label>
   <label class="f">Nome (opcional)<input class="in" id="pn" maxlength="60" placeholder="Se deixar vazio, usamos o nome do pixel na Meta" value="${esc(pre.name||'')}"></label>
   <label class="f">Código de teste (opcional)<input class="in mono" id="ptc" placeholder="TEST12345"><span class="hint">Na aba Testar eventos do pixel. Só use enquanto estiver testando: com ele, as vendas não contam para as campanhas.</span></label>
@@ -3404,8 +3404,8 @@ function rfAct(a,t){
     case 'order':{const o=ORDERS.find(x=>x.n===+t.dataset.id);if(o){openOv(rfOrderDrawer(o));if(!o.custOk)custLoad().then(()=>{if(o.custOk&&document.querySelector('.drawer'))openOv(rfOrderDrawer(o))})}return true}
     case 'addpixel':openOv(pixelForm(),true);setTimeout(()=>$('#pid')&&$('#pid').focus(),40);return true;
     case 'rfpxpre':openOv(pixelForm({id:t.dataset.id,name:t.dataset.name}),true);setTimeout(()=>$('#ptk')&&$('#ptk').focus(),40);return true;
-    case 'rfpxsave':{const id=$('#pid').value.replace(/\s/g,''),tk=$('#ptk').value.trim(),nm=$('#pn').value.trim(),tc=$('#ptc').value.trim().toUpperCase();const errs=[];
-      if(!/^\d{15,16}$/.test(id))errs.push('O ID do pixel tem 15 ou 16 números.');if(!/^EAA[A-Za-z0-9]{40,}$/.test(tk))errs.push('O token começa com “EAA” e não tem espaços.');if(tc&&!/^TEST\d{3,}$/.test(tc))errs.push('O código de teste tem o formato TEST seguido de números.');
+    case 'rfpxsave':{const id=$('#pid').value.replace(/\D/g,''),tk=$('#ptk').value.trim(),nm=$('#pn').value.trim(),tc=$('#ptc').value.trim().toUpperCase();const errs=[];
+      if(!/^\d{12,20}$/.test(id))errs.push('Confira o ID do pixel: são só números (o da Meta tem de 15 a 17).');if(!/^EAA[A-Za-z0-9]{40,}$/.test(tk))errs.push('O token começa com “EAA” e não tem espaços.');if(tc&&!/^TEST\d{3,}$/.test(tc))errs.push('O código de teste tem o formato TEST seguido de números.');
       if(errs.length){$('#perr').innerHTML=errs.map(esc).join('<br>');return true}
       t.disabled=true;t.innerHTML='<span class="spin"></span>Conferindo com a Meta';$('#perr').textContent='';
       metaCall('pixel_save',{pixel_id:id,token:tk,name:nm,test_code:tc}).then(async j=>{closeOv();await rfRefresh();toast('Pixel conectado',`${esc(j.name)} · as próximas vendas já vão para a Meta`)}).catch(e=>{t.disabled=false;t.textContent='Conferir com a Meta e salvar';$('#perr').textContent=e.message});return true}
@@ -3767,11 +3767,11 @@ document.addEventListener('click',e=>{
     case 'evt':{const k=t.dataset.k;S.ev[k]=!S.ev[k];store.set('ev',S.ev);t.setAttribute('aria-checked',S.ev[k]);if(k==='pixAsPurchase'&&S.ev[k])toast('Pix gerado agora conta como Purchase','Recomendado só para testes',icon.warn);break}
     case 'testev':{const box=$('#tres'+t.dataset.i);t.disabled=true;t.innerHTML='<span class="spin"></span>Enviando';setTimeout(()=>{t.disabled=false;t.textContent='Enviar evento de teste';box.innerHTML=`<div class="alert a-pos mt">${icon.check}<div><b>Recebido pela Meta</b> · Purchase de teste com o código TEST48213<br><span class="sm mut">Confira em Gerenciador de Eventos › Testar eventos.</span></div></div>`},1300);break}
     case 'addpixel':openOv(`<div class="modal" role="dialog" aria-modal="true" aria-label="Adicionar pixel"><div class="dh" style="border-radius:24px 24px 0 0"><h2>Adicionar pixel manualmente</h2><button class="x" data-act="close" aria-label="Fechar">${icon.x}</button></div><div class="db"><form class="rows" novalidate>
-      <label class="f">Nome<input class="in" id="pn" maxlength="60" placeholder="Ex.: Pixel Lançamento Março"></label><label class="f">ID do pixel (conjunto de dados)<input class="in mono" id="pid" inputmode="numeric" placeholder="15 ou 16 dígitos"><span class="hint">Gerenciador de Eventos › Fontes de dados › selecione o pixel.</span></label>
+      <label class="f">Nome<input class="in" id="pn" maxlength="60" placeholder="Ex.: Pixel Lançamento Março"></label><label class="f">ID do pixel (conjunto de dados)<input class="in mono" id="pid" inputmode="numeric" placeholder="Só números, ex.: 40545422971772277"><span class="hint">Gerenciador de Eventos › Fontes de dados › selecione o pixel.</span></label>
       <label class="f">Token da API de Conversões<input class="in mono" id="ptk" placeholder="EAA…" autocomplete="off"><span class="hint">Configurações do pixel › API de Conversões › Gerar token de acesso. Fica cifrado.</span></label><label class="f">Código de teste (opcional)<input class="in mono" id="ptc" placeholder="TEST12345"></label><div class="err" id="perr" role="alert"></div></form></div>
       <div class="mf"><button class="btn" data-act="close">Cancelar</button><button class="btn pri" data-act="savepixel">Validar e salvar</button></div></div>`,true);break;
-    case 'savepixel':{const id=$('#pid').value.replace(/\s/g,''),tk=$('#ptk').value.trim(),nm=$('#pn').value.trim()||'Novo pixel',tc=$('#ptc').value.trim();const errs=[];
-      if(!/^\d{15,16}$/.test(id))errs.push('O ID do pixel tem 15 ou 16 números.');if(S.pixels.some(p=>p.id===id))errs.push('Esse pixel já está cadastrado.');
+    case 'savepixel':{const id=$('#pid').value.replace(/\D/g,''),tk=$('#ptk').value.trim(),nm=$('#pn').value.trim()||'Novo pixel',tc=$('#ptc').value.trim();const errs=[];
+      if(!/^\d{12,20}$/.test(id))errs.push('Confira o ID do pixel: são só números (o da Meta tem de 15 a 17).');if(S.pixels.some(p=>p.id===id))errs.push('Esse pixel já está cadastrado.');
       if(!/^EAA[A-Za-z0-9]{60,}$/.test(tk))errs.push('O token começa com “EAA” e tem mais de 60 caracteres, sem espaços.');if(tc&&!/^TEST\d{3,}$/i.test(tc))errs.push('O código de teste tem o formato TEST seguido de números.');
       if(errs.length){$('#perr').innerHTML=errs.map(esc).join('<br>');break}
       t.disabled=true;t.innerHTML='<span class="spin"></span>Validando com a Meta';setTimeout(()=>{S.pixels.push({id,name:nm,emq:7,ev24:0,dedup:0,token:tk.slice(0,15)+'…'+tk.slice(-3)});store.set('pixels',S.pixels);closeOv();render(true);toast('Pixel conectado','Os próximos eventos já vão para ele')},1200);break}

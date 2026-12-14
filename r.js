@@ -113,7 +113,7 @@
   // Usa o pixel principal salvo no painel. Se o site já tem o código do Pixel, não carrega outro (nada em dobro).
   var managed = false, done = [], PX = ''; // PX: pixel em uso nesta página (vai junto em cada evento) // eventos desta página, para repetir no Pixel quando ele chegar
   function pixelOn(id) {
-    if (managed || !id || !/^\d{15,16}$/.test(String(id)) || BOT) return;
+    if (managed || !id || !/^\d{12,20}$/.test(String(id)) || BOT) return;
     if (w.fbq) return; // pixel do próprio site
     var f = w.fbq = function () { f.callMethod ? f.callMethod.apply(f, arguments) : f.queue.push(arguments); };
     if (!w._fbq) w._fbq = f;
