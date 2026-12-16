@@ -181,6 +181,14 @@ body{background:#000}
   var APP = 'app'; // caminhos relativos: funciona na raiz do domínio e em subpasta
   var here = function (p) { return new URL(p, location.href).href.split('#')[0]; };
 
+  // Veio por um convite de dashboard compartilhado: avisa e leva o convite junto no link de confirmação do e-mail
+  var INV = null; try { INV = localStorage.getItem('astra_inv'); } catch (e) {}
+  if (INV) {
+    APP = 'app?convite=' + INV;
+    var nb = '<p role="status" style="margin:0 0 14px;padding:10px 12px;border-radius:12px;background:rgba(163,230,53,.1);border:1px solid rgba(163,230,53,.35);font-size:14px">Você recebeu um convite para um dashboard compartilhado. Crie sua conta (ou entre, se já tiver) para abrir.</p>';
+    ['vEntrar', 'vCriar'].forEach(function (id) { var el = $(id); if (el) el.insertAdjacentHTML('afterbegin', nb); });
+    if (!location.hash || location.hash === '#entrar') history.replaceState(null, '', location.pathname + '#criar');
+  }
   // já logado? vai direto para o painel
   sb.auth.getSession().then(function (r) { if (r.data && r.data.session) location.replace(APP); });
   sb.auth.onAuthStateChange(function (ev, session) { if (session && (ev === 'SIGNED_IN' || ev === 'TOKEN_REFRESHED')) location.replace(APP); });
