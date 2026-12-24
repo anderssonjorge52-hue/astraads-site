@@ -1,4 +1,4 @@
-/*! Astra Ads Pixel v2.9 — rastreamento first-party para Meta Ads, sem dependências
+/*! Astra Ads Pixel v3.0 — rastreamento first-party para Meta Ads, sem dependências
  *  <script src="https://SEU-DOMINIO/r.js" data-ws="SUA_CHAVE" async></script>
  *  Opções no próprio <script>:
  *    data-pixel-id="123..."   pixel desta oferta (o painel entrega o código pronto em "Pixels e CAPI").
@@ -298,9 +298,31 @@
     w.addEventListener('pagehide', pvSend);
   }
 
+  // ---------- Ao vivo: avisa o painel que a pessoa está com a página aberta ----------
+  // Um sinal a cada 20 s só com a aba visível; parado há mais de 15 min deixa de contar. Ao esconder ou sair avisa na hora.
+  var liveAct = Date.now(), liveOn = false, IDLE = 15 * 60e3;
+  function liveSend(off) {
+    if (BOT || w.astraadsConsent === false) return;
+    var l = st.last || {};
+    var body = JSON.stringify([{ ws: WS, event: off ? 'LiveOff' : 'Live', vid: vid, url: location.href, data: { host: location.hostname, path: location.pathname,
+      title: (d.title || '').slice(0, 80), camp: l.utm_campaign || '', src: l.utm_source || '', vw: vp()[0] } }]);
+    try { if (!(nav.sendBeacon && nav.sendBeacon(API, new Blob([body], { type: 'text/plain' }))) && w.fetch) fetch(API, { method: 'POST', body: body, keepalive: true, mode: 'no-cors' }); } catch (e) {}
+  }
+  function liveWake() { var idle = Date.now() - liveAct > IDLE; liveAct = Date.now(); if (idle && liveOn && !hiddenNow()) liveSend(); }
+  if (!BOT) {
+    whenSeen(function () {
+      liveOn = true; liveSend();
+      setInterval(function () { if (!hiddenNow() && Date.now() - liveAct < IDLE) liveSend(); }, 20000);
+      ['scroll', 'click', 'touchstart', 'keydown', 'mousemove'].forEach(function (ev) { w.addEventListener(ev, liveWake, { passive: true }); });
+      d.addEventListener('visibilitychange', function () { if (d.hidden) liveSend(true); else { liveAct = Date.now(); liveSend(); } });
+      w.addEventListener('pagehide', function () { liveSend(true); });
+      w.addEventListener('pageshow', function (e) { if (e.persisted) { liveAct = Date.now(); liveSend(); } }); // voltou pelo botão Voltar
+    });
+  }
+
   // Sites de página única (React, Vue, construtores): PageView a cada troca de rota
   var lastPath = location.pathname + location.search;
-  function routeChanged() { var p = location.pathname + location.search; if (p !== lastPath) { lastPath = p; if (pv && pv.path !== location.pathname) { pvSend(); pvStart(); } track('PageView'); } }
+  function routeChanged() { var p = location.pathname + location.search; if (p !== lastPath) { lastPath = p; if (pv && pv.path !== location.pathname) { pvSend(); pvStart(); } track('PageView'); if (liveOn) liveSend(); } }
   ['pushState', 'replaceState'].forEach(function (m) {
     var orig = history[m];
     if (orig) history[m] = function () { var r = orig.apply(this, arguments); setTimeout(routeChanged, 0); return r; };
@@ -351,5 +373,5 @@
     if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
   });
 
-  w.astraads = { v: '2.8', vid: vid, track: track, decorate: decorate, params: params, flush: flush };
+  w.astraads = { v: '3.0', vid: vid, track: track, decorate: decorate, params: params, flush: flush };
 })(window, document, navigator);

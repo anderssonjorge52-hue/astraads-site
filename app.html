@@ -79,7 +79,32 @@ svg{display:block}
 .seg button{flex:none;border:0;background:none;padding:0 13px;height:34px;border-radius:10px;cursor:pointer;color:var(--muted);font-weight:500;white-space:nowrap;transition:color .15s}
 .seg button[aria-pressed=true]{background:linear-gradient(120deg,rgba(163,230,53,.95),rgba(101,163,13,.85));color:#fff;box-shadow:0 6px 20px -6px rgba(163,230,53,.9),inset 0 1px 0 rgba(255,255,255,.2)}
 .seg button:hover:not([aria-pressed=true]){color:var(--ink)}
-.live{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);white-space:nowrap}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);white-space:nowrap;text-decoration:none;border-radius:999px;padding:4px 10px 4px 8px;transition:background .2s}a.live:hover{background:rgba(163,230,53,.08);color:var(--text)}.live b{color:#D9F99D;font-weight:650;font-variant-numeric:tabular-nums}
+.lvcnt{background:rgba(163,230,53,.16)!important;color:#D9F99D!important}
+.lvhero{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,2fr);gap:16px;align-items:stretch}
+.lvnow{display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;min-height:210px;background:radial-gradient(120% 90% at 0% 0%,rgba(163,230,53,.16),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.058),rgba(255,255,255,.018))}
+.lvbig{display:flex;align-items:center;gap:14px;font:650 clamp(48px,6vw,72px)/1 var(--disp);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.lvdot{width:14px;height:14px;border-radius:50%;background:#A3E635;box-shadow:0 0 0 0 rgba(163,230,53,.6),0 0 14px #A3E635;animation:ring2 1.6s ease-out infinite;flex:none}
+.lvdot.off{background:#52525b;box-shadow:none;animation:none}
+.lvnow .l{font-size:15px;margin-top:8px}.lvsub{font-size:13px;color:var(--muted);margin-top:4px}
+.lvsp{display:flex;align-items:flex-end;gap:2px;height:44px;margin-top:16px}.lvsp i{flex:1;background:rgba(163,230,53,.55);border-radius:2px 2px 0 0;min-height:2px}.lvsp i.z{background:rgba(255,255,255,.08)}
+.lvspl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
+.lvfun{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.lvt1{display:flex;flex-direction:column;gap:6px}.lvt1 .v{font:650 clamp(30px,3.4vw,42px)/1 var(--disp);letter-spacing:-.03em;font-variant-numeric:tabular-nums}.lvt1 .l{font-size:14px}.lvt1 .d{font-size:12.5px;color:var(--muted)}
+.lvt1 .tg{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}.lvt1 .tg i{width:8px;height:8px;border-radius:50%}
+.lvl{display:flex;flex-direction:column;gap:2px;margin-top:6px;max-height:520px;overflow:auto}
+.lvr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--line2);animation:vin .3s ease}
+.lvr:last-child{border-bottom:0}.lvr .dd{width:9px;height:9px;border-radius:50%;background:#A3E635;box-shadow:0 0 8px rgba(163,230,53,.8)}.lvr .dd.ck{background:#FBBF24;box-shadow:0 0 8px rgba(251,191,36,.8)}
+.lvr b{font-weight:550;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lvr small{display:block;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvr .rt{text-align:right;font-size:12.5px;color:var(--muted);white-space:nowrap}.lvr .rt .num{color:var(--text);font-size:14px;display:block}
+.lvb{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:1px;background:rgba(255,255,255,.08);color:var(--muted)}.lvb.bk{background:rgba(96,165,250,.16);color:#BFDBFE}.lvb.ck{background:rgba(251,191,36,.16);color:#FDE68A}
+.lvf{display:grid;grid-template-columns:52px 22px minmax(0,1fr);gap:8px;align-items:start;padding:8px 2px;font-size:13.5px;border-bottom:1px solid var(--line2);animation:vin .3s ease}.lvf:last-child{border-bottom:0}
+.lvf .tm{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;padding-top:1px}.lvf .ic{font-size:14px;line-height:1.2;text-align:center}.lvf small{color:var(--muted)}
+.lvbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;font-size:13.5px;padding:7px 0}.lvbar .tr{grid-column:1/-1;height:6px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}.lvbar .tr i{display:block;height:100%;background:linear-gradient(90deg,#65A30D,#A3E635);border-radius:99px}
+.lvbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvempty{padding:22px 8px;text-align:center;color:var(--muted);font-size:14px}
+@media (max-width:1100px){.lvhero{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.lvfun{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px}.lvt1 .v{font-size:26px}.lvt1 .l{font-size:12.5px}.lvt1 .d{display:none}.lvnow{min-height:0}.live b{display:inline}}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--pos);box-shadow:0 0 0 0 rgba(163,230,53,.6),0 0 10px var(--pos);animation:pulse 2s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 9px rgba(163,230,53,0),0 0 10px var(--pos)}100%{box-shadow:0 0 0 0 rgba(163,230,53,0),0 0 10px var(--pos)}}
 .demo{font-size:12px;color:var(--warn);background:var(--warnbg);padding:3px 10px;border-radius:99px;white-space:nowrap;border:1px solid rgba(252,211,77,.18)}
@@ -660,6 +685,7 @@ thead th{font-size:11.5px;font-weight:500;text-transform:uppercase;letter-spacin
     <div class="dsw" id="dsw" hidden></div>
     <div class="navh">Análise</div>
     <a class="nav" href="#painel" data-r="painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z"/></svg>Visão geral</a>
+    <a class="nav" href="#aovivo" data-r="aovivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.4 5.4a9.3 9.3 0 0 0 0 13.2M18.6 5.4a9.3 9.3 0 0 1 0 13.2"/></svg>Ao vivo<span class="cnt lvcnt" id="liveNav" hidden>0</span></a>
     <a class="nav" href="#campanhas" data-r="campanhas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1zM16 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>Campanhas</a>
     <a class="nav" href="#vendas" data-r="vendas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 7h12l-1 13H7zM9 7a3 3 0 0 1 6 0"/></svg>Vendas<span class="cnt" id="newCount" hidden>0</span></a>
     <a class="nav" href="#paginas" data-r="paginas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 6h4M9 11h6M9 14.5h6"/><circle cx="14.5" cy="11.5" r="3" fill="currentColor" opacity=".25" stroke="none"/></svg>Páginas de venda</a>
@@ -679,7 +705,7 @@ thead th{font-size:11.5px;font-weight:500;text-transform:uppercase;letter-spacin
       <button class="btn sm menu" id="menuBtn" aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <div class="crumb" id="crumb">Visão geral</div><span class="dswt" id="dswTop" hidden></span>
       <span class="demo">Dados de demonstração</span>
-      <span class="live"><i class="dot"></i><span>Ao vivo</span></span>
+      <a class="live" href="#aovivo" id="liveTop" aria-label="Ao vivo: pessoas no site agora"><i class="dot"></i><b id="liveN" hidden>0</b><span id="liveL">Ao vivo</span></a>
       <button class="jrn" id="jrnBtn" data-act="jornada" hidden aria-label="Jornada de faturamento"></button>
       <div class="seg" role="group" aria-label="Período" id="period"><button data-p="hoje">Hoje</button><button data-p="ontem">Ontem</button><button data-p="7d">7 dias</button><button data-p="30d">30 dias</button></div>
       <div class="sndw" id="sndWrap"><button class="btn sm sndb" id="sndBtn" data-act="sndpop" aria-label="Som de venda" aria-expanded="false" aria-controls="sndPop"></button><div class="pop" id="sndPop" hidden role="dialog" aria-label="Som de venda"></div></div>
@@ -783,7 +809,7 @@ thead th{font-size:11.5px;font-weight:500;text-transform:uppercase;letter-spacin
   }
 })();
 </script>
-<script type="text/plain" id="src-tracker">/*! Astra Ads Pixel v2.9 — rastreamento first-party para Meta Ads, sem dependências
+<script type="text/plain" id="src-tracker">/*! Astra Ads Pixel v3.0 — rastreamento first-party para Meta Ads, sem dependências
  *  <script src="https://SEU-DOMINIO/r.js" data-ws="SUA_CHAVE" async><\/script>
  *  Opções no próprio <script>:
  *    data-pixel-id="123..."   pixel desta oferta (o painel entrega o código pronto em "Pixels e CAPI").
@@ -1083,9 +1109,31 @@ thead th{font-size:11.5px;font-weight:500;text-transform:uppercase;letter-spacin
     w.addEventListener('pagehide', pvSend);
   }
 
+  // ---------- Ao vivo: avisa o painel que a pessoa está com a página aberta ----------
+  // Um sinal a cada 20 s só com a aba visível; parado há mais de 15 min deixa de contar. Ao esconder ou sair avisa na hora.
+  var liveAct = Date.now(), liveOn = false, IDLE = 15 * 60e3;
+  function liveSend(off) {
+    if (BOT || w.astraadsConsent === false) return;
+    var l = st.last || {};
+    var body = JSON.stringify([{ ws: WS, event: off ? 'LiveOff' : 'Live', vid: vid, url: location.href, data: { host: location.hostname, path: location.pathname,
+      title: (d.title || '').slice(0, 80), camp: l.utm_campaign || '', src: l.utm_source || '', vw: vp()[0] } }]);
+    try { if (!(nav.sendBeacon && nav.sendBeacon(API, new Blob([body], { type: 'text/plain' }))) && w.fetch) fetch(API, { method: 'POST', body: body, keepalive: true, mode: 'no-cors' }); } catch (e) {}
+  }
+  function liveWake() { var idle = Date.now() - liveAct > IDLE; liveAct = Date.now(); if (idle && liveOn && !hiddenNow()) liveSend(); }
+  if (!BOT) {
+    whenSeen(function () {
+      liveOn = true; liveSend();
+      setInterval(function () { if (!hiddenNow() && Date.now() - liveAct < IDLE) liveSend(); }, 20000);
+      ['scroll', 'click', 'touchstart', 'keydown', 'mousemove'].forEach(function (ev) { w.addEventListener(ev, liveWake, { passive: true }); });
+      d.addEventListener('visibilitychange', function () { if (d.hidden) liveSend(true); else { liveAct = Date.now(); liveSend(); } });
+      w.addEventListener('pagehide', function () { liveSend(true); });
+      w.addEventListener('pageshow', function (e) { if (e.persisted) { liveAct = Date.now(); liveSend(); } }); // voltou pelo botão Voltar
+    });
+  }
+
   // Sites de página única (React, Vue, construtores): PageView a cada troca de rota
   var lastPath = location.pathname + location.search;
-  function routeChanged() { var p = location.pathname + location.search; if (p !== lastPath) { lastPath = p; if (pv && pv.path !== location.pathname) { pvSend(); pvStart(); } track('PageView'); } }
+  function routeChanged() { var p = location.pathname + location.search; if (p !== lastPath) { lastPath = p; if (pv && pv.path !== location.pathname) { pvSend(); pvStart(); } track('PageView'); if (liveOn) liveSend(); } }
   ['pushState', 'replaceState'].forEach(function (m) {
     var orig = history[m];
     if (orig) history[m] = function () { var r = orig.apply(this, arguments); setTimeout(routeChanged, 0); return r; };
@@ -1136,7 +1184,7 @@ thead th{font-size:11.5px;font-weight:500;text-transform:uppercase;letter-spacin
     if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
   });
 
-  w.astraads = { v: '2.8', vid: vid, track: track, decorate: decorate, params: params, flush: flush };
+  w.astraads = { v: '3.0', vid: vid, track: track, decorate: decorate, params: params, flush: flush };
 })(window, document, navigator);
 </script>
 <script type="text/plain" id="src-lib">// supabase/functions/_shared/astraads.ts
@@ -1273,7 +1321,9 @@ export function parseKiwify(b: any) {
   const p = b.Product || b.product || {};
   return {
     net: (() => { const g = Number(cm.charge_amount ?? 0) / 100, my = numOr(cm.my_commission), fee = numOr(cm.kiwify_fee);
-      return netOk(my != null ? my / 100 : fee != null ? g - fee / 100 : null, g); })(),
+      // Coprodução: o que fica para o negócio é o total menos a taxa da Kiwify e os afiliados (a parte do sócio continua contando)
+      const aff = (Array.isArray(cm.commissioned_stores) ? cm.commissioned_stores : []).filter((x: any) => /affiliate|afiliad/i.test(String(x?.type || ''))).reduce((t: number, x: any) => t + (numOr(x.value) ?? 0), 0);
+      return netOk(fee != null ? g - fee / 100 - aff / 100 : my != null ? my / 100 : null, g); })(),
     platform: 'kiwify', order_id: String(b.order_id), status: KIWIFY[b.order_status] ?? 'ignored',
     method: b.payment_method || null, value: Number(cm.charge_amount ?? 0) / 100, currency: cm.currency || cm.charge_currency || 'BRL', // centavos
     product_id: String(p.product_id ?? p.id ?? ''), product_name: p.product_name || p.name || '',
@@ -1293,12 +1343,17 @@ export function parseHotmart(b: any) {
     // O que cai para o produtor, em reais: comissão PRODUCER (em BRL, ou convertida pela própria Hotmart em currency_conversion).
     // Vendas LATAM: a compra vem na moeda do comprador (MXN, COP...) e a comissão costuma vir em USD com a conversão para BRL.
     net_brl: (() => {
-      const cs = Array.isArray(d.commissions) ? d.commissions : [];
-      const pr = cs.find((x: any) => String(x?.source || '').toUpperCase() === 'PRODUCER');
-      if (!pr) return null;
-      if (String(pr.currency_value || 'BRL').toUpperCase() === 'BRL') return numOr(pr.value);
-      const cv = pr.currency_conversion;
-      return cv && String(cv.converted_to_currency || '').toUpperCase() === 'BRL' ? numOr(cv.converted_value) : null;
+      // Coprodução: soma a parte do produtor e a dos coprodutores (o painel mostra o total do negócio)
+      const cs = (Array.isArray(d.commissions) ? d.commissions : []).filter((x: any) => /^(PRODUCER|CO_?PRODUCER)$/.test(String(x?.source || '').toUpperCase()));
+      if (!cs.length) return null;
+      let t = 0;
+      for (const pr of cs) {
+        if (String(pr.currency_value || 'BRL').toUpperCase() === 'BRL') { const v = numOr(pr.value); if (v == null) return null; t += v; continue; }
+        const cv = pr.currency_conversion;
+        const v = cv && String(cv.converted_to_currency || '').toUpperCase() === 'BRL' ? numOr(cv.converted_value) : null;
+        if (v == null) return null; t += v;
+      }
+      return t;
     })(),
     platform: 'hotmart', order_id: String(p.transaction), status: HOTMART[b.event] ?? HOTMART_ST[String(p.status || '').toUpperCase()] ?? 'ignored',
     method: p.payment?.type || null, value: Number(p.price?.value ?? p.full_price?.value ?? 0), currency: String(p.price?.currency_value || p.full_price?.currency_value || 'BRL').toUpperCase(),
@@ -1331,8 +1386,8 @@ export function parseCakto(b: any) {
     const c = d.customer || {}, p = d.product || {};
     return {
       net: (() => { const g = Number(d.amount ?? 0), cs = Array.isArray(d.commissions) ? d.commissions : [];
-        const pr = cs.find((x: any) => String(x?.type || '').toLowerCase() === 'producer'), fee = numOr(d.fees);
-        return netOk(pr ? numOr(pr.totalAmount) : fee != null ? g - fee : null, g); })(),
+        const own = cs.filter((x: any) => /^(producer|coproducer|co_producer)$/.test(String(x?.type || '').toLowerCase())), fee = numOr(d.fees);
+        return netOk(own.length ? own.reduce((t: number, x: any) => t + (numOr(x.totalAmount) ?? 0), 0) : fee != null ? g - fee : null, g); })(),
       platform: 'cakto', order_id: String(d.id ?? ''), status: CAKTO_EVENT[b.event] ?? 'ignored',
       method: d.paymentMethod || null, value: Number(d.amount ?? 0), currency: d.currency || 'BRL',
       product_id: String(p.id ?? ''), product_name: p.name || '',
@@ -1384,6 +1439,9 @@ export function parseWiven(b: any) {
   const gross = Number(t.amount ?? t.chargeAmount ?? 0);
   let net = numOf(t.commissionAmount, t.netAmount, t.liquidAmount, t.sellerAmount, t.producerAmount, t.amountNet, t.netValue, t.receivableAmount, t.receivedAmount, b.netAmount, b.data?.netAmount);
   if (net == null) { const fee = numOf(t.fee, t.fees, t.feeAmount, t.platformFee, t.serviceFee, t.taxAmount, t.totalFee, t.fees?.total); if (fee != null) net = gross - fee; }
+  // A taxa da Wiven fica perto de 5% + R$ 1,49. Comissão abaixo de 70% do total = venda dividida com coprodutor:
+  // aí não usa a comissão (o painel conta o total da venda e desconta só a taxa configurada da plataforma)
+  if (net != null && gross >= 10 && net < gross * 0.7) net = null;
   return {
     net: netOk(net, gross), // valor estranho (ex.: em centavos) fica de fora
     platform: 'wiven', order_id: String(oid), status,
@@ -2914,6 +2972,79 @@ function hlCode(code,lang){const kw=lang==='sql'?/\b(create|table|primary|key|re
   while((m=re.exec(code))){out+=k(code.slice(i,m.index))+(m[1]?`<span class="c">${esc(m[1])}</span>`:`<span class="s">${esc(m[0])}</span>`);i=re.lastIndex}
   return out+k(code.slice(i))}
 
+// ---------- Ao vivo: quem está nas páginas agora (o script avisa a cada 20 s com a aba aberta) ----------
+const LVS={rows:[],ords:[],t:0,err:'',busy:false,ok:false};
+async function liveLoad(){if(!RF||LVS.busy)return;LVS.busy=true;const since=new Date(Date.now()-60*6e4).toISOString();
+  try{const [p,o]=await Promise.all([
+      RF.sb.from('rf_presence').select('vid,host,path,title,dev,camp,src,started_at,seen_at,left_at,back_at,ck_at,visits').eq('workspace_key',RF.ws).gte('seen_at',since).order('seen_at',{ascending:false}).limit(800),
+      RF.sb.from('rf_orders').select('platform,order_id,status,value,vid,product_name,product_id,dashboard_id,created_at,updated_at').eq('workspace_key',RF.ws).gte('updated_at',since).limit(500)]);
+    if(p.error)throw p.error;LVS.rows=p.data||[];LVS.ords=(o&&o.data)||[];LVS.err='';LVS.ok=true}
+  catch(e){LVS.err=/rf_presence|schema cache|does not exist/i.test(String(e&&e.message||e))?'O Ao vivo está sendo ativado no servidor. Volte em instantes.':String(e&&e.message||e)}
+  LVS.t=Date.now();LVS.busy=false;livePill();if(route==='aovivo')render(true)}
+const lvTs=v=>v?Date.parse(v):0;
+// vivo = deu sinal no último minuto e não saiu depois disso
+const lvOn=(r,now)=>now-lvTs(r.seen_at)<65e3&&!(r.left_at&&lvTs(r.left_at)>=lvTs(r.seen_at));
+function liveCalc(){const now=Date.now(),D=DSEL(),H=D&&(D.hosts||[]).length?new Set(D.hosts.map(h=>String(h).toLowerCase().replace(/^www\./,''))):null;
+  const rows=LVS.rows.filter(r=>!H||H.has(String(r.host||'').replace(/^www\./,'')));
+  const ords=LVS.ords.filter(r=>!D||dsOrd(r,D));
+  const on=rows.filter(r=>lvOn(r,now)).sort((a,z)=>lvTs(z.started_at)-lvTs(a.started_at));
+  const byVid={};ords.forEach(o=>{if(o.vid)(byVid[o.vid]=byVid[o.vid]||[]).push(o)});
+  const ck=rows.filter(r=>r.ck_at&&now-lvTs(r.ck_at)<15*6e4&&!(byVid[r.vid]||[]).some(o=>lvTs(o.created_at)>=lvTs(r.ck_at)-6e4&&o.status==='approved'));
+  const pix=ords.filter(o=>o.status==='pending'&&now-lvTs(o.created_at)<30*6e4);
+  const buy=ords.filter(o=>o.status==='approved'&&now-lvTs(o.updated_at)<60*6e4);
+  // pessoas no site minuto a minuto (últimos 30 min)
+  const sp=[];for(let i=29;i>=0;i--){const a=now-(i+1)*6e4,b=now-i*6e4;sp.push(rows.filter(r=>{const s=lvTs(r.started_at),e=r.left_at&&lvTs(r.left_at)>=lvTs(r.seen_at)?lvTs(r.left_at):lvTs(r.seen_at)+2e4;return s<b&&e>=a}).length)}
+  return {now,D,H,rows,ords,on,ck,pix,buy,sp,byVid}}
+function livePill(){if(!RF)return;const n=LVS.ok?liveCalc().on.length:0;const b=$('#liveN'),nv=$('#liveNav'),l=$('#liveL');
+  if(b){b.hidden=!LVS.ok;b.textContent=n}if(l)l.textContent=LVS.ok?(n===1?'no site agora':'no site agora'):'Ao vivo';if(nv){nv.hidden=!n;nv.textContent=n}
+  const dot=document.querySelector('#liveTop .dot');if(dot)dot.style.opacity=LVS.ok&&!n?'.35':''}
+const lvAgo=t=>{const s=Math.max(0,Math.round((Date.now()-t)/1e3));return s<45?'agora':s<3600?Math.round(s/60)+' min':Math.floor(s/3600)+' h'};
+const lvDur=t=>{const s=Math.max(0,Math.round((Date.now()-t)/1e3));return s<60?s+' s':s<3600?Math.floor(s/60)+' min '+String(s%60).padStart(2,'0')+' s':Math.floor(s/3600)+' h '+Math.floor(s%3600/60)+' min'};
+const lvWho=r=>'Visitante '+String(r.vid||'').slice(-4).toUpperCase();
+const lvPage=r=>{const p=String(r.path||'/');return p==='/'||!p?String(r.host||''):p};
+const lvDev=d=>d==='m'?'celular':d==='t'?'tablet':'computador';
+const lvSrc=r=>r.camp?esc(r.camp):r.src?esc(r.src):'sem campanha (direto ou orgânico)';
+V.aovivo=()=>{if(!RF)return `<h1>Ao vivo</h1><p class="sub">Conecte sua conta para ver quem está nas suas páginas agora.</p>`;
+  if(!LVS.t){setTimeout(liveLoad,0);return `<h1>Ao vivo</h1><p class="sub">Carregando quem está nas suas páginas agora…</p>`}
+  if(LVS.err&&!LVS.ok)return `<h1>Ao vivo</h1><div class="alert a-info">${icon.info}<div class="sm">${esc(LVS.err)}</div></div>`;
+  const L=liveCalc(),n=L.on.length,mob=L.on.filter(r=>r.dev==='m'||r.dev==='t').length,mx=Math.max(1,...L.sp);
+  const buyV=L.buy.reduce((t,o)=>t+(+o.value||0),0),pixV=L.pix.reduce((t,o)=>t+(+o.value||0),0);
+  const hostsNote=L.D&&!L.H?` <span class="mut">Este dashboard não tem páginas marcadas, então aparecem todas. Marque as páginas em Editar dashboard para ver só as dele.</span>`:'';
+  // movimento dos últimos 30 min
+  const F=[],cut=L.now-30*6e4;
+  L.rows.forEach(r=>{const w=`<b>${lvWho(r)}</b>`,st=lvTs(r.started_at),bk=lvTs(r.back_at),ck=lvTs(r.ck_at),lf=lvTs(r.left_at);
+    if(st>cut)F.push([st,'→',`${w} entrou em <b>${esc(lvPage(r))}</b> <small>· ${lvDev(r.dev)} · ${lvSrc(r)}</small>`]);
+    if(bk>cut&&bk>st+5e3)F.push([bk,'↺',`${w} voltou para a página`]);
+    else if(bk>cut&&bk<=st+5e3&&r.visits>1)F.push([bk+1,'↺',`${w} voltou ao site <small>· ${r.visits}ª visita</small>`]);
+    if(ck>cut)F.push([ck,'🛒',`${w} foi para o checkout`]);
+    if(lf>cut&&lf>=lvTs(r.seen_at)&&!(ck&&Math.abs(lf-ck)<15e3))F.push([lf,'←',`${w} saiu da página <small>· ficou ${lvDur(Date.now()-(lf-st)).replace(/ \d+ s$/,'')}</small>`])});
+  L.ords.forEach(o=>{const w=o.vid?`<b>Visitante ${esc(String(o.vid).slice(-4).toUpperCase())}</b>`:'<b>Alguém</b>';const ct=lvTs(o.created_at),ut=lvTs(o.updated_at);
+    if(o.status==='approved'&&ut>cut)F.push([ut,'💸',`${w} comprou <b class="num" style="color:#A3E635">${brl(+o.value)}</b> <small>· ${esc(o.product_name||'')}</small>`]);
+    else if(o.status==='pending'&&ct>cut)F.push([ct,'⏳',`${w} gerou um Pix de <b class="num">${brl(+o.value)}</b> <small>· esperando pagamento</small>`])});
+  F.sort((a,z)=>z[0]-a[0]);
+  const top=(arr,key,lbl)=>{const m={};arr.forEach(r=>{const k=key(r);m[k]=(m[k]||0)+1});const E=Object.entries(m).sort((a,z)=>z[1]-a[1]).slice(0,6),M=Math.max(1,...E.map(x=>x[1]));
+    return E.length?E.map(([k,v])=>`<div class="lvbar"><span>${lbl(k)}</span><b class="num">${v}</b><div class="tr"><i style="width:${v/M*100}%"></i></div></div>`).join(''):'<div class="lvempty">Ninguém no site agora</div>'};
+  const tile=(v,l,d,c)=>`<div class="card lvt1"><span class="tg"><i style="background:${c}"></i>${l}</span><div class="v num">${v}</div><div class="d">${d}</div></div>`;
+  return `<h1>Ao vivo</h1><p class="sub">Quem está nas suas páginas agora. Atualiza sozinho a cada 5 segundos.${hostsNote}</p>
+  <div class="lvhero">
+    <div class="card lvnow"><div><div class="lvbig"><i class="lvdot ${n?'':'off'}"></i><span>${n}</span></div><div class="l">${n===1?'pessoa no site agora':'pessoas no site agora'}</div><div class="lvsub">${n?`${mob} no celular · ${n-mob} no computador`:'Assim que alguém abrir sua página, aparece aqui'}</div></div>
+      <div><div class="lvsp" aria-label="Pessoas no site nos últimos 30 minutos">${L.sp.map(v=>`<i class="${v?'':'z'}" style="height:${Math.max(4,v/mx*100)}%" title="${v}"></i>`).join('')}</div><div class="lvspl"><span>30 min atrás</span><span>agora</span></div></div></div>
+    <div class="lvfun">
+      ${tile(L.ck.length,'Foram para o checkout',L.ck.length?'nos últimos 15 min, ainda sem compra':'ninguém nos últimos 15 min','#FBBF24')}
+      ${tile(L.pix.length,'Pix esperando pagamento',L.pix.length?`${brl(pixV)} gerados nos últimos 30 min`:'nenhum nos últimos 30 min','#60A5FA')}
+      ${tile(L.buy.length,'Compraram',L.buy.length?`${brl(buyV)} na última hora`:'nenhuma compra na última hora','#A3E635')}
+    </div>
+  </div>
+  <div class="grid g2 mt">
+    <div class="card"><h3>Quem está no site</h3><div class="lvl">${n?L.on.slice(0,60).map(r=>{const back=(r.back_at&&lvTs(r.back_at)>=lvTs(r.started_at))||r.visits>1;
+      return `<div class="lvr"><i class="dd"></i><div style="min-width:0"><b>${esc(lvPage(r))}${back?`<span class="lvb bk">voltou${r.visits>1?' · '+r.visits+'ª visita':''}</span>`:''}${r.ck_at&&L.now-lvTs(r.ck_at)<15*6e4?'<span class="lvb ck">já foi ao checkout</span>':''}</b><small>${lvWho(r)} · ${lvDev(r.dev)} · ${lvSrc(r)}</small></div><div class="rt"><span class="num">${lvDur(lvTs(r.started_at))}</span>na página</div></div>`}).join(''):'<div class="lvempty">Ninguém no site agora.<br><small>Quem abrir sua página com o script do Astra Ads aparece aqui em segundos.</small></div>'}</div></div>
+    <div class="card"><h3>Movimento <span class="mut sm" style="font-weight:400">· últimos 30 min</span></h3><div class="lvl">${F.length?F.slice(0,60).map(f=>`<div class="lvf"><span class="tm">${lvAgo(f[0])}</span><span class="ic" aria-hidden="true">${f[1]}</span><span>${f[2]}</span></div>`).join(''):'<div class="lvempty">Sem movimento nos últimos 30 minutos</div>'}</div></div>
+  </div>
+  <div class="grid g2 mt">
+    <div class="card"><h3>Páginas agora</h3>${top(L.on,r=>String(r.host||'')+String(r.path||'/'),k=>esc(k.replace(/\/$/,'')))}</div>
+    <div class="card"><h3>Campanhas agora</h3>${top(L.on,r=>r.camp||(r.src?r.src:'—'),k=>k==='—'?'<span class="mut">sem campanha (direto ou orgânico)</span>':esc(k))}</div>
+  </div>
+  <p class="hint mt">Conta quem está com a página aberta e na tela, com o script do Astra Ads instalado. Quem fica parado mais de 15 minutos deixa de contar. "Foram para o checkout" mostra quem clicou para comprar e ainda não teve a compra aprovada (a página do checkout é da plataforma, por isso conta pelo clique).</p>`};
 V.ofertas=()=>{const b=bounds(S.period),sel=S.offer;
   const per=PRODUCTS.map(p=>{const s=summary(b,o=>o.prod===p.id);const man=manualIn(b,p.id);return {p,s,man,profit:s.profit-man}});
   const all=summary(b),manAll=manualIn(b,'all');const cur=sel==='all'?{s:all,man:manAll,profit:all.profit-manAll}:per.find(x=>x.p.id===sel);const s=cur.s;
@@ -3663,6 +3794,9 @@ function rfStart(){
   try{RF.sb.channel('live-'+WSK).on('postgres_changes',{event:'INSERT',schema:'public',table:'rf_live',filter:'workspace_key=eq.'+WSK},()=>checkNew()).subscribe()}catch(e){}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNew()});
   setInterval(()=>checkNew(),20000); // continua conferindo com a aba em segundo plano
+  // Ao vivo: a cada 5 s na tela Ao vivo; nas outras telas a cada 20 s (só o número do topo)
+  liveLoad();setInterval(()=>{if(document.hidden)return;if(route==='aovivo'||Date.now()-LVS.t>2e4)liveLoad()},5e3);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)liveLoad()});
   try{if(sessionStorage.getItem('astra_newday')){sessionStorage.removeItem('astra_newday');setTimeout(()=>toast('Começou um novo dia','O painel de hoje foi zerado: gasto, vendas e lucro contam do zero',icon.check),900)}}catch(e){}
   // Notificação push chegou (o servidor avisa até com a conexão da aba dormindo): toca o som na hora
   const PUSHED=new Set();
@@ -3718,7 +3852,7 @@ function jrnModal(){const J=S.jrn||{total:0,at:{}},t=J.total,nx=jrnNext(),L=jrnL
     <p class="hint" style="margin-top:12px">Conta o valor das vendas aprovadas (reembolsos e chargebacks saem da conta).</p></div></div>`}
 
 /* ================= roteamento e eventos ================= */
-const TITLES={painel:'Visão geral',campanhas:'Campanhas',vendas:'Vendas',ofertas:'Ofertas e lucro',paginas:'Páginas de venda',meta:'Contas do Facebook',rastreamento:'Script e UTMs',pixels:'Pixels e CAPI',integracoes:'Integrações',seguranca:'Segurança e dados',taxas:'Taxas e custos'};
+const TITLES={painel:'Visão geral',aovivo:'Ao vivo',campanhas:'Campanhas',vendas:'Vendas',ofertas:'Ofertas e lucro',paginas:'Páginas de venda',meta:'Contas do Facebook',rastreamento:'Script e UTMs',pixels:'Pixels e CAPI',integracoes:'Integrações',seguranca:'Segurança e dados',taxas:'Taxas e custos'};
 let route='painel';
 function topbar(){if(RF){const m=RF.meta[0];$('#metaBtn').innerHTML=m?`<a class="chip" href="#meta"><span class="avs">${esc((m.profile_name||'FB').slice(0,2).toUpperCase())}</span><span class="ct">${esc((m.profile_name||'Facebook').split(' ')[0])} · ${RF.meta.length} ${RF.meta.length>1?'contas':'conta'}</span></a>`:fbBtn('<span class="ct">Conectar Facebook</span>','fbstart','sm');$('#metaDot').hidden=!!m;return}$('#metaBtn').innerHTML=S.meta?`<a class="chip" href="#meta"><span class="avs">${esc(S.meta.profiles[0].ini)}</span><span class="ct">${esc(S.meta.profiles[0].name.split(' ')[0])} · ${S.meta.accounts.length} contas</span></a>`:fbBtn('<span class="ct">Conectar Facebook</span>','fbstart','sm');$('#metaDot').hidden=!!S.meta}
 function render(keep){OBS.forEach(o=>o.disconnect());OBS=[];const r=(location.hash||'').slice(1);const changed=route!==(V[r]?r:'painel');route=V[r]?r:'painel';
