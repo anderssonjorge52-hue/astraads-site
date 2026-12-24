@@ -2973,19 +2973,34 @@ function hlCode(code,lang){const kw=lang==='sql'?/\b(create|table|primary|key|re
   return out+k(code.slice(i))}
 
 // ---------- Ao vivo: quem está nas páginas agora (o script avisa a cada 20 s com a aba aberta) ----------
-const LVS={rows:[],ords:[],t:0,err:'',busy:false,ok:false};
+const LVS={rows:[],ords:[],t:0,err:'',busy:false,ok:false,hosts:null,ht:0};
 async function liveLoad(){if(!RF||LVS.busy)return;LVS.busy=true;const since=new Date(Date.now()-60*6e4).toISOString();
   try{const [p,o]=await Promise.all([
       RF.sb.from('rf_presence').select('vid,host,path,title,dev,camp,src,started_at,seen_at,left_at,back_at,ck_at,visits').eq('workspace_key',RF.ws).gte('seen_at',since).order('seen_at',{ascending:false}).limit(800),
       RF.sb.from('rf_orders').select('platform,order_id,status,value,vid,product_name,product_id,dashboard_id,created_at,updated_at').eq('workspace_key',RF.ws).gte('updated_at',since).limit(500)]);
-    if(p.error)throw p.error;LVS.rows=p.data||[];LVS.ords=(o&&o.data)||[];LVS.err='';LVS.ok=true}
+    if(p.error)throw p.error;LVS.rows=p.data||[];
+    if(Date.now()-LVS.ht>10*6e4){LVS.ht=Date.now();RF.sb.rpc('rf_live_hosts',{p_ws:RF.ws}).then(r=>{if(Array.isArray(r.data)){LVS.hosts=r.data;livePill();if(route==='aovivo')render(true)}}).catch(()=>{})}LVS.ords=(o&&o.data)||[];LVS.err='';LVS.ok=true}
   catch(e){LVS.err=/rf_presence|schema cache|does not exist/i.test(String(e&&e.message||e))?'O Ao vivo está sendo ativado no servidor. Volte em instantes.':String(e&&e.message||e)}
   LVS.t=Date.now();LVS.busy=false;livePill();if(route==='aovivo')render(true)}
 const lvTs=v=>v?Date.parse(v):0;
 // vivo = deu sinal no último minuto e não saiu depois disso
 const lvOn=(r,now)=>now-lvTs(r.seen_at)<65e3&&!(r.left_at&&lvTs(r.left_at)>=lvTs(r.seen_at));
-function liveCalc(){const now=Date.now(),D=DSEL(),H=D&&(D.hosts||[]).length?new Set(D.hosts.map(h=>String(h).toLowerCase().replace(/^www\./,''))):null;
-  const rows=LVS.rows.filter(r=>!H||H.has(String(r.host||'').replace(/^www\./,'')));
+// De qual conta de anúncio é cada visitante: 1) pela campanha do anúncio (id na UTM); 2) pelo nome da campanha;
+// 3) pela página: a conta que mais manda anúncio para ela nos últimos 30 dias. Assim cada dashboard mostra só as páginas dele.
+const lvHost=h=>String(h||'').toLowerCase().replace(/^www\./,'');
+function lvMaps(){const k=(RF.spend||[]).length+':'+(RF.ents||[]).length+':'+(LVS.hosts||[]).length;if(LVS.mk===k)return LVS.mp;
+  const cid={},cnm={},hm={},hx={};
+  (RF.ents||[]).forEach(x=>{if(x.level==='campaign'&&x.ad_account_id){cid[x.id]=x.ad_account_id;if(x.name)cnm[String(x.name).trim().toLowerCase()]=x.ad_account_id}});
+  (RF.spend||[]).forEach(r=>{if(r.campaign_id&&r.ad_account_id)cid[r.campaign_id]=cid[r.campaign_id]||r.ad_account_id;if(r.campaign_name)cnm[String(r.campaign_name).trim().toLowerCase()]=cnm[String(r.campaign_name).trim().toLowerCase()]||r.ad_account_id});
+  (LVS.hosts||[]).forEach(x=>{const h=lvHost(x.host);hx[h]=Math.max(hx[h]||0,+x.n||0)});
+  (LVS.hosts||[]).forEach(x=>{const h=lvHost(x.host);if((+x.n||0)>=hx[h]*0.2)(hm[h]=hm[h]||new Set()).add(x.acc)});
+  LVS.mk=k;LVS.mp={cid,cnm,hm};return LVS.mp}
+function lvAccs(r){const M=lvMaps(),c=String(r.camp||''),id=(c.match(/\|\s*(\d{6,25})\s*$/)||[])[1],nm=c.split('|')[0].trim().toLowerCase();
+  if(id&&M.cid[id])return new Set([M.cid[id]]);if(nm&&M.cnm[nm])return new Set([M.cnm[nm]]);return M.hm[lvHost(r.host)]||null}
+const lvIn=(r,D,H)=>{if(H&&H.has(lvHost(r.host)))return true;const a=lvAccs(r);return !!a&&(D.accounts||[]).some(x=>a.has(x))};
+const lvCamp=c=>String(c||'').split('|')[0].trim();
+function liveCalc(){const now=Date.now(),D=DSEL(),H=D&&(D.hosts||[]).length?new Set(D.hosts.map(lvHost)):null;
+  const rows=LVS.rows.filter(r=>!D||lvIn(r,D,H));
   const ords=LVS.ords.filter(r=>!D||dsOrd(r,D));
   const on=rows.filter(r=>lvOn(r,now)).sort((a,z)=>lvTs(z.started_at)-lvTs(a.started_at));
   const byVid={};ords.forEach(o=>{if(o.vid)(byVid[o.vid]=byVid[o.vid]||[]).push(o)});
@@ -3003,13 +3018,13 @@ const lvDur=t=>{const s=Math.max(0,Math.round((Date.now()-t)/1e3));return s<60?s
 const lvWho=r=>'Visitante '+String(r.vid||'').slice(-4).toUpperCase();
 const lvPage=r=>{const p=String(r.path||'/');return p==='/'||!p?String(r.host||''):p};
 const lvDev=d=>d==='m'?'celular':d==='t'?'tablet':'computador';
-const lvSrc=r=>r.camp?esc(r.camp):r.src?esc(r.src):'sem campanha (direto ou orgânico)';
+const lvSrc=r=>r.camp?esc(lvCamp(r.camp)):r.src?esc(r.src):'sem campanha (direto ou orgânico)';
 V.aovivo=()=>{if(!RF)return `<h1>Ao vivo</h1><p class="sub">Conecte sua conta para ver quem está nas suas páginas agora.</p>`;
   if(!LVS.t){setTimeout(liveLoad,0);return `<h1>Ao vivo</h1><p class="sub">Carregando quem está nas suas páginas agora…</p>`}
   if(LVS.err&&!LVS.ok)return `<h1>Ao vivo</h1><div class="alert a-info">${icon.info}<div class="sm">${esc(LVS.err)}</div></div>`;
   const L=liveCalc(),n=L.on.length,mob=L.on.filter(r=>r.dev==='m'||r.dev==='t').length,mx=Math.max(1,...L.sp);
   const buyV=L.buy.reduce((t,o)=>t+(+o.value||0),0),pixV=L.pix.reduce((t,o)=>t+(+o.value||0),0);
-  const hostsNote=L.D&&!L.H?` <span class="mut">Este dashboard não tem páginas marcadas, então aparecem todas. Marque as páginas em Editar dashboard para ver só as dele.</span>`:'';
+  const hostsNote=L.D?` <span class="mut">Mostrando só as páginas que recebem anúncios das contas deste dashboard.</span>`:'';
   // movimento dos últimos 30 min
   const F=[],cut=L.now-30*6e4;
   L.rows.forEach(r=>{const w=`<b>${lvWho(r)}</b>`,st=lvTs(r.started_at),bk=lvTs(r.back_at),ck=lvTs(r.ck_at),lf=lvTs(r.left_at);
@@ -3042,7 +3057,7 @@ V.aovivo=()=>{if(!RF)return `<h1>Ao vivo</h1><p class="sub">Conecte sua conta pa
   </div>
   <div class="grid g2 mt">
     <div class="card"><h3>Páginas agora</h3>${top(L.on,r=>String(r.host||'')+String(r.path||'/'),k=>esc(k.replace(/\/$/,'')))}</div>
-    <div class="card"><h3>Campanhas agora</h3>${top(L.on,r=>r.camp||(r.src?r.src:'—'),k=>k==='—'?'<span class="mut">sem campanha (direto ou orgânico)</span>':esc(k))}</div>
+    <div class="card"><h3>Campanhas agora</h3>${top(L.on,r=>lvCamp(r.camp)||(r.src?r.src:'—'),k=>k==='—'?'<span class="mut">sem campanha (direto ou orgânico)</span>':esc(k))}</div>
   </div>
   <p class="hint mt">Conta quem está com a página aberta e na tela, com o script do Astra Ads instalado. Quem fica parado mais de 15 minutos deixa de contar. "Foram para o checkout" mostra quem clicou para comprar e ainda não teve a compra aprovada (a página do checkout é da plataforma, por isso conta pelo clique).</p>`};
 V.ofertas=()=>{const b=bounds(S.period),sel=S.offer;
