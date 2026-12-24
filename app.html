@@ -2995,10 +2995,10 @@ function lvMaps(){const k=(RF.spend||[]).length+':'+(RF.ents||[]).length+':'+(LV
   (LVS.hosts||[]).forEach(x=>{const h=lvHost(x.host);hx[h]=Math.max(hx[h]||0,+x.n||0)});
   (LVS.hosts||[]).forEach(x=>{const h=lvHost(x.host);if((+x.n||0)>=hx[h]*0.2)(hm[h]=hm[h]||new Set()).add(x.acc)});
   LVS.mk=k;LVS.mp={cid,cnm,hm};return LVS.mp}
-function lvAccs(r){const M=lvMaps(),c=String(r.camp||''),id=(c.match(/\|\s*(\d{6,25})\s*$/)||[])[1],nm=c.split('|')[0].trim().toLowerCase();
+function lvAccs(r){const M=lvMaps(),c=/\{\{/.test(String(r.camp||''))?'':String(r.camp||''),id=(c.match(/\|\s*(\d{6,25})\s*$/)||[])[1],nm=c.split('|')[0].trim().toLowerCase();
   if(id&&M.cid[id])return new Set([M.cid[id]]);if(nm&&M.cnm[nm])return new Set([M.cnm[nm]]);return M.hm[lvHost(r.host)]||null}
 const lvIn=(r,D,H)=>{if(H&&H.has(lvHost(r.host)))return true;const a=lvAccs(r);return !!a&&(D.accounts||[]).some(x=>a.has(x))};
-const lvCamp=c=>String(c||'').split('|')[0].trim();
+const lvCamp=c=>/\{\{/.test(String(c||''))?'':String(c||'').split('|')[0].trim(); // {{campaign.name}} = clique de prévia do Gerenciador, sem campanha de verdade
 function liveCalc(){const now=Date.now(),D=DSEL(),H=D&&(D.hosts||[]).length?new Set(D.hosts.map(lvHost)):null;
   const rows=LVS.rows.filter(r=>!D||lvIn(r,D,H));
   const ords=LVS.ords.filter(r=>!D||dsOrd(r,D));
@@ -3018,7 +3018,7 @@ const lvDur=t=>{const s=Math.max(0,Math.round((Date.now()-t)/1e3));return s<60?s
 const lvWho=r=>'Visitante '+String(r.vid||'').slice(-4).toUpperCase();
 const lvPage=r=>{const p=String(r.path||'/');return p==='/'||!p?String(r.host||''):p};
 const lvDev=d=>d==='m'?'celular':d==='t'?'tablet':'computador';
-const lvSrc=r=>r.camp?esc(lvCamp(r.camp)):r.src?esc(r.src):'sem campanha (direto ou orgânico)';
+const lvSrc=r=>lvCamp(r.camp)?esc(lvCamp(r.camp)):r.src?esc(r.src):'sem campanha (direto ou orgânico)';
 V.aovivo=()=>{if(!RF)return `<h1>Ao vivo</h1><p class="sub">Conecte sua conta para ver quem está nas suas páginas agora.</p>`;
   if(!LVS.t){setTimeout(liveLoad,0);return `<h1>Ao vivo</h1><p class="sub">Carregando quem está nas suas páginas agora…</p>`}
   if(LVS.err&&!LVS.ok)return `<h1>Ao vivo</h1><div class="alert a-info">${icon.info}<div class="sm">${esc(LVS.err)}</div></div>`;
