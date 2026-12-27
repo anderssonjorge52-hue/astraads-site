@@ -1204,7 +1204,8 @@ thead th{font-size:11.5px;font-weight:500;text-transform:uppercase;letter-spacin
 @media (max-width:1320px){.vrow1{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.vkg{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:1320px){.vrow1 .vheat{grid-column:1/-1}}
 @media (max-width:760px){.vrow1,.vrow2{grid-template-columns:minmax(0,1fr)}.vkg{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.vk{padding:13px 12px 6px}.vkv{font-size:19px}.vkb{font-size:10.5px;padding:4px 6px}.vki{width:28px;height:28px}.vhm{gap:3px;grid-template-columns:26px repeat(12,minmax(0,1fr))}.vhm i{border-radius:4px}.vfr{grid-template-columns:70px minmax(0,1fr) 84px}}
-/* ===== Claro com cara do vídeo: azul como cor de ação ===== */
+/* ===== Claro com cara do vídeo (só no celular): azul como cor de ação ===== */
+@media (max-width:760px){
 :root[data-theme=light]{--grad:linear-gradient(120deg,#1D6FE0 0%,#7C3AED 100%);--pos:#15803D}
 :root[data-theme=light] .btn.pri{background:linear-gradient(180deg,#3B8EF5,#1565D8);color:#fff;border-color:#1565D8;box-shadow:0 8px 18px -8px rgba(21,101,216,.75),inset 0 1px 0 rgba(255,255,255,.3)}
 :root[data-theme=light] .btn.pri:hover{background:linear-gradient(180deg,#4A98F7,#1A6BE0)}
@@ -1212,6 +1213,7 @@ thead th{font-size:11.5px;font-weight:500;text-transform:uppercase;letter-spacin
 :root[data-theme=light] .nav[aria-current=page]::before{background:#1D6FE0;box-shadow:0 0 10px rgba(29,111,224,.45)}
 :root[data-theme=light] .nav[aria-current=page] svg{color:#1D6FE0}
 :root[data-theme=light] .lvnow{background:radial-gradient(120% 90% at 0% 0%,rgba(47,134,240,.2),transparent 60%),var(--surf)}
+}
 :root[data-theme=light] .card{border-radius:20px}
 </style>
 <script>(function(){var t="light";try{t=localStorage.getItem("astra_theme")||"light"}catch(e){}document.documentElement.dataset.theme=t})()</script>
@@ -2848,7 +2850,8 @@ const FMT={brl,x2,n0,pct0:v=>pct(v,0)};
 
 /* ================= gráficos ================= */
 let OBS=[];
-const LTH=()=>document.documentElement.dataset.theme==='light';
+const PMQ=matchMedia('(max-width:760px)'),PMOB=()=>PMQ.matches;
+const LTH=()=>document.documentElement.dataset.theme==='light'&&PMOB();
 function chart(el,bk){const tip=el.querySelector('.tip');
   const draw=()=>{const s=el.querySelector('svg');const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
     const m={l:W<520?44:62,r:10,t:16,b:28},iw=W-m.l-m.r,ih=H-m.t-m.b;
@@ -3008,6 +3011,8 @@ function vGlobeNums(){if(!$('#glN'))return;if(!LVS.ok){$('#glN').textContent='�
   $('#glN').textContent=on.length;const set=(id,v)=>{const e=$(id);if(e)e.textContent=v};set('#glM',mob);set('#glD',on.length-mob);set('#glC',L.ck.length);set('#glB',L.buy.length);
   const pg={};on.forEach(r=>{const k=lvHost(r.host);pg[k]=(pg[k]||0)+1});const tp=Object.entries(pg).sort((a,z)=>z[1]-a[1])[0],tg=$('#glTag');
   if(tg){tg.hidden=!tp;if(tp)tg.innerHTML=`<i></i>${esc(tp[0].replace(/\.(lovable\.app|vercel\.app|netlify\.app)$/,''))} · ${tp[1]}`}}
+// No celular a Visão geral usa os cartões novos (globo, mapa de calor, blocos); no computador fica o layout clássico
+try{PMQ.addEventListener('change',()=>{if(document.querySelector('.ovgrid,.vrow1'))render(true)})}catch(e){}
 function rfPainel(){const d=S.dash=S.dash||{acc:'all',plat:'all',prod:'all'};const b=bounds(S.period),pb=prevB(S.period),lbl=PLABEL[S.period];
   const accs=campAccs();if(d.acc!=='all'&&!accs.some(a=>a.id===d.acc))d.acc='all';
   const isAd=x=>!('val' in x);
@@ -3044,6 +3049,7 @@ function rfPainel(){const d=S.dash=S.dash||{acc:'all',plat:'all',prod:'all'};con
     <label class="f">Produto<select class="in" id="dprod"><option value="all">Qualquer</option>${prods.map(x=>`<option value="${esc(x.id)}" ${d.prod===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
     <div class="dupd"><span class="fa sm">${syncLabel()}</span>${metaOn()?`<button class="btn sm pri" data-act="fbsync" ${S.syncing?'disabled':''}>${S.syncing?'<span class="spin"></span>Atualizando':'Atualizar'}</button>`:''}</div>
   </div>
+  ${PMOB()?`
   <div class="vrow1 mt">
     <div class="vkg">
       ${vKpi('pf',s.profit<0&&!stale?'#DC2626':VCOL.green,VIC.coin,'Lucro',stale?'<span class="spin"></span>':`<span class="${s.profit<0?'neg':''}" ${cu(s.profit,'brl')}>${brl(s.profit)}</span>`,stale?'esperando o gasto de hoje':`ROI ${s.spend?pct(s.roi):'—'} · margem ${s.gross?pct(s.margin):'—'}`,vBadge(delta(s.profit,p.profit)))}
@@ -3075,6 +3081,34 @@ function rfPainel(){const d=S.dash=S.dash||{acc:'all',plat:'all',prod:'all'};con
     <div class="card ovappr"><div class="ch"><h2>Taxa de aprovação</h2></div>
       ${appr.map(a=>`<div class="ova"><div class="ovar"><b>${a.m}</b><span class="num">${a.tot?pct(a.v):'—'}</span></div><div class="ovab"><i style="width:${a.tot?a.v*100:0}%"></i></div><small>${a.tot?`${a.ok} de ${a.tot} pagos`:'sem pedidos'}</small></div>`).join('')}</div>
   </div>
+`:`
+  <div class="ovgrid mt">
+    <div class="card kq ovhero ${!stale&&s.profit<0?'neg':''}"><div class="ovhh"><div class="ovl"><i class="ovlive"></i>Lucro · ${lbl}</div>${dl(delta(s.profit,p.profit))}</div>
+      <div class="ovbig">${stale?'<span class="ovwait"><span class="spin"></span>Buscando o gasto de hoje…</span>':`<span ${cu(s.profit,'brl')}>${brl(s.profit)}</span>`}</div><div class="ovcmp">${stale?'O lucro aparece assim que o gasto do Facebook chegar':cmp}</div>
+      <div class="ovhs"><div><small>ROI</small><b>${s.spend?pct(s.roi):'—'}</b></div><div><small>Margem</small><b>${!stale&&s.gross?pct(s.margin):'—'}</b></div><div><small>Vendas</small><b>${n0(s.n)}</b></div><div><small>Ticket médio</small><b>${s.n?brl(s.tk):'—'}</b></div></div>
+      <div class="ovhc" id="ovhc"></div></div>
+    ${K('Faturamento líquido',`<span ${cu(s.net,'brl')}>${brl(s.net)}</span>`,cmp,dl(delta(s.net,p.net)),'rev')}
+    <div class="card kq ovk"><div class="ovl">Gastos com anúncios</div><div class="ovv">${stale?'<span class="spin"></span>':`<span ${cu(s.spend,'brl')}>${brl(s.spend)}</span>`}</div><div class="ovd">${dl(delta(s.spend,p.spend),null)}${RF&&adTax()>0?`<span class="taxtag">com ${N1.format(adTax())}% de imposto</span>`:`<span>${cmp}</span>`}</div>
+      <div class="ovmini"><div><small>Custo por venda</small><b>${okAd?brl(s.cpa):'—'}</b></div><div><small>Custo por clique</small><b>${s.ads.clk?brl(div(s.spend,s.ads.clk)):'—'}</b></div></div></div>
+    <div class="card kq ovk"><div class="ovl">ROAS</div><div class="ovv ${!stale&&s.spend?(s.roas>=1?'up':'dn'):''}">${stale?'<span class="spin"></span>':s.spend?x2(s.roas):'—'}</div><div class="ovd"><span>faturamento ÷ gasto</span></div>
+      <div class="ovmeter" title="1x = empate"><i style="width:${s.spend?Math.min(100,s.roas/rmax*100):0}%"></i><em style="left:${100/rmax}%">1x</em><span>${rmax}x</span></div></div>
+    ${K('Faturamento bruto',`<span ${cu(s.gross,'brl')}>${brl(s.gross)}</span>`,`${n0(s.n)} ${s.n===1?'venda aprovada':'vendas aprovadas'}`,'',null)}
+  </div>
+  <div class="card ovstrip mt">
+    ${S2('Vendas pendentes',brl(s.pendVal),`${n0(s.pend.length)} Pix/boleto aguardando`)}${S2('Vendas reembolsadas',brl(s.refVal),`${n0(s.ref.length)} ${s.ref.length===1?'reembolso':'reembolsos'}`)}
+    ${S2('Pix pagos',isFinite(s.pixRate)?pct(s.pixRate,0):'—','dos Pix gerados')}${S2('Custo por IC',s.ads.ic?brl(div(s.spend,s.ads.ic)):'—','checkout iniciado')}
+    ${S2('Vendas de anúncios',s.n?pct(s.attr,0):'—','atribuídas pela UTM')}${S2('Taxas das plataformas',brl(s.fees),'')}${S2(`Impostos (${N1.format(S.tax)}%)`,brl(s.tax),'')}${S2('Chargeback',pct(div(cb.length,s.n+cb.length)),`reembolso ${pct(div(s.ref.length,s.n+s.ref.length))}`)}
+  </div>
+  <div class="dgrid2 mt">
+    <div class="card fun"><div class="ch"><h2>Funil de conversão <span class="fa" style="font-weight:500">· Meta Ads</span></h2><div class="r fa sm">${lbl}</div></div>
+      <div class="fwrap"><div class="fhead">${steps.map(x=>`<div>${x[0]}</div>`).join('')}</div>
+        <div class="fband">${funnelSvg(steps)}<div class="fpct">${steps.map(x=>`<div><b>${top?pct(div(x[1],top)):'—'}</b></div>`).join('')}</div></div>
+        <div class="fnum">${steps.map((x,i)=>`<div><b>${n0(x[1])}</b>${i?`<small>${steps[i-1][1]?pct(div(x[1],steps[i-1][1])):'—'} da etapa anterior</small>`:'<small>no período</small>'}</div>`).join('')}</div></div>
+      ${top?'':'<p class="sm mut" style="margin:8px 0 0">Os cliques, visitas e checkouts vêm do Facebook; as vendas vêm dos webhooks com UTM.</p>'}</div>
+    <div class="card ovappr"><div class="ch"><h2>Taxa de aprovação</h2></div>
+      ${appr.map(a=>`<div class="ova"><div class="ovar"><b>${a.m}</b><span class="num">${a.tot?pct(a.v):'—'}</span></div><div class="ovab"><i style="width:${a.tot?a.v*100:0}%"></i></div><small>${a.tot?`${a.ok} de ${a.tot} pagos`:'sem pedidos'}</small></div>`).join('')}</div>
+  </div>
+`}
   <div class="grid gm mt">
     <div class="card chartc"><div class="ch"><h2>Faturamento e gasto ${S.period==='hoje'||S.period==='ontem'?'por hora':'por dia'}</h2><div class="r leg"><span><i style="background:${LTH()?'#2F86F0':'#BEF264'}"></i>Faturamento aprovado</span><span><i style="background:${LTH()?'#F08C0A':'#F5F5F5'}"></i>Gasto Meta Ads</span></div></div>
       <div class="fig" id="ch1"><svg role="img" aria-label="Gráfico de faturamento e gasto"></svg><div class="tip"></div></div></div>
