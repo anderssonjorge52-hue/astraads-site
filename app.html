@@ -3602,7 +3602,7 @@ function orderDrawer(o){const c=o.cust,t=+o.ts,ad=o.ad,evName=capiEvent(o),pend=
   const resp={events_received:1,messages:[],fbtrace_id:'A'+sha256(o.id).slice(0,19)};
   const cov=[['E-mail',1],['Telefone',c.hasPh],['Nome e sobrenome',1],['Cidade, UF e CEP',1],['IP e navegador',1],['fbc (clique no anúncio)',!!ad],['fbp (navegador)',1],['ID externo (visitante)',1]];
   return `<div class="drawer" role="dialog" aria-modal="true" aria-label="Venda ${esc(o.id)}">
-  <div class="dh"><div><div class="row" style="gap:8px">${stPill(o.status)}<span class="fa sm mono">${esc(o.id)}</span></div><h2 class="num" style="font-size:28px;margin-top:6px">${brl(o.val)}</h2><div class="mut sm">${esc(PROD[o.prod].name)} · ${esc(o.plat)} · ${esc(o.method)} · ${fmtT(o.ts)}</div></div><button class="x" data-act="close" aria-label="Fechar">${icon.x}</button></div>
+  <div class="dh"><div><div class="row" style="gap:8px">${stPill(o.status)}<span class="fa sm mono">${esc(o.id)}</span></div><h2 class="num" style="font-size:28px;margin-top:6px">${brl(o.val)}</h2><div class="mut sm">${esc(PROD[o.prod].name)} · ${esc(o.plat)} · ${esc(o.method)} · ${fmtT(o.ts)}</div>${o.bumps?`<div class="sm" style="margin-top:4px;color:var(--pos)">Inclui ${o.bumps===1?'1 order bump':o.bumps+' order bumps'} · ${brl(o.bumpVal)}</div>`:''}</div><button class="x" data-act="close" aria-label="Fechar">${icon.x}</button></div>
   <div class="db">
     <div class="card"><h3>Atribuição</h3><dl class="kv mt">${ad?`<dt>Campanha</dt><dd>${esc(ad.camp.name)}</dd><dt>Conjunto</dt><dd>${esc(ad.adset.name)}</dd><dt>Anúncio</dt><dd>${esc(ad.name)}</dd><dt>Posicionamento</dt><dd>${esc(o.plac)}</dd><dt>Modelo</dt><dd>Último clique pago · janela de 90 dias</dd>`:`<dt>Origem</dt><dd>Orgânico / direto: nenhum parâmetro de anúncio na visita</dd>`}
       <dt>Lucro desta venda</dt><dd class="num">${o.status==='aprovada'?brl(netOf(o)):'—'} <span class="fa sm">após taxa ${brl(feeOf(o))} e impostos</span></dd></dl></div>
@@ -4183,14 +4183,22 @@ function loadReal(){costsFromRF();
     if(!as)as=adset(c,pm.id||(pm.name?'utm:'+low(pm.name):''),pm.name);
     if(pa.name){a=findBy(ADS,x=>x.adset===as&&low(x.name)===low(pa.name))||findBy(ADS,x=>x.camp===c&&low(x.name)===low(pa.name));if(a)return a}
     return ad(as,pa.id||(pa.name?'utm:'+low(pa.name):''),pa.name)}
-  (RF.orders||[]).forEach((r,k)=>{const st=RSTAT[r.status];if(!st)return;const ts=new Date(r.created_at);const i=dayIdx(ts);if(i<0||i>=DAYS)return;
+  bumpMerge(RF.orders||[]).forEach((r,k)=>{const st=RSTAT[r.status];if(!st)return;const ts=new Date(r.created_at);const i=dayIdx(ts);if(i<0||i>=DAYS)return;
     const plat=RPLAT[r.platform]||r.platform;PLATS[plat]=PLATS[plat]||{pre:''};
     const pid=r.platform+':'+(r.product_id||r.product_name||'-');if(!dsInOrder(r))return;
     if(!PROD[pid]){const p={id:pid,name:r.product_name||(r.product_id?'Produto '+r.product_id:'Produto sem nome'),price:+r.value||0,plat};PROD[pid]=p;PRODUCTS.push(p)}
     const u=r.utm||{};const a=attribute(u);
-    ORDERS.push({id:r.order_id,day:i,ts,prod:pid,plat,platKey:r.platform,val:+r.value||0,method:method(r.method),status:st,cust:{fn:'',ln:'',em:''},ad:a,plac:u.utm_term||'',utm:u,vid:r.vid||'',n:k+1,real:true,upd:r.updated_at,net:r.net_value!=null?+r.net_value:null})});
+    ORDERS.push({id:r.order_id,bumps:r.bumps||0,bumpVal:r.bumpVal||0,day:i,ts,prod:pid,plat,platKey:r.platform,val:+r.value||0,method:method(r.method),status:st,cust:{fn:'',ln:'',em:''},ad:a,plac:u.utm_term||'',utm:u,vid:r.vid||'',n:k+1,real:true,upd:r.updated_at,net:r.net_value!=null?+r.net_value:null})});
   ORDERS.sort((a,b)=>b.ts-a.ts)}
 
+// Order bump da Cakto chega como pedido separado: soma na venda principal (uma venda só com o valor total, igual às outras plataformas)
+function bumpMerge(rows){const isB=r=>r.utm&&(r.utm._parent||r.utm._pref);if(!rows.some(isB))return rows;
+  const byId=new Map(),byRef=new Map(),out=new Map(),extra=[];
+  rows.forEach(r=>{if(isB(r))return;const c={...r};out.set(r,c);byId.set(r.platform+'|'+r.order_id,c);if(r.utm&&r.utm._ref)byRef.set(r.platform+'|'+r.utm._ref,c)});
+  rows.forEach(r=>{if(!isB(r))return;const m=byId.get(r.platform+'|'+r.utm._parent)||byRef.get(r.platform+'|'+r.utm._pref);
+    if(m&&m.status===r.status){const bv=+r.value||0,mv=+m.value||0,pn=m.net_value!=null?+m.net_value:null,bn=r.net_value!=null?+r.net_value:(pn!=null&&mv?bv*pn/mv:null);
+      m.value=mv+bv;m.net_value=pn!=null&&bn!=null?pn+bn:null;m.bumps=(m.bumps||0)+1;m.bumpVal=(m.bumpVal||0)+bv}else extra.push(r)});
+  return [...out.values(),...extra]}
 async function metaCall(action,body){const ss=(await RF.sb.auth.getSession()).data.session;if(!ss)throw new Error('Sua sessão expirou. Entre de novo.');
   let r;try{r=await fetch(FN_URL+'/astraads-meta',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+ss.access_token,apikey:ASTRA.supabaseKey},body:JSON.stringify({action,ws:WSK,...(body||{})})})}
   catch(e){throw new Error('Sem conexão com o servidor. Confira sua internet e tente de novo.')}
@@ -4214,7 +4222,7 @@ const TOKHOW='No Gerenciador de Eventos da Meta, abra o pixel › Configuraçõe
 function rfOrderDrawer(o){const u=o.utm||{},ev=capiOf(o),e=ev[0];const resp=e&&e.response;const meta=resp&&resp.events_received!=null;
   const kv=[['utm_source','Origem'],['utm_campaign','Campanha'],['utm_medium','Conjunto'],['utm_content','Anúncio'],['utm_term','Posicionamento']].filter(([k])=>u[k]);
   return `<div class="drawer" role="dialog" aria-modal="true" aria-label="Venda ${esc(o.id)}">
-  <div class="dh"><div><div class="row" style="gap:8px">${stPill(o.status)}<span class="fa sm mono">${esc(o.id)}</span></div><h2 class="num" style="font-size:28px;margin-top:6px">${brl(o.val)}</h2><div class="mut sm">${esc(PROD[o.prod].name)} · ${esc(o.plat)} · ${esc(o.method)} · ${fmtT(o.ts)}</div></div><button class="x" data-act="close" aria-label="Fechar">${icon.x}</button></div>
+  <div class="dh"><div><div class="row" style="gap:8px">${stPill(o.status)}<span class="fa sm mono">${esc(o.id)}</span></div><h2 class="num" style="font-size:28px;margin-top:6px">${brl(o.val)}</h2><div class="mut sm">${esc(PROD[o.prod].name)} · ${esc(o.plat)} · ${esc(o.method)} · ${fmtT(o.ts)}</div>${o.bumps?`<div class="sm" style="margin-top:4px;color:var(--pos)">Inclui ${o.bumps===1?'1 order bump':o.bumps+' order bumps'} · ${brl(o.bumpVal)}</div>`:''}</div><button class="x" data-act="close" aria-label="Fechar">${icon.x}</button></div>
   <div class="db">
     <div class="card"><h3>Atribuição</h3><dl class="kv mt">${o.ad?`<dt>Campanha no Facebook</dt><dd>${esc(o.ad.camp.name)}</dd>`:''}${kv.length?kv.map(([k,l])=>`<dt>${l}</dt><dd class="mono" style="word-break:break-all">${esc(u[k])}</dd>`).join(''):'<dt>Origem</dt><dd>Sem UTMs nesta venda (direto, orgânico ou script não instalado na página).</dd>'}
       ${o.vid?`<dt>Código do visitante</dt><dd class="mono">${esc(o.vid)}</dd>`:''}<dt>Lucro desta venda</dt><dd class="num">${o.status==='aprovada'?brl(netOf(o)):'—'} <span class="fa sm">após taxa ${brl(feeOf(o))} e impostos</span></dd></dl></div>
