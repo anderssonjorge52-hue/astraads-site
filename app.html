@@ -4773,5 +4773,24 @@ const bo=document.getElementById('boot');if(bo)bo.remove();
 };
 if(window.__rfReady)window.__boot();
 </script>
+<script>
+/* Atualiza o painel sozinho quando sai uma versão nova (compara a data do arquivo publicado com a desta página).
+   Confere ao voltar para a aba/app e a cada 5 min; nunca recarrega com uma janela aberta ou com alguém digitando. */
+(function(){
+  var mine=Date.parse(document.lastModified)||0,KEY='astra_upd',busy=false,pending=false;
+  function idle(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return false;
+    return !document.querySelector('#ov.open,dialog[open]')}
+  function go(){if(!idle()){pending=true;return}
+    try{var t=+sessionStorage.getItem(KEY)||0;if(Date.now()-t<120000)return;sessionStorage.setItem(KEY,Date.now())}catch(e){}
+    fetch(location.pathname,{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}
+  function check(){if(busy||!mine||document.hidden)return;busy=true;
+    fetch(location.pathname+'?v='+Date.now(),{method:'HEAD',cache:'no-store'}).then(function(r){
+      var lm=Date.parse(r.headers.get('last-modified')||'')||0;if(lm&&lm-mine>60000)go()}).catch(function(){}).then(function(){busy=false})}
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(check,800)});
+  addEventListener('focus',function(){if(pending)go()});
+  document.addEventListener('click',function(){if(pending)setTimeout(function(){if(pending&&idle())go()},1500)},true);
+  setInterval(check,300000);setTimeout(check,20000);
+})();
+</script>
 </body>
 </html>
